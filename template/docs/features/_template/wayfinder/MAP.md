@@ -2,7 +2,9 @@
 
 # Wayfinder Map
 
-Live route for large or foggy work spanning multiple sessions. Use stable `Q-001` identifiers. Link resolved questions to `docs/wayfinder/ANSWERS.md` instead of duplicating detail here.
+Feature slug: `<slug>`
+
+Live route for large or foggy work spanning multiple sessions. Use stable `Q-001` identifiers. Link resolved questions to `ANSWERS.md` in this same folder instead of duplicating detail here.
 
 ## Frontier
 

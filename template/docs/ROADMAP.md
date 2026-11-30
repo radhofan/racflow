@@ -2,30 +2,24 @@
 
 # Project Roadmap
 
-Ordered phases, dependencies, risks, and exit criteria. Update phase status only after exit criteria and required validation pass.
+Repo-wide phases and active feature index. Every Case C (`Architectural`) feature registers one row below and keeps its own isolated `SPEC.md`, `PLAN.md`, and `TASKS.md` under `docs/features/<slug>/` (or `docs/docs/features/<slug>/` in Kedro repos).
 
-## Phase 1: Foundation
+## Active Features
 
-### 1. Outcome
+| Slug | Status | Summary<img width="320" height="0"> | Folder |
+|---|---|---|---|
+| `example-feature` | Planned | replace with first active feature | `features/_template/` |
 
-Describe the working vertical foundation delivered by this phase.
+## Project Phases
 
-### 2. Included Work
+### 1. Phase 1: Foundation
 
-- List the scoped deliverables.
+Core vertical foundation, repository boundaries, and automated checks.
 
-### 3. Dependencies and Risks
+### 2. Phase 2: Core Features
 
-- List prerequisites, migrations, destructive actions, and material risks.
+Feature deliveries tracked per slug in the Active Features table above.
 
-### 4. Exit Criteria and Validation
+### 3. Phase 3: Release Readiness
 
-- Define the observable outcome required to leave this phase, plus exact automated and manual checks.
-
-## Phase 2: Core Workflow
-
-Repeat outcome, included work, dependencies, and exit criteria for the next ordered phase.
-
-## Phase 3: Release Readiness
-
-Include security, performance, deployment, rollback, independent diff review, and documented manual testing.
+Security, performance, deployment, rollback, independent diff review, and documented manual testing.

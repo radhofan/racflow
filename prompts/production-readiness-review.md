@@ -15,8 +15,8 @@ Strict Git Boundary:
 Audit Methodology:
 - Start with `git status`, `git diff`, and `git diff --cached` (or `git diff <base>...HEAD` for committed changes) to inspect every staged and unstaged change.
 - Read every untracked file shown in `git status`, because `git diff` omits untracked files.
-- Read `AGENTS.md`, `docs/GOTCHAS.md`, and surrounding caller integration points.
-- Trust only actual code, repository files, and fresh command output, never conversational memory. Use the approved plan or `docs/SPEC.md` only as the requirements checklist.
+- Read `AGENTS.md`, `<docs>/GOTCHAS.md`, the active feature docs in `<docs>/features/<slug>/` (`SPEC.md`, `PLAN.md`, `TASKS.md`), and surrounding caller integration points.
+- Trust only actual code, repository files, and fresh command output, never conversational memory. Use `<docs>/features/<slug>/SPEC.md` and `TASKS.md` only as the requirements checklist.
 
 Inspection Checklist:
 - Logical bugs, broken control flow, flawed assumptions, and missing requirement edge cases.

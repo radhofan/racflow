@@ -9,10 +9,12 @@ Use this prompt before touching any implementation code on non-trivial or archit
 Write a detailed implementation plan before touching any code. Stop once the plan is published and wait for my approval. Do not edit implementation files.
 
 Scope and Inspection:
-- Read `AGENTS.md`, `README.md`, `docs/GOTCHAS.md`, and `docs/GLOSSARY.md` (if present) first.
+- Confirm the feature `<slug>` (short kebab-case name) and target folder `<docs>/features/<slug>/` (`docs/features/<slug>/`, or `docs/docs/features/<slug>/` in Kedro repos). Never overwrite another feature's folder.
+- Read `AGENTS.md`, `README.md`, `<docs>/GOTCHAS.md`, `<docs>/GLOSSARY.md`, and `<docs>/ROADMAP.md` (if present) first.
 - State the target project or service and the exact files you expect to touch or create.
 - Judge size from the files in the diff (3 or fewer named files, non-breaking, is Bounded; anything larger or unnamed is Architectural).
 - Inspect the real codebase first and verify every symbol, path, and dependency. Never invent APIs, package versions, or runtime assumptions.
+- Write `<docs>/features/<slug>/SPEC.md` (requirements, feature-local decisions, test seams, acceptance criteria) and `<docs>/features/<slug>/PLAN.md` (exact target files, flow, step-by-step diff sketch, risks, and verification strategy), and register `<slug>` in `<docs>/ROADMAP.md`.
 - Map every requirement directly to a concrete vertical slice, a named test seam, and a testable acceptance criterion.
 
 Risk Analysis and Architecture:

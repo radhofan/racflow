@@ -9,7 +9,8 @@ Use this prompt after Stage 1 produces a draft plan. Run it in a fresh chat or s
 Act as an independent senior principal engineer conducting a rigorous, production-focused review of this implementation plan. Do not write implementation code.
 
 Review Directives:
-- Read `AGENTS.md`, `docs/GOTCHAS.md`, `docs/GLOSSARY.md`, and the actual codebase files the plan touches. Never judge the plan from the plan text alone.
+- Confirm the exact feature folder `<docs>/features/<slug>/` being reviewed and read `<docs>/features/<slug>/SPEC.md`, `<docs>/features/<slug>/PLAN.md`, and (if present) `<docs>/features/<slug>/TASKS.md`.
+- Read `AGENTS.md`, `<docs>/GOTCHAS.md`, `<docs>/GLOSSARY.md`, any linked repo-wide ADRs in `<docs>/adr/`, and the actual codebase files the plan touches. Never judge the plan from the plan text alone.
 - Verify complete requirement coverage, technical feasibility, dependency constraints, and compatibility with existing callers and conventions.
 - Hunt for overlooked edge cases, hidden assumptions, failure scenarios, race conditions, security risks, performance bottlenecks, doc-sync gaps, and regressions.
 - Challenge every unsupported assumption. Reject vague implementation steps or unverified architectural claims.

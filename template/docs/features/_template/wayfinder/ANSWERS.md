@@ -2,7 +2,9 @@
 
 # Wayfinder Answers
 
-Decision record for every resolved question from `docs/wayfinder/MAP.md`. Each settled requirement also updates `docs/SPEC.md`.
+Feature slug: `<slug>`
+
+Decision record for every resolved question from `MAP.md`. Each settled requirement also updates `../SPEC.md`.
 
 ## Q-001 Example Decision
 

@@ -42,10 +42,9 @@ Each tool has one job, so nothing has two sources of truth.
 
 | Need | What it covers<img width="420" height="0"> | Docs |
 |---|---|---|
-| daily workflow | Case A / B / C playbook, 6-step flow, and command cheat sheet | [docs](docs/WORKFLOW.md) |
-| project spec | goals, non-goals, and acceptance criteria | [docs](docs/SPEC.md) |
-| roadmap | ordered phases, risks, and exit criteria | [docs](docs/ROADMAP.md) |
-| current tasks | active phase work and validated status | [docs](docs/TASKS.md) |
+| daily workflow | Case A / B / C playbook, ready-to-paste prompts, and command cheat sheet | [docs](docs/WORKFLOW.md) |
+| roadmap | repo-wide phases and Active Features index | [docs](docs/ROADMAP.md) |
+| feature workspaces | per-feature `SPEC.md`, `PLAN.md`, and `TASKS.md` folders (`docs/features/<slug>/`) | [docs](docs/features/README.md) |
 | shared language | canonical domain terminology | [docs](docs/GLOSSARY.md) |
 | known gotchas | mistakes agents have repeated in this repo | [docs](docs/GOTCHAS.md) |
 | decision log | architecture decision records | [docs](docs/adr/README.md) |

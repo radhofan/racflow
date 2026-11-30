@@ -35,7 +35,7 @@ Each tool and layer has one job, so nothing has two sources of truth.
 | Matt Pocock main flow | `/grill-with-docs` -> `/to-spec` -> `/to-tickets` -> `/implement` -> `/code-review` -> `/retro` | [docs](docs/WORKFLOW.md) |
 | Three-stage review prompts | fresh-context planning, adversarial plan critique, and diff-grounded audit | [docs](prompts/planning.md) |
 | Superpowers and Ponytail | process discipline, TDD, root-cause debugging, and minimal surgical edits | [docs](docs/WORKFLOW.md) |
-| Planning docs and `GOTCHAS.md` | `docs/GLOSSARY.md`, `docs/SPEC.md`, `docs/ROADMAP.md`, `docs/TASKS.md`, `docs/GOTCHAS.md`, `docs/adr/` | [docs](docs/WORKFLOW.md) |
+| Planning docs and `GOTCHAS.md` | repo-wide `GLOSSARY.md`, `GOTCHAS.md`, `ROADMAP.md`, `adr/`, plus isolated `docs/features/<slug>/{SPEC,PLAN,TASKS}.md` | [docs](docs/WORKFLOW.md) |
 | `scripts/init-project.sh` | stamps the template, skills, symlink, and optional stack preset into a target repo | [docs](scripts/init-project.sh) |
 | `scripts/validate.sh` | checks required files, skill frontmatter, Markdown rules, and script syntax | [docs](scripts/validate.sh) |
 
@@ -71,12 +71,12 @@ Every non-trivial task follows one combined spine that blends lifecycle routing 
 | Stage | Trigger or Skill<img width="290" height="0"> | Output |
 |---|---|---|
 | 0. Route | `Spike`, `Bounded` (1 to 3 named files), or `Architectural` (>3 files or breaking) | right-sized process so small tasks stay fast and big work stays safe |
-| 1. Align and Shape | `/grill-with-docs` (or `/wayfinder` for multi-session fog, `/prototype` for runnable questions) | shared vocabulary in `docs/GLOSSARY.md`, decisions in `docs/adr/`, zero silent assumptions |
-| 2. Spec and Plan | `/to-spec` + `prompts/planning.md` (or `ai-project-manager` updating `docs/SPEC.md`, `ROADMAP.md`, `TASKS.md`) | approved plan with test seams and verification strategy, stopped before code |
-| 3. Red-Team Plan | `prompts/critical-plan-review.md` in a fresh chat or subagent | verdict, severity findings from real code, YAGNI check, and corrected plan |
-| 4. Slice | `/to-tickets` (when multi-session) | small vertical tracer-bullet tickets with explicit blocking edges |
-| 5. Build | `/implement` or `/tdd` (with `systematic-debugging` on failures and Ponytail surgical edits) | red-green-refactor slices touching only what the task requires |
-| 6. Audit | `/code-review` + `prompts/production-readiness-review.md` in a fresh chat or subagent | read-only diff audit, literal command output or `BLOCKED`, and `Could not verify` list |
+| 1. Align and Shape | `/grill-with-docs` (or `/wayfinder` for multi-session fog, `/prototype` for runnable questions) | confirms `<slug>` in `ROADMAP.md`, updates `GLOSSARY.md` and cross-cutting `adr/` |
+| 2. Spec and Plan | `/to-spec` + `prompts/planning.md` | writes `features/<slug>/SPEC.md` and `PLAN.md` with test seams, stops before code |
+| 3. Red-Team Plan | `prompts/critical-plan-review.md` in a fresh chat or subagent | audits `features/<slug>/` against real code, logs verdict and mitigations in `PLAN.md` |
+| 4. Slice | `/to-tickets` (when multi-session) | writes `features/<slug>/TASKS.md` with blocking edges and disjoint Owned Files |
+| 5. Build | `/implement` or `/tdd` (with `systematic-debugging` on failures and Ponytail surgical edits) | red-green-refactor slices strictly inside ticket Owned Files |
+| 6. Audit | `/code-review` + `prompts/production-readiness-review.md` in a fresh chat or subagent | read-only diff audit against `features/<slug>/SPEC.md`, literal output, `Could not verify` |
 | 7. Improve | `/retro` and `docs/GOTCHAS.md` | environment and rule fixes so repeat mistakes never happen twice |
 
 ## How to Run

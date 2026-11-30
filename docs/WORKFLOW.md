@@ -18,35 +18,35 @@ Every task starts by sizing the real diff, not how small the task feels.
 
 ### 1. Align and Shape
 
-Start in the working directory with `/grill-with-docs` (or `/grill-me` outside a repo). The agent interviews you across every branch of the design tree, updates `docs/GLOSSARY.md` with shared domain terms, and records hard-to-explain trade-offs in `docs/adr/`.
+Start in the working directory with `/grill-with-docs` (or `/grill-me` outside a repo). Confirm a short kebab-case feature `<slug>` (for example `real-session-history`) and register it in `docs/ROADMAP.md` under Active Features. The agent interviews you across every branch of the design tree, updates `docs/GLOSSARY.md` with shared domain terms, keeps feature-local decisions for `docs/features/<slug>/SPEC.md`, and records only cross-cutting repo-wide trade-offs in `docs/adr/` (checking existing numbers first).
 
-When a question needs runnable code to decide (state transitions or UI options), detour with `/handoff` -> `/prototype` -> `/handoff` back to the main thread. When a project is too foggy to fit in one session, start with `/wayfinder` using `docs/SPEC.md`, `docs/wayfinder/MAP.md`, and `docs/wayfinder/ANSWERS.md`.
+When a question needs runnable code to decide (state transitions or UI options), detour with `/handoff` -> `/prototype` -> `/handoff` back to the main thread. When a feature is too foggy to fit in one session, start with `/wayfinder` inside `docs/features/<slug>/wayfinder/` (`MAP.md` and `ANSWERS.md`).
 
 ### 2. Spec and Plan
 
-Once every open question is settled, synthesize the conversation into `docs/SPEC.md` with `/to-spec` (and `docs/ROADMAP.md` / `docs/TASKS.md` via `ai-project-manager` for multi-phase work) and run `prompts/planning.md`. The agent inspects real files and `docs/GOTCHAS.md`, names test seams and verification commands, and stops for explicit user approval before writing any implementation code.
+Once every open question is settled, synthesize the conversation into `docs/features/<slug>/SPEC.md` (requirements, test seams, acceptance criteria) with `/to-spec` and write the concrete implementation plan in `docs/features/<slug>/PLAN.md` following `prompts/planning.md`. The agent inspects real files and `docs/GOTCHAS.md`, names test seams and verification commands, and stops for explicit user approval before writing any implementation code.
 
 ### 3. Critical Plan Review
 
-Open a fresh chat or subagent (ideally on a second model) and run `prompts/critical-plan-review.md` against the draft plan and the actual source files. The reviewer returns a verdict, severity-ranked findings grounded in real code, a YAGNI brake against speculative abstractions, and a corrected plan.
+Open a fresh chat or subagent (ideally on a second model) and run `prompts/critical-plan-review.md` targeting `docs/features/<slug>/SPEC.md` and `docs/features/<slug>/PLAN.md` against the actual source files and `docs/GOTCHAS.md`. The reviewer returns a verdict, severity-ranked findings grounded in real code, a YAGNI brake against speculative abstractions, and a corrected plan. Log accepted mitigations and verdict in `docs/features/<slug>/PLAN.md`.
 
 ### 4. Slice into Vertical Tickets
 
-If the build spans multiple sessions or exceeds the smart zone (~150k tokens), run `/to-tickets` to slice the spec into small vertical tracer-bullet tickets with explicit blocking edges. Keep steps 1 through 4 in one unbroken context window so grilling, spec, and ticket slicing share the exact primary reasoning.
+If the build spans multiple sessions or exceeds the smart zone (~150k tokens), run `/to-tickets` to write `docs/features/<slug>/TASKS.md` with small vertical tracer-bullet tickets (`T1`, `T2`), explicit blocking edges, and disjoint Owned Files per ticket. Keep steps 1 through 4 in one unbroken context window so grilling, spec, and ticket slicing share the exact primary reasoning.
 
 ### 5. Build with TDD and Ponytail Discipline
 
-Work one vertical slice at a time with `/implement` (or `/implement-spec` for parallel subagents across unblocked tickets) driving `/tdd` (`test-driven-development`: red -> green -> refactor) at the agreed test seams. Follow the Ponytail ladder: YAGNI -> existing codebase utilities -> standard library -> native platform APIs -> installed dependencies -> minimum surgical code.
+Work one vertical slice at a time with `/implement` (or `/implement-spec` for parallel subagents across unblocked tickets with disjoint Owned Files) driving `/tdd` (`test-driven-development`: red -> green -> refactor) at the agreed test seams. Worker subagents edit only their assigned code and test files and NEVER concurrently edit shared docs (`TASKS.md`, `ROADMAP.md`, `README.md`, `GLOSSARY.md`, `GOTCHAS.md`); the parent session updates shared docs after workers finish. Follow the Ponytail ladder: YAGNI -> existing codebase utilities -> standard library -> native platform APIs -> installed dependencies -> minimum surgical code.
 
 When a test or check fails, stop speculative edits immediately and switch to `diagnosing-bugs` or `systematic-debugging`: reproduce the failure cleanly, form one hypothesis, apply the smallest fix, and re-verify.
 
 ### 6. Independent Diff-Grounded Audit
 
-Before you commit or deploy, open a fresh chat or subagent and run `/code-review` (two-axis Standards + Spec review) plus `prompts/production-readiness-review.md` (`production-readiness-review` or `pr-readiness`). The reviewer uses read-only git inspection (`git status`, `git diff`, `git diff --cached`, plus reading every untracked file), runs allowed checks, checks one nearby behavior for regressions, pastes literal output or `BLOCKED`, and closes with a `Could not verify` section.
+Before you commit or deploy, open a fresh chat or subagent and run `/code-review` (two-axis Standards + Spec review) plus `prompts/production-readiness-review.md` (`production-readiness-review` or `pr-readiness`) against `docs/features/<slug>/SPEC.md` and `TASKS.md`. The reviewer uses read-only git inspection (`git status`, `git diff`, `git diff --cached`, plus reading every untracked file), runs allowed checks, checks one nearby behavior for regressions, pastes literal output or `BLOCKED`, and closes with a `Could not verify` section.
 
 ### 7. Retrospective and Repo Memory
 
-After a hard session or one that went sideways, run `/retro` before clearing the session so environment gaps become deterministic checks or tighter rules. Add any mistake an agent repeats twice to `docs/GOTCHAS.md`.
+After a hard session or one that went sideways, run `/retro` before clearing the session so environment gaps become deterministic checks or tighter rules. Add any mistake an agent repeats twice to `docs/GOTCHAS.md` and mark `<slug>` as `Done` in `docs/ROADMAP.md` when shipped.
 
 ## Context Hygiene and Phase Boundaries
 

@@ -172,12 +172,27 @@ else
 fi
 
 # 1. Copy starter template files (remapping docs/ to $DOCS_DIR if customized)
+# When --upgrade-defaults is set, also refresh non-project-specific template assets
+# (WORKFLOW.md, features/README.md, features/_template/*) without touching user docs.
 while IFS= read -r -d '' file; do
   rel="${file#"$REPO_ROOT/template/"}"
+  is_managed_doc=0
+  case "$rel" in
+    docs/WORKFLOW.md|docs/features/README.md|docs/features/_template/*)
+      is_managed_doc=1
+      ;;
+  esac
   if [[ "$rel" == docs/* && "$DOCS_DIR" != "docs" ]]; then
     rel="$DOCS_DIR/${rel#docs/}"
   fi
-  copy_file "$file" "$TARGET/$rel"
+  if [[ "$UPGRADE_DEFAULTS" -eq 1 && "$is_managed_doc" -eq 1 ]]; then
+    prev_force="$FORCE"
+    FORCE=1
+    copy_file "$file" "$TARGET/$rel"
+    FORCE="$prev_force"
+  else
+    copy_file "$file" "$TARGET/$rel"
+  fi
 done < <(find "$REPO_ROOT/template" -type f -print0 | sort -z)
 
 # 1b. Optionally upgrade ONLY the Universal Workflow Defaults block in existing AGENTS.md
@@ -279,11 +294,18 @@ if [[ "$BUNDLE" != "none" ]]; then
   fi
 fi
 
-# 5. Optionally copy prompts/ into <docs-dir>/prompts/
+# 5. Optionally copy prompts/ into <docs-dir>/prompts/ (refresh when --upgrade-defaults is set)
 if [[ "$WITH_PROMPTS" -eq 1 ]]; then
   for pf in "$REPO_ROOT/prompts"/*; do
     [[ -f "$pf" ]] || continue
-    copy_file "$pf" "$TARGET/$DOCS_DIR/prompts/$(basename "$pf")"
+    if [[ "$UPGRADE_DEFAULTS" -eq 1 ]]; then
+      prev_force="$FORCE"
+      FORCE=1
+      copy_file "$pf" "$TARGET/$DOCS_DIR/prompts/$(basename "$pf")"
+      FORCE="$prev_force"
+    else
+      copy_file "$pf" "$TARGET/$DOCS_DIR/prompts/$(basename "$pf")"
+    fi
   done
 fi
 
