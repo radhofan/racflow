@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Optional git pre-commit hook: blocks a commit when the repo's check command fails.
+# Install manually in a repo (the user runs git, never the AI agent):
+#   cp enforcement/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+#   echo "npm run typecheck && npm test" > .git/workflow-test-cmd
+set -eu
+
+root="$(git rev-parse --show-toplevel)"
+gitdir="$(cd "$root" && cd "$(git rev-parse --git-common-dir)" && pwd)"
+
+cmd="${WORKFLOW_TEST_CMD:-}"
+if [ -z "$cmd" ] && [ -f "$gitdir/workflow-test-cmd" ]; then
+  cmd="$(head -n 1 "$gitdir/workflow-test-cmd")"
+fi
+
+if [ -z "$cmd" ]; then
+  echo 'pre-commit: no check command set. Run: echo "npm test" > .git/workflow-test-cmd' >&2
+  exit 1
+fi
+
+cd "$root"
+if ! sh -c "$cmd"; then
+  echo "pre-commit: verification failed, commit blocked." >&2
+  exit 1
+fi

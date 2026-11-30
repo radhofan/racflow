@@ -1,0 +1,21 @@
+# Codex command rules for Radhofan's read-only git workflow.
+# Copy to .codex/rules/default.rules inside a trusted project if you use Codex.
+# Allows read-only git inspection; blocks all git write and restore operations.
+
+prefix_rule(
+  pattern = ["git", ["status", "diff", "log", "show", "rev-parse"]],
+  decision = "allow",
+  justification = "Read-only git inspection is allowed for diff audits."
+)
+
+prefix_rule(
+  pattern = ["git", ["add", "commit", "push", "pull", "checkout", "restore", "reset", "stash", "clean", "merge", "rebase", "cherry-pick", "revert", "switch", "tag", "init"]],
+  decision = "forbidden",
+  justification = "User handles all git writes. NEVER RESTORE."
+)
+
+prefix_rule(
+  pattern = ["rm", "-rf"],
+  decision = "forbidden",
+  justification = "Destructive recursive deletes require explicit human execution."
+)

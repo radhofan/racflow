@@ -1,0 +1,29 @@
+<!-- *Note for AI Agents: Read AGENTS.md first before reading this or any other MD files* -->
+
+# Prompt 2: Critical Plan Review
+
+Use this prompt after Stage 1 produces a draft plan. Run it in a fresh chat or separate subagent (ideally with a second model) so the reviewer does not share the author's confirmation bias.
+
+## Prompt Text
+
+Act as an independent senior principal engineer conducting a rigorous, production-focused review of this implementation plan. Do not write implementation code.
+
+Review Directives:
+- Read `AGENTS.md`, `docs/GOTCHAS.md`, `docs/GLOSSARY.md`, and the actual codebase files the plan touches. Never judge the plan from the plan text alone.
+- Verify complete requirement coverage, technical feasibility, dependency constraints, and compatibility with existing callers and conventions.
+- Hunt for overlooked edge cases, hidden assumptions, failure scenarios, race conditions, security risks, performance bottlenecks, doc-sync gaps, and regressions.
+- Challenge every unsupported assumption. Reject vague implementation steps or unverified architectural claims.
+- For every issue found, state concrete impact, severity (Critical, Major, Minor), mitigation, and required verification method.
+- Check error handling, timeouts, safe retries, idempotency, data integrity, backward compatibility, and rollback where relevant.
+- Verify that acceptance criteria and test seams cover both happy paths and critical failure paths.
+- List real findings grounded in code. If you find none, list the exact files, callers, and invariants you verified instead of saying the plan looks solid.
+
+YAGNI and Scope Discipline:
+- Separate critical failure modes from low-probability hypothetical edge cases. Push back on speculative abstractions that violate YAGNI.
+- Do not approve the plan while high-severity architectural, security, or data integrity risks remain.
+
+Required Output:
+1. Verdict: Approve, Reject, or Changes Requested.
+2. Prioritized findings categorized by Critical, Major, and Minor.
+3. Corrected implementation plan incorporating the required mitigations.
+4. Remaining residual risks or explicitly unverified assumptions.
