@@ -109,6 +109,21 @@ run_semgrep() {
   fi
 }
 
+codeql_suite_for_lang() {
+  case "$1" in
+    javascript-typescript|javascript) echo "codeql/javascript-queries:codeql-suites/javascript-security-extended.qls" ;;
+    python) echo "codeql/python-queries:codeql-suites/python-security-extended.qls" ;;
+    go) echo "codeql/go-queries:codeql-suites/go-security-extended.qls" ;;
+    java-kotlin|java) echo "codeql/java-queries:codeql-suites/java-security-extended.qls" ;;
+    cpp|c-cpp) echo "codeql/cpp-queries:codeql-suites/cpp-security-extended.qls" ;;
+    csharp) echo "codeql/csharp-queries:codeql-suites/csharp-security-extended.qls" ;;
+    ruby) echo "codeql/ruby-queries:codeql-suites/ruby-security-extended.qls" ;;
+    rust) echo "codeql/rust-queries:codeql-suites/rust-security-extended.qls" ;;
+    swift) echo "codeql/swift-queries:codeql-suites/swift-security-extended.qls" ;;
+    *) echo "" ;;
+  esac
+}
+
 run_codeql() {
   echo "=== CODEQL ($TARGET) ==="
   if ! command -v codeql >/dev/null 2>&1; then
@@ -129,18 +144,25 @@ run_codeql() {
 
   for lang in "${langs[@]}"; do
     [[ -z "$lang" ]] && continue
+    local suite
+    suite="$(codeql_suite_for_lang "$lang")"
+    if [[ -z "$suite" ]]; then
+      echo "BLOCKED: no CodeQL security suite mapping for language '$lang'"
+      BLOCKED=$((BLOCKED + 1))
+      continue
+    fi
     local db_dir="$tmp_root/db-$lang"
     local sarif="$tmp_root/results-$lang.sarif"
-    echo "codeql: scanning language=$lang (ephemeral DB in $db_dir)"
+    echo "codeql: scanning language=$lang suite=$suite (ephemeral DB in $db_dir)"
     if ! codeql database create "$db_dir" --language="$lang" --source-root="$TARGET" --overwrite; then
       echo "BLOCKED: codeql database create failed for $lang"
       BLOCKED=$((BLOCKED + 1))
       continue
     fi
     if ! codeql database analyze "$db_dir" \
+      "$suite" \
       --format=sarif-latest \
-      --output="$sarif" \
-      --download; then
+      --output="$sarif"; then
       echo "BLOCKED: codeql database analyze failed for $lang"
       BLOCKED=$((BLOCKED + 1))
       continue
