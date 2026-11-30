@@ -113,8 +113,8 @@ Do not assume files under `docs/` are loaded automatically; load only what the t
 
 Skills live locally inside `.agents/skills/` (symlinked to `.claude/skills/`). Never install skills into a global agent directory. Model-invoked skills trigger automatically when relevant; user-invoked skills run when typed:
 
+- Lost or unsure what to do or which skill fits: `/im-lost` (scans this repo's skills and active features, or `/ask-matt` for Matt Pocock's flow).
 - Creating or editing any `.md` file: `markdown-rules` (and `README_GUIDE.md` when authoring or updating `README.md`).
-- Unsure which workflow skill fits: `/ask-matt`.
 - Aligning requirements and domain language: `/grill-with-docs` (or `/grill-me` outside code) and `domain-modeling`.
 - Deepening modules or auditing architecture: `codebase-design` and `/improve-codebase-architecture`.
 - Frontend UI, design systems, visual polish, or UX critique: `ui-ux-pro-max` and `impeccable` (always subordinate to this repo's UI rules, design tokens, and "no unrequested extras" constraint).

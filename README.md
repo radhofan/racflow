@@ -14,7 +14,7 @@ One self-contained workflow repository that both follows its own rules and stamp
 |---|---|
 | `AGENTS.md`, `CLAUDE.md`, `MARKDOWN_RULES.md`, `README.md` | the root rules, thin Claude Code pointer, Markdown rules, and overview of this template repo |
 | `template/` | the starter files stamped into every new project (`AGENTS.md`, `CLAUDE.md`, `MARKDOWN_RULES.md`, `README.md`, `skills-lock.json`, `.env.example`, `deprecated/`, and `docs/`) |
-| `.agents/skills/` | the canonical repo-local library of 58 skills (all 39 Matt Pocock skills, 11 Superpowers skills, Cloudflare `security-audit`, `ui-ux-pro-max`, `impeccable`, `ai-project-manager`, `pr-readiness`, `production-readiness-review`, `security-sast-fix`, and `markdown-rules`) |
+| `.agents/skills/` | the canonical repo-local library of 59 skills (all 39 Matt Pocock skills, 11 Superpowers skills, Cloudflare `security-audit`, `ui-ux-pro-max`, `impeccable`, `ai-project-manager`, `im-lost`, `pr-readiness`, `production-readiness-review`, `security-sast-fix`, and `markdown-rules`) |
 | `.claude/skills` | relative symlink to `../.agents/skills` so Claude Code and Agent Skills harnesses share one copy |
 | `prompts/` | the three fresh-context review prompts (`planning.md`, `critical-plan-review.md`, `production-readiness-review.md`) and `plan-template.html` |
 | `presets/` | drop-in `AGENTS.md` stack sections (`flutter-mvvm.md`, `nextjs-shadcn.md`, `python-kedro-ml.md`, `react-vite-ts.md`) |
@@ -59,7 +59,7 @@ Each tool and layer has one job, so nothing has two sources of truth.
 | Need | What it covers<img width="430" height="0"> | Docs |
 |---|---|---|
 | end-to-end workflow | lifecycle routing, Matt Pocock main flow, three-stage review, and smart-zone context rules | [docs](docs/WORKFLOW.md) |
-| all 58 skills | categorized inventory of Matt Pocock, Superpowers, Cloudflare, UI/UX, Titstack, and Radhofan skills | [docs](docs/SKILLS.md) |
+| all 59 skills | categorized inventory of Matt Pocock, Superpowers, Cloudflare, UI/UX, Titstack, and Radhofan skills | [docs](docs/SKILLS.md) |
 | security scanning | installing and running Semgrep, CodeQL, and `security-audit` to find and fix vulnerabilities | [docs](docs/SECURITY.md) |
 | README guideline | how to write and verify `README.md` (Alexey Grigorev framework + Radhofan template) | [docs](docs/README_GUIDE.md) |
 | hard guardrails | Claude Code deny rules, `block-git-writes.sh` hook, Codex rules, and pre-commit hook | [docs](docs/ENFORCEMENT.md) |

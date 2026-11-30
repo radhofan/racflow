@@ -2,7 +2,7 @@
 
 # Skills Inventory
 
-All 58 skills live locally inside `.agents/skills/` and are exposed to Claude Code through the relative symlink `.claude/skills -> ../.agents/skills`. Skills are never installed globally into an agent directory. Every skill is subordinate to `AGENTS.md` (especially read-only git, NEVER RESTORE, clean root, and `MARKDOWN_RULES.md`).
+All 59 skills live locally inside `.agents/skills/` and are exposed to Claude Code through the relative symlink `.claude/skills -> ../.agents/skills`. Skills are never installed globally into an agent directory. Every skill is subordinate to `AGENTS.md` (especially read-only git, NEVER RESTORE, clean root, and `MARKDOWN_RULES.md`).
 
 ## Matt Pocock Engineering Skills (20)
 
@@ -73,10 +73,11 @@ Sourced from `obra/superpowers` (MIT License), curated as referenced by `vaibhav
 | `dispatching-parallel-agents` | coordinates independent read or build subagents cleanly |
 | `subagent-driven-development` | executes multi-task specs through isolated worker subagents |
 
-## Security, UI Design, Titstack, and Radhofan Skills (8)
+## Security, UI Design, Titstack, and Radhofan Skills (9)
 
 | Skill | Source | What it does<img width="380" height="0"> |
 |---|---|---|
+| `im-lost` | Radhofan | universal router: scans this repo's `.agents/skills/`, `AGENTS.md`, and active features, classifies Case A/B/C, and gives the exact next command and prompt |
 | `security-audit` | Cloudflare (`security-audit-skill`, MIT) | trust-boundary security guidance, vulnerability hunting, and full audit workflow across web, API, mobile, cloud, and LLM apps |
 | `security-sast-fix` | Radhofan | runs `semgrep` and `codeql` via `scripts/security-scan.sh`, triages alerts with `security-audit`, fixes confirmed bugs, and re-scans |
 | `ui-ux-pro-max` | NextLevelBuilder (`ui-ux-pro-max-skill`, MIT) | searchable UI/UX design intelligence (styles, palettes, typography, UX guidelines, and 23 stack references including Flutter, React, Next.js, shadcn) |

@@ -11,8 +11,8 @@ Options:
   --preset <name>    Append a stack preset to AGENTS.md:
                      flutter-mvvm | nextjs-shadcn | python-kedro-ml | react-vite-ts
   --bundle <mode>    Which skills to copy into .agents/skills/ (default: all):
-                     all  = all 58 skills (Matt Pocock + Superpowers + Security + UI/UX + Titstack + Radhofan)
-                     core = core daily workflow skills only (30 skills)
+                     all  = all 59 skills (Matt Pocock + Superpowers + Security + UI/UX + Titstack + Radhofan)
+                     core = core daily workflow skills only (31 skills)
                      none = do not copy skills
   --with-prompts     Also copy prompts/ into <target-dir>/docs/prompts/
   --upgrade-defaults Append or refresh ONLY the Universal Workflow Defaults block
@@ -121,6 +121,7 @@ CORE_SKILLS=(
   grill-with-docs
   grilling
   handoff
+  im-lost
   impeccable
   implement
   improve-codebase-architecture
@@ -289,7 +290,7 @@ copy_skill() {
   local dst="$TARGET/.agents/skills/$name"
   if [[ "$UPGRADE_DEFAULTS" -eq 1 ]]; then
     case "$name" in
-      production-readiness-review|pr-readiness|markdown-rules|security-sast-fix|security-audit|ui-ux-pro-max|impeccable)
+      im-lost|production-readiness-review|pr-readiness|markdown-rules|security-sast-fix|security-audit|ui-ux-pro-max|impeccable)
         local prev_force="$FORCE"
         FORCE=1
         copy_dir "$src" "$dst"
