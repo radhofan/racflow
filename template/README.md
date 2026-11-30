@@ -51,6 +51,7 @@ Each tool has one job, so nothing has two sources of truth.
 | old UI | what is archived in `deprecated/` | [docs](deprecated/README.md) |
 | the rules | what an agent or a person must follow | [docs](AGENTS.md) |
 | MD files | how to write them | [docs](MARKDOWN_RULES.md) |
+| README guide | how to structure and verify `README.md` | [docs](docs/README_GUIDE.md) |
 
 ## Features
 

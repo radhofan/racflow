@@ -2,7 +2,7 @@
 
 # Skills Inventory
 
-All 54 skills live locally inside `.agents/skills/` and are exposed to Claude Code through the relative symlink `.claude/skills -> ../.agents/skills`. Skills are never installed globally into an agent directory. Every skill is subordinate to `AGENTS.md` (especially read-only git, NEVER RESTORE, clean root, and `MARKDOWN_RULES.md`).
+All 58 skills live locally inside `.agents/skills/` and are exposed to Claude Code through the relative symlink `.claude/skills -> ../.agents/skills`. Skills are never installed globally into an agent directory. Every skill is subordinate to `AGENTS.md` (especially read-only git, NEVER RESTORE, clean root, and `MARKDOWN_RULES.md`).
 
 ## Matt Pocock Engineering Skills (20)
 
@@ -73,13 +73,17 @@ Sourced from `obra/superpowers` (MIT License), curated as referenced by `vaibhav
 | `dispatching-parallel-agents` | coordinates independent read or build subagents cleanly |
 | `subagent-driven-development` | executes multi-task specs through isolated worker subagents |
 
-## Titstack and Radhofan Custom Skills (4)
+## Security, UI Design, Titstack, and Radhofan Skills (8)
 
-| Skill | Source | What it does<img width="400" height="0"> |
+| Skill | Source | What it does<img width="380" height="0"> |
 |---|---|---|
-| `ai-project-manager` | `titstack` (MIT) | maintains `docs/SPEC.md`, `docs/ROADMAP.md`, and `docs/TASKS.md` across phases |
+| `security-audit` | Cloudflare (`security-audit-skill`, MIT) | trust-boundary security guidance, vulnerability hunting, and full audit workflow across web, API, mobile, cloud, and LLM apps |
+| `security-sast-fix` | Radhofan | runs `semgrep` and `codeql` via `scripts/security-scan.sh`, triages alerts with `security-audit`, fixes confirmed bugs, and re-scans |
+| `ui-ux-pro-max` | NextLevelBuilder (`ui-ux-pro-max-skill`, MIT) | searchable UI/UX design intelligence (styles, palettes, typography, UX guidelines, and 23 stack references including Flutter, React, Next.js, shadcn) |
+| `impeccable` | Paul Bakaus (`impeccable`, Apache 2.0) | frontend craft, critique, polish, hierarchy, typography, motion, accessibility, and design-system documentation |
+| `ai-project-manager` | `titstack` (MIT) | maintains `SPEC.md`, `ROADMAP.md`, and `TASKS.md` across phases |
 | `pr-readiness` | Radhofan (adapted from `titstack`) | read-only git readiness gate checking diff, tests, docs, and blockers |
-| `production-readiness-review` | Radhofan (adapted from Vaibhav) | Stage 3 fresh-context diff audit with literal output and `Could not verify` |
+| `production-readiness-review` | Radhofan (adapted from Vaibhav) | Stage 3 fresh-context diff and SAST audit with literal output and `Could not verify` |
 | `markdown-rules` | Radhofan | enforces `MARKDOWN_RULES.md` and 838px full-width table spacers |
 
 ## Adding Stack-Specific Skills to a Project

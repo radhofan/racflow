@@ -24,7 +24,7 @@ Run this skill in a fresh context or separate subagent whenever auditing complet
    - Integration breaks: caller contracts, API schemas, configuration flags, and environment variables.
    - Production hygiene: safe retries/idempotency, data integrity, secrets leakage, performance regressions, and outdated docs (`README.md`, `docs/*`).
    - Scope discipline: zero unrelated reformatting, zero weakened test assertions, zero unrequested features.
-6. Run the repository's allowed verification commands (lint, typecheck, tests).
+6. Run the repository's allowed verification commands (lint, typecheck, tests) and security SAST scans (`bash .agents/skills/security-sast-fix/scripts/security-scan.sh .` for `semgrep` + `codeql`, pairing findings with `security-audit`). Fix confirmed vulnerabilities with minimal targeted edits and re-scan; write `BLOCKED` if a scanner CLI is not installed.
 7. Check at least one nearby behavior the change could have broken.
 8. If this session was compacted, re-run the audit directly from the real diff rather than the summary.
 

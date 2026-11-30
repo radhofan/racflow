@@ -27,6 +27,7 @@ Inspection Checklist:
 
 Verification and Remediation:
 - Run the repository's allowed lint, typecheck, and test commands to verify real behavior.
+- Run security SAST scans (`bash .agents/skills/security-sast-fix/scripts/security-scan.sh .`, covering `semgrep` and `codeql`) and pair any alert with the `security-audit` skill. Fix confirmed vulnerabilities with the smallest targeted edit and re-scan; if `semgrep` or `codeql` is unavailable on the machine, write `BLOCKED` with the missing tool and list it under `Could not verify`.
 - For every confirmed issue: explain root cause and blast radius, apply the smallest targeted fix (stop and ask first if it requires architectural or public contract changes), re-inspect the diff, and re-run verification.
 
 Safety Boundaries:

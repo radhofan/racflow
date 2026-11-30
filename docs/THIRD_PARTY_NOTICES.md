@@ -15,6 +15,11 @@ Original workflow templates, presets, scripts, and Radhofan custom skills in thi
 | `DietrichGebert/ponytail` | Dietrich Gebert | MIT | Ponytail ladder (YAGNI-first) and minimal surgical-edit principles |
 | `ayghri/i-have-adhd` | ayghri | MIT | lead-with-the-answer high-signal communication rules |
 | `@colbymchenry/codegraph` | Colby McHenry | MIT | local codebase knowledge graph CLI and MCP tool (`codegraph_explore`), initialized automatically during project setup |
+| `cloudflare/security-audit-skill` | Cloudflare, Inc. | MIT | `security-audit` skill covering trust-boundary security guidance, attack classes, hunting, and reporting |
+| `nextlevelbuilder/ui-ux-pro-max-skill` | Next Level Builder | MIT | `ui-ux-pro-max` skill providing searchable UI/UX design intelligence and stack references |
+| `pbakaus/impeccable` | Paul Bakaus | Apache-2.0 | `impeccable` skill for frontend craft, visual polish, accessibility, and UI critique |
+| `semgrep/semgrep` and `github/codeql` | Semgrep, Inc. / GitHub, Inc. | LGPL-2.1 / MIT | local SAST and dataflow vulnerability scanners invoked by `security-sast-fix` (installed separately by user) |
+| How to Write a Good README | Alexey Grigorev (`aishippingblog.com`) | Reference | four-question README structure synthesized into `docs/README_GUIDE.md` |
 
 ## MIT License Notice
 

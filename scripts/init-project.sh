@@ -11,8 +11,8 @@ Options:
   --preset <name>    Append a stack preset to AGENTS.md:
                      flutter-mvvm | nextjs-shadcn | python-kedro-ml | react-vite-ts
   --bundle <mode>    Which skills to copy into .agents/skills/ (default: all):
-                     all  = all 54 skills (Matt Pocock + Superpowers + Titstack + Radhofan)
-                     core = core daily workflow skills only (26 skills)
+                     all  = all 58 skills (Matt Pocock + Superpowers + Security + UI/UX + Titstack + Radhofan)
+                     core = core daily workflow skills only (30 skills)
                      none = do not copy skills
   --with-prompts     Also copy prompts/ into <target-dir>/docs/prompts/
   --upgrade-defaults Append or refresh ONLY the Universal Workflow Defaults block
@@ -121,17 +121,21 @@ CORE_SKILLS=(
   grill-with-docs
   grilling
   handoff
+  impeccable
   implement
   improve-codebase-architecture
   markdown-rules
   pr-readiness
   production-readiness-review
   retro
+  security-audit
+  security-sast-fix
   systematic-debugging
   tdd
   test-driven-development
   to-spec
   to-tickets
+  ui-ux-pro-max
   using-superpowers
   verification-before-completion
   wayfinder
@@ -184,7 +188,7 @@ while IFS= read -r -d '' file; do
   rel="${file#"$REPO_ROOT/template/"}"
   is_managed_doc=0
   case "$rel" in
-    docs/WORKFLOW.md|docs/features/README.md|docs/features/_template/*)
+    docs/WORKFLOW.md|docs/README_GUIDE.md|docs/features/README.md|docs/features/_template/*)
       is_managed_doc=1
       ;;
   esac
@@ -277,17 +281,37 @@ PY
 fi
 
 # 3. Copy selected skills into <target>/.agents/skills/
+# When --upgrade-defaults is set, refresh workflow-managed custom/security/UI skills
+# while skipping unrelated project-specific skills.
+copy_skill() {
+  local src="$1"
+  local name="$2"
+  local dst="$TARGET/.agents/skills/$name"
+  if [[ "$UPGRADE_DEFAULTS" -eq 1 ]]; then
+    case "$name" in
+      production-readiness-review|pr-readiness|markdown-rules|security-sast-fix|security-audit|ui-ux-pro-max|impeccable)
+        local prev_force="$FORCE"
+        FORCE=1
+        copy_dir "$src" "$dst"
+        FORCE="$prev_force"
+        return 0
+        ;;
+    esac
+  fi
+  copy_dir "$src" "$dst"
+}
+
 if [[ "$BUNDLE" == "all" ]]; then
   for skill_dir in "$REPO_ROOT/.agents/skills"/*; do
     [[ -d "$skill_dir" ]] || continue
     name="$(basename "$skill_dir")"
-    copy_dir "$skill_dir" "$TARGET/.agents/skills/$name"
+    copy_skill "$skill_dir" "$name"
   done
 elif [[ "$BUNDLE" == "core" ]]; then
   for name in "${CORE_SKILLS[@]}"; do
     skill_dir="$REPO_ROOT/.agents/skills/$name"
     [[ -d "$skill_dir" ]] || continue
-    copy_dir "$skill_dir" "$TARGET/.agents/skills/$name"
+    copy_skill "$skill_dir" "$name"
   done
 fi
 

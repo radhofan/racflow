@@ -52,7 +52,7 @@ After reviewing findings, paste the accepted Critical and Major fixes back into 
 
 ### 6. Step 6: Audit (Chat 4, fresh chat before you commit)
 
-`/code-review` — Run a full pre-commit audit following `<docs>/prompts/production-readiness-review.md` against `<docs>/features/<slug>/SPEC.md`, `<docs>/features/<slug>/TASKS.md`, `AGENTS.md`, `<docs>/GOTCHAS.md`, and `MARKDOWN_RULES.md`. Use read-only git commands only, paste literal check output, and end with a `Could not verify` section.
+`/code-review` — Run a full pre-commit audit following `<docs>/prompts/production-readiness-review.md` against `<docs>/features/<slug>/SPEC.md`, `<docs>/features/<slug>/TASKS.md`, `AGENTS.md`, `<docs>/GOTCHAS.md`, and `MARKDOWN_RULES.md`. Run `bash .agents/skills/security-sast-fix/scripts/security-scan.sh .` (`semgrep` + `codeql`, paired with `security-audit`), fix any confirmed vulnerabilities, use read-only git commands only, paste literal check output, and end with a `Could not verify` section.
 
 ### 7. Step 7: Close the Loop (optional, before clearing build chat)
 
@@ -79,6 +79,9 @@ After reviewing findings, paste the accepted Critical and Major fixes back into 
 | Build a ticket or behavior test-first | `/implement` or `/tdd` |
 | Stubborn bug or regression | `/diagnosing-bugs` or `systematic-debugging` |
 | Audit diff before you commit | `/code-review` or `production-readiness-review` |
+| Run Semgrep and CodeQL security scan and fix vulnerabilities | `security-sast-fix` (`bash .agents/skills/security-sast-fix/scripts/security-scan.sh .`) + `security-audit` |
+| Design, polish, or critique frontend UI | `ui-ux-pro-max` and `impeccable` |
+| Write or review `README.md` | read `README_GUIDE.md` + `markdown-rules` |
 | Codebase getting messy | `/improve-codebase-architecture` |
 | Switch harness or move to a fresh directory | `/handoff` |
 | Agent explanation did not land | `/wait-what` |

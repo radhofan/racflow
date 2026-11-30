@@ -29,6 +29,7 @@ REQUIRED_FILES=(
   "template/.env.example"
   "template/deprecated/README.md"
   "template/docs/WORKFLOW.md"
+  "template/docs/README_GUIDE.md"
   "template/docs/GLOSSARY.md"
   "template/docs/GOTCHAS.md"
   "template/docs/ROADMAP.md"
@@ -53,9 +54,13 @@ REQUIRED_FILES=(
   "enforcement/pre-commit"
   "scripts/init-project.sh"
   "scripts/sync-skills.sh"
+  "scripts/security-scan.sh"
   "scripts/validate.sh"
+  ".agents/skills/security-sast-fix/scripts/security-scan.sh"
   "docs/WORKFLOW.md"
   "docs/SKILLS.md"
+  "docs/SECURITY.md"
+  "docs/README_GUIDE.md"
   "docs/ENFORCEMENT.md"
   "docs/THIRD_PARTY_NOTICES.md"
 )
@@ -166,7 +171,7 @@ done
 pass "validated JSON files"
 
 # 6. Validate shell scripts syntax
-for sf in "$REPO_ROOT/scripts"/*.sh "$REPO_ROOT/enforcement/block-git-writes.sh" "$REPO_ROOT/enforcement/pre-commit"; do
+for sf in "$REPO_ROOT/scripts"/*.sh "$REPO_ROOT/.agents/skills/security-sast-fix/scripts/security-scan.sh" "$REPO_ROOT/enforcement/block-git-writes.sh" "$REPO_ROOT/enforcement/pre-commit"; do
   bash -n "$sf" || fail "bash syntax error in $sf"
 done
 pass "validated shell scripts with bash -n"

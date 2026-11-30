@@ -14,13 +14,13 @@ One self-contained workflow repository that both follows its own rules and stamp
 |---|---|
 | `AGENTS.md`, `CLAUDE.md`, `MARKDOWN_RULES.md`, `README.md` | the root rules, thin Claude Code pointer, Markdown rules, and overview of this template repo |
 | `template/` | the starter files stamped into every new project (`AGENTS.md`, `CLAUDE.md`, `MARKDOWN_RULES.md`, `README.md`, `skills-lock.json`, `.env.example`, `deprecated/`, and `docs/`) |
-| `.agents/skills/` | the canonical repo-local library of 54 skills (all 39 Matt Pocock skills, 11 Superpowers skills, `ai-project-manager`, `pr-readiness`, `production-readiness-review`, and `markdown-rules`) |
+| `.agents/skills/` | the canonical repo-local library of 58 skills (all 39 Matt Pocock skills, 11 Superpowers skills, Cloudflare `security-audit`, `ui-ux-pro-max`, `impeccable`, `ai-project-manager`, `pr-readiness`, `production-readiness-review`, `security-sast-fix`, and `markdown-rules`) |
 | `.claude/skills` | relative symlink to `../.agents/skills` so Claude Code and Agent Skills harnesses share one copy |
 | `prompts/` | the three fresh-context review prompts (`planning.md`, `critical-plan-review.md`, `production-readiness-review.md`) and `plan-template.html` |
 | `presets/` | drop-in `AGENTS.md` stack sections (`flutter-mvvm.md`, `nextjs-shadcn.md`, `python-kedro-ml.md`, `react-vite-ts.md`) |
 | `enforcement/` | optional mechanical guardrails (`claude-settings.example.json`, `block-git-writes.sh`, `codex-default.rules`, `pre-commit`) |
-| `scripts/` | deterministic shell scripts (`init-project.sh`, `sync-skills.sh`, `validate.sh`) |
-| `docs/` | every reference MD file (`WORKFLOW.md`, `SKILLS.md`, `ENFORCEMENT.md`, `THIRD_PARTY_NOTICES.md`) |
+| `scripts/` | deterministic shell scripts (`init-project.sh`, `sync-skills.sh`, `security-scan.sh`, `validate.sh`) |
+| `docs/` | every reference MD file (`WORKFLOW.md`, `SKILLS.md`, `SECURITY.md`, `README_GUIDE.md`, `ENFORCEMENT.md`, `THIRD_PARTY_NOTICES.md`) |
 
 ### 2. Tools
 
@@ -38,6 +38,7 @@ Each tool and layer has one job, so nothing has two sources of truth.
 | Planning docs and `GOTCHAS.md` | repo-wide `GLOSSARY.md`, `GOTCHAS.md`, `ROADMAP.md`, `adr/`, plus isolated `docs/features/<slug>/{SPEC,PLAN,TASKS}.md` | [docs](docs/WORKFLOW.md) |
 | `scripts/init-project.sh` | stamps the template, skills, symlink, optional stack preset, and installs/syncs CodeGraph (`.codegraph/`) | [docs](scripts/init-project.sh) |
 | CodeGraph (`@colbymchenry/codegraph`) | local-only knowledge graph (`.codegraph/`) used via `codegraph_explore` or `codegraph explore` before grep/find | [docs](https://github.com/colbymchenry/codegraph) |
+| Semgrep and CodeQL | local SAST security scanners runnable by agents (`scripts/security-scan.sh`) to detect and fix vulnerabilities | [docs](docs/SECURITY.md) |
 | `scripts/validate.sh` | checks required files, skill frontmatter, Markdown rules, and script syntax | [docs](scripts/validate.sh) |
 
 ### 3. Decisions
@@ -58,7 +59,9 @@ Each tool and layer has one job, so nothing has two sources of truth.
 | Need | What it covers<img width="430" height="0"> | Docs |
 |---|---|---|
 | end-to-end workflow | lifecycle routing, Matt Pocock main flow, three-stage review, and smart-zone context rules | [docs](docs/WORKFLOW.md) |
-| all 54 skills | categorized inventory of Matt Pocock, Superpowers, Titstack, and Radhofan skills | [docs](docs/SKILLS.md) |
+| all 58 skills | categorized inventory of Matt Pocock, Superpowers, Cloudflare, UI/UX, Titstack, and Radhofan skills | [docs](docs/SKILLS.md) |
+| security scanning | installing and running Semgrep, CodeQL, and `security-audit` to find and fix vulnerabilities | [docs](docs/SECURITY.md) |
+| README guideline | how to write and verify `README.md` (Alexey Grigorev framework + Radhofan template) | [docs](docs/README_GUIDE.md) |
 | hard guardrails | Claude Code deny rules, `block-git-writes.sh` hook, Codex rules, and pre-commit hook | [docs](docs/ENFORCEMENT.md) |
 | upstream licenses | MIT licenses and attribution for every incorporated project | [docs](docs/THIRD_PARTY_NOTICES.md) |
 | starter `AGENTS.md` | the master template copied into every new project | [docs](template/AGENTS.md) |
@@ -144,3 +147,6 @@ External core engineering values incorporated into this template:
 | Obra `superpowers` | `using-superpowers`, `brainstorming`, `writing-plans`, `systematic-debugging`, `test-driven-development`, and `verification-before-completion` | [docs](https://github.com/obra/superpowers) |
 | Dietrich Gebert `ponytail` | YAGNI-first ladder, minimal surgical edits, and root-cause fixes | [docs](https://github.com/DietrichGebert/ponytail) |
 | ayghri `i-have-adhd` | lead with the answer, concise structure, zero conversational fluff | [docs](https://github.com/ayghri/i-have-adhd) |
+| Semgrep and GitHub CodeQL | local static security analysis and dataflow taint detection with agent-driven remediation | [docs](docs/SECURITY.md) |
+| Cloudflare `security-audit-skill` | trust-boundary vulnerability hunting, validation, and remediation methodology | [docs](https://github.com/cloudflare/security-audit-skill) |
+| `ui-ux-pro-max-skill` and `impeccable` | UI/UX design intelligence, craft polish, accessibility, and critique skills | [docs](docs/SKILLS.md) |

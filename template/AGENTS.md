@@ -53,6 +53,7 @@ These baseline workflow rules apply across every Radhofan repository. Project-sp
   - MCP tool (when available): `codegraph_explore` returns relevant symbols' verbatim source plus call paths in one call.
   - Shell (always works): `codegraph explore "<symbol names or question>"`, `codegraph node <symbol>`, `codegraph callers <symbol>`, `codegraph sync`.
 - Read-only git commands are allowed for diff inspection and audits: `git status`, `git diff`, `git diff --cached`, `git log`, `git show`, `git branch --show-current`.
+- Security SAST scanning and vulnerability remediation (`semgrep` and `codeql`) are allowed and encouraged: agents may run `bash .agents/skills/security-sast-fix/scripts/security-scan.sh .`, `semgrep scan ...`, and `codeql database create/analyze ...` (writing temporary CodeQL DBs only in `/tmp/`, never in the repo), triage findings with `security-audit`, fix confirmed vulnerabilities with smallest surgical edits, and re-scan for literal clean proof. Never silence a real vulnerability with `# nosemgrep` or inline suppression comments without concrete proof of a false positive.
 - NEVER run git write, history, or restore commands (`git add`, `git commit`, `git push`, `git pull`, `git checkout`, `git restore`, `git reset`, `git stash`, `git clean`, `git merge`, `git rebase`, `git cherry-pick`, `git revert`, `git switch`, `git tag`, `git init`). The user handles git. NEVER RESTORE.
 - NEVER run destructive shell operations (`rm -rf` on user directories) or install new third-party dependencies without asking the user first.
 - Never commit or print secrets. Secrets live in gitignored `.env` / `.env.local` with safe placeholders in `.env.example`.
@@ -108,16 +109,18 @@ Require explicit user approval before:
 
 ### 7. Documentation Routing and Default Skills
 
-Do not assume files under `docs/` are loaded automatically; load only what the task needs: `README.md`, `MARKDOWN_RULES.md`, `WORKFLOW.md` (quick Case A / B / C playbook and ready-to-paste prompts), `GLOSSARY.md`, `GOTCHAS.md`, `ROADMAP.md` (Active Features index), `adr/`, and the active feature folder `features/<slug>/{SPEC.md, PLAN.md, TASKS.md}`.
+Do not assume files under `docs/` are loaded automatically; load only what the task needs: `README.md`, `MARKDOWN_RULES.md`, `README_GUIDE.md` (how to write or review `README.md`), `WORKFLOW.md` (quick Case A / B / C playbook and ready-to-paste prompts), `GLOSSARY.md`, `GOTCHAS.md`, `ROADMAP.md` (Active Features index), `adr/`, and the active feature folder `features/<slug>/{SPEC.md, PLAN.md, TASKS.md}`.
 
 Skills live locally inside `.agents/skills/` (symlinked to `.claude/skills/`). Never install skills into a global agent directory. Model-invoked skills trigger automatically when relevant; user-invoked skills run when typed:
 
-- Creating or editing any `.md` file: `markdown-rules`.
+- Creating or editing any `.md` file: `markdown-rules` (and `README_GUIDE.md` when authoring or updating `README.md`).
 - Unsure which workflow skill fits: `/ask-matt`.
 - Aligning requirements and domain language: `/grill-with-docs` (or `/grill-me` outside code) and `domain-modeling`.
 - Deepening modules or auditing architecture: `codebase-design` and `/improve-codebase-architecture`.
+- Frontend UI, design systems, visual polish, or UX critique: `ui-ux-pro-max` and `impeccable` (always subordinate to this repo's UI rules, design tokens, and "no unrequested extras" constraint).
 - Test-first implementation: `tdd` / `test-driven-development`.
 - Hard bugs or regressions: `diagnosing-bugs` / `systematic-debugging`.
+- Security scanning, SAST remediation (`semgrep` + `codeql`), and trust-boundary audits: `security-sast-fix` and `security-audit`.
 - Pre-commit diff and readiness audit: `code-review`, `production-readiness-review`, and `pr-readiness`.
 - Skills NEVER override `AGENTS.md`.
 

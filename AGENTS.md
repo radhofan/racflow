@@ -27,12 +27,14 @@ Read only the documents needed for the task. Do not assume files under `docs/` a
 
 - `docs/WORKFLOW.md` for the unified engineering flow (lifecycle routing, Matt Pocock's main flow, three-stage review, and context hygiene).
 - `docs/SKILLS.md` for the full skill catalog, invocation rules, and skill authoring guidelines.
+- `docs/SECURITY.md` for Semgrep, CodeQL, and Cloudflare `security-audit` installation and remediation rules.
+- `docs/README_GUIDE.md` for how to write and review `README.md` files across Radhofan repos.
 - `docs/ENFORCEMENT.md` for optional tool deny rules, hooks, and read-only git enforcement.
 - `docs/THIRD_PARTY_NOTICES.md` for upstream licenses and attributions.
 
 ## Allowed Commands for AI Agents
 
-- Allowed: `./scripts/validate.sh`, `./scripts/sync-skills.sh`, `./scripts/init-project.sh --dry-run ...`, `bash -n ...`, `shellcheck ...`, and read-only inspection commands (`ls`, `find`, `rg`, `python3`, `git status`, `git diff`, `git diff --cached`, `git log`, `git branch --show-current`).
+- Allowed: `./scripts/validate.sh`, `./scripts/sync-skills.sh`, `./scripts/security-scan.sh ...`, `./scripts/init-project.sh --dry-run ...`, `semgrep ...`, `codeql ...`, `bash -n ...`, `shellcheck ...`, and read-only inspection commands (`ls`, `find`, `rg`, `python3`, `git status`, `git diff`, `git diff --cached`, `git log`, `git branch --show-current`).
 - NEVER run git write, history, or restore commands (`git add`, `git commit`, `git push`, `git pull`, `git checkout`, `git restore`, `git reset`, `git stash`, `git clean`, `git merge`, `git rebase`, `git init`, `git switch`). The user handles git. NEVER RESTORE.
 - NEVER modify `~/.claude`, `~/.codex`, `~/.gemini`, or `~/.agents` unless the user explicitly asks for it in the prompt.
 
