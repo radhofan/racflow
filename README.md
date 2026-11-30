@@ -36,7 +36,8 @@ Each tool and layer has one job, so nothing has two sources of truth.
 | Three-stage review prompts | fresh-context planning, adversarial plan critique, and diff-grounded audit | [docs](prompts/planning.md) |
 | Superpowers and Ponytail | process discipline, TDD, root-cause debugging, and minimal surgical edits | [docs](docs/WORKFLOW.md) |
 | Planning docs and `GOTCHAS.md` | repo-wide `GLOSSARY.md`, `GOTCHAS.md`, `ROADMAP.md`, `adr/`, plus isolated `docs/features/<slug>/{SPEC,PLAN,TASKS}.md` | [docs](docs/WORKFLOW.md) |
-| `scripts/init-project.sh` | stamps the template, skills, symlink, and optional stack preset into a target repo | [docs](scripts/init-project.sh) |
+| `scripts/init-project.sh` | stamps the template, skills, symlink, optional stack preset, and installs/syncs CodeGraph (`.codegraph/`) | [docs](scripts/init-project.sh) |
+| CodeGraph (`@colbymchenry/codegraph`) | local-only knowledge graph (`.codegraph/`) used via `codegraph_explore` or `codegraph explore` before grep/find | [docs](https://github.com/colbymchenry/codegraph) |
 | `scripts/validate.sh` | checks required files, skill frontmatter, Markdown rules, and script syntax | [docs](scripts/validate.sh) |
 
 ### 3. Decisions
@@ -129,6 +130,7 @@ Radhofan's core engineering values:
 | `MARKDOWN_RULES.md` | required, how every MD file is written | [docs](MARKDOWN_RULES.md) |
 | `README.md` | required, what the project is and where to read | this file |
 | local skills | skills live in `.agents/skills/` (symlinked to `.claude/skills`), never in an installed coding agent | [docs](docs/SKILLS.md) |
+| CodeGraph | every coding repo is indexed locally with `@colbymchenry/codegraph` (`.codegraph/`, gitignored) during init and upgrade | [docs](https://github.com/colbymchenry/codegraph) |
 | read-only git | agents may read git status and diffs for audits, NEVER write or restore | [docs](docs/ENFORCEMENT.md) |
 
 External core engineering values incorporated into this template:

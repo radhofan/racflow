@@ -62,6 +62,7 @@ At the end of each phase (never mid-phase), decide how to transition using Matt 
 
 ## Strict Repository Boundaries
 
+- CodeGraph first: every project initialized or upgraded via `scripts/init-project.sh` installs `@colbymchenry/codegraph` (if missing) and initializes or syncs `.codegraph/` (`--local-only`, kept out of git). Agents reach for `codegraph_explore` (MCP) or `codegraph explore "<query>"` before `grep`/`find` when navigating code.
 - Read-only git only (`git status`, `git diff`, `git diff --cached`, `git log`, `git show`, `git branch --show-current`). NEVER run git write commands and NEVER run `git restore`.
 - Replace major UI by moving old files to `deprecated/` (or `src/_unused/`) first; never delete replaced UI code.
 - Update `README.md` and affected `docs/` files in the same task and verify `MARKDOWN_RULES.md` compliance.

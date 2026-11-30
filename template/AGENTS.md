@@ -47,8 +47,11 @@ Add any stack-specific or repo-only skill triggers here (tracked in `skills-lock
 
 These baseline workflow rules apply across every Radhofan repository. Project-specific rules above always take precedence on stack, architecture, UI, and domain boundaries; neither defaults nor skills ever override the read-only git and NEVER RESTORE boundary.
 
-### 1. Git and Safety Boundaries (non-negotiable)
+### 1. Git, CodeGraph, and Safety Boundaries (non-negotiable)
 
+- CodeGraph (required): every repo initialized or upgraded with this workflow keeps a local `.codegraph/` index (`@colbymchenry/codegraph`, initialized with `codegraph init --yes --local-only` and refreshed with `codegraph sync`). Whenever `.codegraph/` exists, reach for CodeGraph BEFORE `grep`, `find`, or reading raw files to locate or understand code:
+  - MCP tool (when available): `codegraph_explore` returns relevant symbols' verbatim source plus call paths in one call.
+  - Shell (always works): `codegraph explore "<symbol names or question>"`, `codegraph node <symbol>`, `codegraph callers <symbol>`, `codegraph sync`.
 - Read-only git commands are allowed for diff inspection and audits: `git status`, `git diff`, `git diff --cached`, `git log`, `git show`, `git branch --show-current`.
 - NEVER run git write, history, or restore commands (`git add`, `git commit`, `git push`, `git pull`, `git checkout`, `git restore`, `git reset`, `git stash`, `git clean`, `git merge`, `git rebase`, `git cherry-pick`, `git revert`, `git switch`, `git tag`, `git init`). The user handles git. NEVER RESTORE.
 - NEVER run destructive shell operations (`rm -rf` on user directories) or install new third-party dependencies without asking the user first.

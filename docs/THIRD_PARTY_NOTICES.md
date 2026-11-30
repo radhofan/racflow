@@ -14,6 +14,7 @@ Original workflow templates, presets, scripts, and Radhofan custom skills in thi
 | `vaibhav-space/my-ai-coding-workflow` | Vaibhav | MIT | lifecycle routing (`Spike`/`Bounded`/`Architectural`), three-stage fresh-context review prompts, `plan-template.html`, `GOTCHAS.md`, and optional hard gates |
 | `DietrichGebert/ponytail` | Dietrich Gebert | MIT | Ponytail ladder (YAGNI-first) and minimal surgical-edit principles |
 | `ayghri/i-have-adhd` | ayghri | MIT | lead-with-the-answer high-signal communication rules |
+| `@colbymchenry/codegraph` | Colby McHenry | MIT | local codebase knowledge graph CLI and MCP tool (`codegraph_explore`), initialized automatically during project setup |
 
 ## MIT License Notice
 

@@ -68,6 +68,8 @@ After reviewing findings, paste the accepted Critical and Major fixes back into 
 
 | Situation | Command to type<img width="320" height="0"> |
 |---|---|
+| Locate symbols or call paths before grep/find | `codegraph_explore` MCP or `codegraph explore "<query>"` |
+| Refresh CodeGraph index after big edits | `codegraph sync` |
 | Don't know which skill or step fits | `/ask-matt` |
 | Starting a feature or non-trivial change | `/grill-with-docs` |
 | Huge unclear multi-session idea | `/wayfinder` |

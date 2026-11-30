@@ -84,6 +84,7 @@ Radhofan's core engineering values:
 | `MARKDOWN_RULES.md` | required, how every MD file is written | [docs](MARKDOWN_RULES.md) |
 | `README.md` | required, what the project is and where to read | this file |
 | local skills | skills live in `.agents/skills/` (symlinked to `.claude/skills`), never in an installed coding agent | |
+| CodeGraph | local `.codegraph/` index (`@colbymchenry/codegraph`, gitignored) used before grep/find | [docs](https://github.com/colbymchenry/codegraph) |
 
 External core engineering values specific to this project:
 

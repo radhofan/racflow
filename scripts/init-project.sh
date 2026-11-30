@@ -19,6 +19,7 @@ Options:
                      (<!-- BEGIN:radhofan-workflow-defaults --> ... <!-- END:radhofan-workflow-defaults -->)
                      in an existing <target-dir>/AGENTS.md without touching project-specific rules
   --docs-dir <rel>   Relative docs directory inside target (default: docs; use docs/docs for Kedro)
+  --skip-codegraph   Skip automatic CodeGraph CLI check and .codegraph/ init/sync
   --force            Overwrite existing template files (default skips existing files)
   --dry-run          Print planned operations without modifying the filesystem
   -h, --help         Show this help message
@@ -30,6 +31,7 @@ BUNDLE="all"
 WITH_PROMPTS=0
 UPGRADE_DEFAULTS=0
 DOCS_DIR="docs"
+SKIP_CODEGRAPH=0
 FORCE=0
 DRY_RUN=0
 TARGET=""
@@ -55,6 +57,10 @@ while [[ $# -gt 0 ]]; do
     --docs-dir)
       DOCS_DIR="${2:-}"
       shift 2
+      ;;
+    --skip-codegraph)
+      SKIP_CODEGRAPH=1
+      shift
       ;;
     --force)
       FORCE=1
@@ -307,6 +313,38 @@ if [[ "$WITH_PROMPTS" -eq 1 ]]; then
       copy_file "$pf" "$TARGET/$DOCS_DIR/prompts/$(basename "$pf")"
     fi
   done
+fi
+
+# 6. Always ensure CodeGraph (@colbymchenry/codegraph) is installed and indexed (local-only)
+if [[ "$SKIP_CODEGRAPH" -eq 0 ]]; then
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    if ! command -v codegraph >/dev/null 2>&1; then
+      echo "dry-run  npm install -g @colbymchenry/codegraph"
+    fi
+    if [[ -d "$TARGET/.codegraph" ]]; then
+      echo "dry-run  codegraph sync $TARGET"
+    else
+      echo "dry-run  codegraph init --yes --local-only $TARGET"
+    fi
+  else
+    if ! command -v codegraph >/dev/null 2>&1; then
+      if command -v npm >/dev/null 2>&1; then
+        echo "install  @colbymchenry/codegraph"
+        npm install -g @colbymchenry/codegraph
+      else
+        echo "warn     codegraph CLI not found and npm is unavailable; install manually: npm install -g @colbymchenry/codegraph" >&2
+      fi
+    fi
+    if command -v codegraph >/dev/null 2>&1; then
+      if [[ -d "$TARGET/.codegraph" ]]; then
+        echo "codegraph sync -> $TARGET"
+        codegraph sync "$TARGET"
+      else
+        echo "codegraph init --yes --local-only -> $TARGET"
+        codegraph init --yes --local-only "$TARGET"
+      fi
+    fi
+  fi
 fi
 
 echo "Done. Review $TARGET/AGENTS.md and $TARGET/README.md to fill in project specifics."
