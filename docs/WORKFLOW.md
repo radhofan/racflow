@@ -37,6 +37,9 @@ Use Case D whenever you know roughly what you want on a multi-file/architectural
 
 ## Idea-to-Ship Main Flow
 
+> [!IMPORTANT]
+> **Mandatory Step-Handoff Rule:** At the end of EVERY Case C step (Steps 1–6), the agent MUST end with a `Next Step (Copy-Paste)` block naming the next step, which chat to use (`Stay in this chat` vs `Open a FRESH chat`), and one fenced ready-to-paste prompt with the real `<slug>`, `<docs>`, and ticket ID (`T1`, `T2`, ...) already filled in. If you ever forget where you are, type `/im-lost` to auto-detect the step from disk and generate the exact prompt.
+
 ### 1. Align and Shape
 
 Start in the working directory with `/grill-with-docs` + `/architect` (or `/grill-me` outside a repo). Confirm a short kebab-case feature `<slug>` (for example `real-session-history`) and register it in `docs/ROADMAP.md` under Active Features. The agent interviews you across every branch of the design tree, updates `docs/GLOSSARY.md` with shared domain terms, keeps feature-local decisions for `docs/features/<slug>/SPEC.md`, and records only cross-cutting repo-wide trade-offs in `docs/adr/` (checking existing numbers first).

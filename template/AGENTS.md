@@ -94,6 +94,11 @@ Every Case C feature uses its own isolated folder under `<docs>/features/<slug>/
 6. Audit (Chat 4, fresh chat or subagent): run `/code-review`, `/blast-radius`, `/interrogate`, `security-sast-fix` (`security-scan.sh`), and `prompts/production-readiness-review.md` (`production-readiness-review` / `pr-readiness`) against `features/<slug>/SPEC.md` and `TASKS.md` before the user commits.
 7. Close the loop: run `/retro` and `/meditate` after a hard session before clearing — promote repeat prose traps UP the Trust Pyramid into types, lints, or tests, append truly non-automatable traps to `GOTCHAS.md`, and mark `<slug>` as `Done` in `ROADMAP.md` when shipped.
 
+**Mandatory Case C Step-Handoff Rule (Never Leave the User Guessing):** At the end of EVERY Case C step (Steps 1 through 6), ALWAYS finish your response with a **`Next Step (Copy-Paste)`** section stating:
+- **Next step:** exact step number and name (e.g. `Step 3 of 7: Red-Team Plan`)
+- **Chat to use:** `Stay in this chat` OR `Open a FRESH chat`
+- **Ready-to-paste prompt:** one fenced ` ```text ` block adapted from `<docs>/WORKFLOW.md` (or `im-lost/SKILL.md`) with the real `<slug>`, real `<docs>` path (`docs` or `docs/docs`), and exact next ticket ID (`T1`, `T2`, ...) **already filled in** — zero unfilled placeholders.
+
 ### 5. Case D: Autonomous Fast-Track (`/fast-ship`, Zero Back-and-Forth)
 
 When the user explicitly triggers Case D (`"Case D"`, `/fast-ship`, `"just build it"`, `"blazing fast"`, `"no back and forth"`):

@@ -28,3 +28,4 @@ Required Output:
 2. Prioritized findings categorized by Critical, Major, and Minor.
 3. Corrected implementation plan incorporating the required mitigations.
 4. Remaining residual risks or explicitly unverified assumptions.
+5. `Next Step (Copy-Paste)` section telling the user to return to **Chat 1** (or open a fresh build chat if approved with zero changes) and providing a fenced ready-to-paste prompt with the real `<slug>` and `<docs>` path already filled in.

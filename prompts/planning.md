@@ -31,3 +31,4 @@ Verification Strategy:
 Presentation:
 - If an interactive HTML artifact tool is available and `prompts/plan-template.html` exists, follow its layout (summary, file table, flow diagram, step-by-step diff sketch, choices, and risks table). If the plan contains secrets or sensitive client data, ask before publishing.
 - Otherwise, write the exact same sections as a clean Markdown plan (following `MARKDOWN_RULES.md` if saved in the repo) and stop once it is published.
+- End your response with a `Next Step (Copy-Paste)` section telling the user to open a **FRESH chat** for Step 3 (Critical Plan Review) and providing a fenced ready-to-paste prompt with the real `<slug>` and `<docs>` path already filled in.

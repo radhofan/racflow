@@ -19,6 +19,9 @@ Quick reference for working with AI agents in this repository. Built around the 
 
 ## Case C: Feature-Scoped 7-Step Flow
 
+> [!IMPORTANT]
+> **Mandatory Step-Handoff Rule:** At the end of EVERY Case C step (Steps 1–6), the agent MUST close with a `Next Step (Copy-Paste)` block stating the next step, whether to stay in the current chat or open a **FRESH chat**, and a fenced ready-to-paste prompt with the real `<slug>`, `<docs>`, and ticket ID (`T1`, `T2`, ...) already filled in. Type `/im-lost` anytime to auto-detect your current step from disk and get the exact copy-paste prompt.
+
 | Step | Chat | Command or Prompt | Artifact Written |
 |---|---|---|---|
 | 1. Align | Chat 1 (Planning) | `/grill-with-docs` + `/architect` (or `/wayfinder`, `/arena`) | picks `<slug>`, registers in `ROADMAP.md`, updates `GLOSSARY.md` and cross-cutting `adr/` |
