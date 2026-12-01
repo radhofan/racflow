@@ -12,8 +12,8 @@ Options:
   --preset <name>    Append a stack preset to AGENTS.md:
                      flutter-mvvm | nextjs-shadcn | python-kedro-ml | react-vite-ts
   --bundle <mode>    Which skills to copy into .agents/skills/ (default: all):
-                     all  = all 73 skills (Matt Pocock + Poteto + Superpowers + Verification + Security + UI/UX + Titstack + Radhofan)
-                     core = core daily workflow skills only (45 skills)
+                     all  = all 74 skills (Matt Pocock + Poteto + Superpowers + Verification + Security + UI/UX + Titstack + Radhofan)
+                     core = core daily workflow skills only (46 skills)
                      none = do not copy skills
   --with-prompts     Also copy prompts/ into <target-dir>/<docs-dir>/prompts/
   --upgrade-defaults Append or refresh ONLY the Universal Workflow Defaults block
@@ -314,6 +314,7 @@ CORE_SKILLS=(
   diagnosing-bugs
   domain-modeling
   dynamic-verify
+  fast-ship
   formal-spec-check
   grill-me
   grill-with-docs
@@ -497,7 +498,7 @@ copy_skill() {
   local dst="$TARGET/.agents/skills/$name"
   if [[ "$UPGRADE_DEFAULTS" -eq 1 ]]; then
     case "$name" in
-      im-lost|production-readiness-review|pr-readiness|pr|markdown-rules|security-sast-fix|security-audit|ui-ux-pro-max|impeccable|property-based-testing|dynamic-verify|formal-spec-check|mutation-testing|how|why|unslop|blast-radius|interrogate|arena|architect|benchmark-checklist|poteto-mode|meditate)
+      im-lost|fast-ship|production-readiness-review|pr-readiness|pr|markdown-rules|security-sast-fix|security-audit|ui-ux-pro-max|impeccable|property-based-testing|dynamic-verify|formal-spec-check|mutation-testing|how|why|unslop|blast-radius|interrogate|arena|architect|benchmark-checklist|poteto-mode|meditate)
         local prev_force="$FORCE"
         FORCE=1
         copy_dir "$src" "$dst"

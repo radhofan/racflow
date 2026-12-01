@@ -12,7 +12,7 @@ High-rigor execution mode inspired by Lauren Tan's `pstack`. You give a clear **
 `AGENTS.md` ALWAYS wins over upstream `pstack` conventions:
 - **Strict Read-Only Git:** NEVER run git writes (`git add`, `git commit`, `git push`, `git checkout`, `git restore`, `git reset`, worktrees). Omit all upstream `shipping.md` / stacked-PR git mutations. If the user explicitly asks to commit/push, strictly follow **Conventional Commits v1.0.0**.
 - **CodeGraph First:** Use `codegraph_explore` / `codegraph explore` before `grep`/`find` whenever `.codegraph/` exists.
-- **Respect Case C Approval Gate:** If the task is Case C (`Architectural`: >3 files, unnamed files, schema/API/breaking change), stop after spec/plan for user approval before editing implementation code.
+- **Respect Case C vs. Case D Gate:** If the task is Case C (`Architectural`: >3 files, unnamed files, schema/API/breaking change), stop after spec/plan for user approval before editing implementation code — **unless** the user explicitly opted into **Case D** (`"Case D"`, `/fast-ship`, `"just build it"`, `"no back and forth"`), in which case harvest context silently, fill missing gaps, self-red-team internally, execute end-to-end without pausing (except on irreversible destructive/financial/dependency one-way doors), and report `Assumptions Made`.
 
 ## Step 1: In Your Own Words (Mandatory Opening)
 

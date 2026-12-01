@@ -10,7 +10,12 @@ Quick reference for working with AI agents in this repository. Built around the 
 |---|---|---|
 | Case A: `Spike` | quick question, feasibility check, or probe | ask normally (agent uses CodeGraph / `/how` / `/why`) and answers in 2 to 3 sentences |
 | Case B: `Bounded` | bugfix or small change in 1 to 3 named files, non-breaking | ask normally or run `/poteto-mode`; agent reads `GOTCHAS.md`, makes a surgical edit, runs checks, and pastes real output |
-| Case C: `Architectural` | new feature, >3 files, unnamed files, schema, API, or breaking change | pick a `<slug>` and follow the 7-step flow below; never jump straight to coding |
+| Case C: `Architectural` | new feature, >3 files, unnamed files, schema, API, or breaking change (interactive alignment) | pick a `<slug>` and follow the 7-step flow below; agent stops for plan approval before coding |
+| Case D: `Autonomous Fast-Track` | Case C scope when you want blazing speed & zero back-and-forth (`"Case D"`, `/fast-ship`, `"just build it"`) | agent silently harvests repo context to fill missing gaps, self-red-teams internally, builds + verifies end-to-end without pausing, and reports `Assumptions Made` |
+
+## Ready-to-Paste Case D Prompt (Blazing-Fast Autonomous Delivery)
+
+`/fast-ship` — Case D (no back and forth). Describe the outcome you want. Fill any missing context from `AGENTS.md`, `README.md`, `GLOSSARY.md`, `GOTCHAS.md`, `adr/`, and CodeGraph neighbors. Do not stop to ask clarifying questions or plan approval unless hitting an irreversible destructive/financial/dependency one-way door. Build cleanly, run `/unslop` and all allowed verification checks, paste literal output, list `Assumptions Made`, and give a Conventional Commits v1.0.0 message.
 
 ## Case C: Feature-Scoped 7-Step Flow
 
@@ -77,6 +82,7 @@ Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `buil
 | Situation | Command to type |
 |---|---|
 | Lost or unsure what to do / which skill exists | `/im-lost` (universal router) or `/poteto-mode` (goal-driven playbooks) |
+| Blazing-fast multi-file build with zero back-and-forth | `/fast-ship` (Case D autonomous mode — auto-fills gaps + reports `Assumptions Made`) |
 | Locate symbols or call paths before grep/find | `codegraph_explore` MCP or `codegraph explore "<query>"` |
 | Understand a subsystem or trace git/ADR history | `/how` (or `/how --critique`) and `/why` |
 | Design boundaries or bakeoff 2–3 architectures | `/architect` and `/arena` |

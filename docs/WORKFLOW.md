@@ -20,9 +20,20 @@ Every task starts by sizing the real diff, not how small the task feels.
 
 | Size | Definition | Process |
 |---|---|---|
-| `Spike` | feasibility check or quick investigation | run CodeGraph / `/how` / `/why` or 1 cheap probe command, report in 2 to 3 sentences |
-| `Bounded` | 1 to 3 named files, non-breaking fix or small enhancement | read `docs/GOTCHAS.md`, apply surgical fix (or `/poteto-mode`), run fresh verification, paste output |
-| `Architectural` | more than 3 files, unnamed files, new subsystem, schema or API change | run the full Idea-to-Ship main flow below |
+| `Spike` (Case A) | feasibility check or quick investigation | run CodeGraph / `/how` / `/why` or 1 cheap probe command, report in 2 to 3 sentences |
+| `Bounded` (Case B) | 1 to 3 named files, non-breaking fix or small enhancement | read `docs/GOTCHAS.md`, apply surgical fix (or `/poteto-mode`), run fresh verification, paste output |
+| `Architectural` (Case C) | more than 3 files, unnamed files, new subsystem, schema or API change | run the full 7-step Idea-to-Ship main flow below with explicit approval gates |
+| `Autonomous Fast-Track` (Case D) | Case C scope when you want blazing-fast single-pass delivery (`"Case D"`, `/fast-ship`, `"just build it"`, `"no back and forth"`) | silently harvest repo context to fill missing gaps, self-red-team internally, build + verify end-to-end with zero clarifying questions, and report `Assumptions Made` |
+
+## Case D: Autonomous Fast-Track (`/fast-ship`, Zero Back-and-Forth)
+
+Use Case D whenever you know roughly what you want on a multi-file/architectural task and want **maximum speed without grilling rounds or plan-approval pauses**:
+
+1. **Silent Context Harvest:** the agent reads `AGENTS.md`, `README.md`, `docs/GLOSSARY.md`, `docs/GOTCHAS.md`, `docs/adr/`, and neighboring modules via CodeGraph to infer unspoken expectations, types, and styling tokens.
+2. **1-Shot Internal Plan & Self-Critique:** designs clean boundaries and checks YAGNI + caller blast radius internally without stopping to ask for approval.
+3. **Build & Verify End-to-End:** applies minimal surgical edits, adds behavioral/property tests, runs `/unslop`, runs all allowed verification checks + `security-scan.sh`, and syncs affected docs.
+4. **Pause ONLY on One-Way Doors:** destructive DB/data drops, irreversible financial/billing side effects, paid API spend, or unapproved heavy new dependencies. Every reversible code/design decision is made autonomously.
+5. **10-Second Audit Report:** closes with **`Assumptions Made`** (every gap filled in on your behalf), literal verification output, `Could not verify`, and a **Conventional Commits v1.0.0** commit message.
 
 ## Idea-to-Ship Main Flow
 

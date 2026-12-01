@@ -2,7 +2,7 @@
 
 # Skills Inventory
 
-All 73 skills live locally inside `.agents/skills/` and are exposed to Claude Code through the relative symlink `.claude/skills -> ../.agents/skills` (and via `.agents/plugin/` for zero-touch remote/plugin sessions). Every skill is subordinate to `AGENTS.md` (especially read-only git, NEVER RESTORE, Conventional Commits v1.0.0, clean root, and Split-Mode `MARKDOWN_RULES.md`).
+All 74 skills live locally inside `.agents/skills/` and are exposed to Claude Code through the relative symlink `.claude/skills -> ../.agents/skills` (and via `.agents/plugin/` for zero-touch remote/plugin sessions). Every skill is subordinate to `AGENTS.md` (especially read-only git, NEVER RESTORE, Conventional Commits v1.0.0, clean root, and Split-Mode `MARKDOWN_RULES.md`).
 
 ## Lauren Tan (`@poteto`) Skills — `pstack`, `how`, and `brainmaxxing` (10)
 
@@ -101,11 +101,12 @@ Sourced from `obra/superpowers` (MIT License), curated as referenced by `vaibhav
 | `dispatching-parallel-agents` | coordinates independent read or build subagents cleanly |
 | `subagent-driven-development` | executes multi-task specs through isolated worker subagents |
 
-## UI Design, Titstack, and Radhofan Core Skills (7)
+## UI Design, Titstack, and Radhofan Core Skills (8)
 
 | Skill | Source | What it does |
 |---|---|---|
-| `im-lost` | Radhofan | universal router: scans `.agents/skills/`, `AGENTS.md`, and active features, classifies Case A/B/C, routes between Matt Pocock & `/poteto-mode` |
+| `im-lost` | Radhofan | universal router: scans `.agents/skills/`, `AGENTS.md`, and active features, classifies Case A/B/C/D, routes between Matt Pocock, `/poteto-mode`, and `/fast-ship` |
+| `fast-ship` | Radhofan | Case D autonomous fast-track: executes Case C architectural scope in one unbroken pass with zero back-and-forth, auto-fills context gaps, verifies, and reports `Assumptions Made` |
 | `ui-ux-pro-max` | NextLevelBuilder (`ui-ux-pro-max-skill`, MIT) | searchable UI/UX design intelligence (styles, palettes, typography, UX guidelines, and 23 stack references) |
 | `impeccable` | Paul Bakaus (`impeccable`, Apache 2.0) | frontend craft, critique, polish, hierarchy, typography, motion, accessibility, and design-system docs |
 | `ai-project-manager` | `titstack` (MIT) | maintains `SPEC.md`, `ROADMAP.md`, and `TASKS.md` across phases |

@@ -9,15 +9,15 @@ Complete capability ledger for `radhofan-ai-coding-workflow`, verified against r
 ### 1. Core Architecture, Portability, and Repo Hygiene
 
 - [x] **Single source of truth (`AGENTS.md` + thin `CLAUDE.md`):** cross-harness rulebook readable by Claude Code, Codex, Antigravity, Gemini CLI, and Cursor (`c182858`).
-- [x] **Repo-local portable skill library (73 skills):** canonical `.agents/skills/` with relative symlink `.claude/skills -> ../.agents/skills` synced via `scripts/sync-skills.sh` (`c182858` -> current).
+- [x] **Repo-local portable skill library (74 skills):** canonical `.agents/skills/` with relative symlink `.claude/skills -> ../.agents/skills` synced via `scripts/sync-skills.sh` (`c182858` -> current).
 - [x] **Automated project scaffolding and safe upgrades (`scripts/init-project.sh`):** `--preset`, `--bundle all|core|none`, `--with-prompts`, `--docs-dir`, `--upgrade-defaults` (updates only managed workflow block/docs/skills while preserving project-specific rules), `--dry-run`, and `--force`.
-- [x] **Deterministic repository validator (`scripts/validate.sh`):** checks required files, symlinks, all 73 `SKILL.md` frontmatters, Split-Mode `MARKDOWN_RULES.md`, XML-valid SVGs, JSON plugin manifests, bash syntax (`bash -n`), and absence of `.env` secrets.
+- [x] **Deterministic repository validator (`scripts/validate.sh`):** checks required files, symlinks, all 74 `SKILL.md` frontmatters, Split-Mode `MARKDOWN_RULES.md`, XML-valid SVGs, JSON plugin manifests, bash syntax (`bash -n`), and absence of `.env` secrets.
 - [x] **Deprecated UI snapshot convention:** `deprecated/` (or `src/_unused/`) archive rule so replaced screens and assets are never deleted.
 - [x] **Split-Mode `MARKDOWN_RULES.md` + 30k-Star `README_GUIDE.md`:** Landing Page Mode for `README.md` with hand-drawn Excalidraw-style light/dark SVGs (`docs/assets/`), badges, alerts, and collapsible drawers; crisp structured docs for `docs/*.md`.
 
 ### 2. Idea-to-Ship Workflow, Multi-Feature Isolation, and Context Hygiene
 
-- [x] **Lifecycle sizing (`Spike` / `Bounded` / `Architectural`) + auto-reminder guardrail:** matches process weight to real diff size and blocks unapproved coding on Case C architectural tasks.
+- [x] **Lifecycle sizing (`Spike` / `Bounded` / `Architectural` / `Autonomous Fast-Track`) + auto-reminder guardrail:** matches process weight to real diff size, guards Case C with approval gates, and offers opt-in **Case D (`/fast-ship`)** for blazing-fast single-pass autonomous delivery with zero back-and-forth (silently harvests repo context to fill gaps, self-red-teams internally, verifies, and logs `Assumptions Made`).
 - [x] **Isolated per-feature workspaces (`docs/features/<slug>/`):** isolated `SPEC.md`, `PLAN.md`, `TASKS.md`, and `wayfinder/{MAP,ANSWERS}.md` with repo-wide `ROADMAP.md`, `GLOSSARY.md`, `GOTCHAS.md`, and `adr/` (`72f215a`).
 - [x] **Multi-subagent ownership boundaries:** disjoint Owned Files per ticket in `TASKS.md`, banning concurrent worker edits to shared docs (`72f215a`).
 - [x] **Matt Pocock AI Hero full suite (39 skills):** `/grill-with-docs`, `/to-spec`, `/to-tickets`, `/implement`, `/implement-spec`, `/tdd`, `/code-review`, `/diagnosing-bugs`, `/wayfinder`, `/prototype`, `/improve-codebase-architecture`, `/setup-ts-deep-modules`, `/retro`, `/handoff`, plus smart-zone (~150k token) phase boundaries.

@@ -19,13 +19,14 @@ Before recommending anything, inspect:
 3. All skills actually installed in this repo by reading the `name` and `description` frontmatter of `.agents/skills/*/SKILL.md` (so you include both universal workflow skills AND project-specific skills such as `figcraft` or `dart-flutter-patterns`).
 4. Before recommending a specific skill, read that skill's `SKILL.md` so you never misdescribe what it does.
 
-## Step 2: Classify the Task Size (Case A / B / C)
+## Step 2: Classify the Task Size (Case A / B / C / D)
 
 | Case | Name | When it applies | What to do |
 |---|---|---|---|
 | **Case A** | `Spike` | Quick question, investigation, or feasibility check | Ask normally (use `codegraph_explore` / `/how` / `/why` first). 2 to 3 sentence answer. |
 | **Case B** | `Bounded` | Bugfix or small non-breaking change in **1 to 3 named files** | Ask normally or use `/poteto-mode`. Agent reads `GOTCHAS.md`, makes a surgical edit, runs checks, and pastes output. |
-| **Case C** | `Architectural` | New feature, **more than 3 files**, unnamed files, schema/API/breaking change | Pick a `<slug>` in `<docs>/features/<slug>/` and run the 7-step flow below. |
+| **Case C** | `Architectural` | New feature, **more than 3 files**, unnamed files, schema/API/breaking change (interactive alignment) | Pick a `<slug>` in `<docs>/features/<slug>/` and run the 7-step flow below. |
+| **Case D** | `Autonomous Fast-Track` | Case C scope when user explicitly wants **blazing speed & zero back-and-forth** (`"Case D"`, `/fast-ship`, `"just build it"`) | Run `/fast-ship`: silently harvest repo context to fill missing gaps, self-red-team internally, build + verify end-to-end with zero questions, and report `Assumptions Made`. |
 
 ## Step 3: Route to the Exact Next Skill or Step
 
