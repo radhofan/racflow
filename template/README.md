@@ -1,95 +1,86 @@
 <!-- *Note for AI Agents: Read AGENTS.md first before reading this or any other MD files* -->
 
-# Project Name
+<h1 align="center">Project Name</h1>
 
-One-paragraph plain-English summary of what this project is, who uses it, what problem it solves, and the main pieces that make it work.
+<p align="center">
+  <strong>One-sentence value proposition describing who this project is for and what problem it solves.</strong>
+</p>
 
-## Project Architecture
+<p align="center">
+  <img src="https://img.shields.io/badge/Stack-Replace%20Me-0ea5e9?style=flat-square" alt="Stack">
+  <img src="https://img.shields.io/badge/Commits-Conventional%20v1.0.0-f43f5e?style=flat-square" alt="Conventional Commits v1.0.0">
+</p>
 
-Short summary of the architecture pattern and why the folder structure stays predictable across features.
+<p align="center">
+  <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
+  <a href="#architecture">Architecture</a> &nbsp;·&nbsp;
+  <a href="#features">Features</a> &nbsp;·&nbsp;
+  <a href="#verification">Verification</a> &nbsp;·&nbsp;
+  <a href="#documentation">Docs</a>
+</p>
 
-### 1. Layout
+---
 
-| Folder | What goes in<img width="420" height="0"> |
-|---|---|
-| `src/` | main application source code |
-| `tests/` | automated unit and integration tests |
-| `deprecated/` | snapshots of replaced UI code and assets, never deleted |
-| `.agents/skills/` | repo-local AI agent skills (symlinked to `.claude/skills`) |
-| `docs/` | every MD file of the project except `README.md`, `AGENTS.md`, `MARKDOWN_RULES.md`, and `CLAUDE.md` |
-| `.env.example` | environment variable placeholders to copy into `.env` |
+One concise plain-English paragraph explaining what this project does, who uses it, and how its main pieces fit together. *(Optional: embed a custom dark/light visual graphic from `docs/assets/` using `<picture>` right below this paragraph.)*
 
-### 2. Tools
-
-Each tool has one job, so nothing has two sources of truth.
-
-| Tool | What it does here<img width="400" height="0"> | Docs |
-|---|---|---|
-| Primary framework | replace with your main runtime or framework | [docs](https://example.com) |
-| Linter and typechecker | replace with your static check command | [docs](https://example.com) |
-| Test runner | replace with your test harness | [docs](https://example.com) |
-
-### 3. Decisions
-
-| Decision | Why<img width="460" height="0"> |
-|---|---|
-| every MD file in `docs/` | the root stays clean, only `README.md`, `AGENTS.md`, `MARKDOWN_RULES.md`, and `CLAUDE.md` live there |
-| old UI moved to `deprecated/` | nothing is lost when a screen or widget is redesigned |
-| skills kept inside `.agents/skills/` | zero hidden dependency on global coding agent installs |
-| read-only git for AI agents | agents audit diffs safely while the user owns all git history and state |
-
-### 4. Where to Read
-
-| Need | What it covers<img width="420" height="0"> | Docs |
-|---|---|---|
-| daily workflow | Case A / B / C playbook, ready-to-paste prompts, and command cheat sheet | [docs](docs/WORKFLOW.md) |
-| roadmap | repo-wide phases and Active Features index | [docs](docs/ROADMAP.md) |
-| feature workspaces | per-feature `SPEC.md`, `PLAN.md`, and `TASKS.md` folders (`docs/features/<slug>/`) | [docs](docs/features/README.md) |
-| shared language | canonical domain terminology | [docs](docs/GLOSSARY.md) |
-| known gotchas | mistakes agents have repeated in this repo | [docs](docs/GOTCHAS.md) |
-| decision log | architecture decision records | [docs](docs/adr/README.md) |
-| old UI | what is archived in `deprecated/` | [docs](deprecated/README.md) |
-| the rules | what an agent or a person must follow | [docs](AGENTS.md) |
-| MD files | how to write them | [docs](MARKDOWN_RULES.md) |
-| README guide | how to structure and verify `README.md` | [docs](docs/README_GUIDE.md) |
-
-## Features
-
-| Feature | What it does<img width="400" height="0"> | Folder |
-|---|---|---|
-| Core feature | replace with the main user-facing feature | `src/` |
-
-## How to Run
-
-Install dependencies and copy the environment placeholders:
+## Quick Start
 
 ```bash
 cp .env.example .env
+# install dependencies and start the app
 ```
 
-Run the local verification checks:
+## Architecture
+
+Short 2-sentence overview of the architectural pattern and why the folder structure stays predictable across features.
+
+| Folder | What goes in |
+|---|---|
+| `src/` | main application source code |
+| `tests/` | automated unit, integration, and property-based tests |
+| `deprecated/` | snapshots of replaced UI code and assets, never deleted |
+| `.agents/skills/` | repo-local AI agent skills (symlinked to `.claude/skills`) |
+| `docs/` | every MD file except `README.md`, `AGENTS.md`, `MARKDOWN_RULES.md`, and `CLAUDE.md` |
+| `.env.example` | environment variable placeholders to copy into `.env` |
+
+## Features
+
+| Feature | What it does | Folder |
+|---|---|---|
+| Core feature | replace with the main user-facing feature | `src/` |
+
+## Verification
 
 ```bash
-# replace with your lint, typecheck, and test commands
+# replace with your lint, typecheck, unit, and property-based test commands
+bash .agents/skills/security-sast-fix/scripts/security-scan.sh .
 ```
 
-## Core Engineering Value
+## Documentation
 
-The whole project is built on these values, before any tool or library choice.
-
-Radhofan's core engineering values:
-
-| Value | What it means<img width="420" height="0"> | Docs |
+| Need | What it covers | Docs |
 |---|---|---|
-| `AGENTS.md` | required, the rules every agent reads first | [docs](AGENTS.md) |
-| `MARKDOWN_RULES.md` | required, how every MD file is written | [docs](MARKDOWN_RULES.md) |
-| `README.md` | required, what the project is and where to read | this file |
-| local skills | skills live in `.agents/skills/` (symlinked to `.claude/skills`), never in an installed coding agent | |
-| CodeGraph | local `.codegraph/` index (`@colbymchenry/codegraph`, gitignored) used before grep/find | [docs](https://github.com/colbymchenry/codegraph) |
+| Daily workflow | Case A / B / C playbook, Poteto playbooks, and ready-to-paste prompts | [WORKFLOW.md](docs/WORKFLOW.md) |
+| Roadmap | repo-wide phases and Active Features index | [ROADMAP.md](docs/ROADMAP.md) |
+| Feature workspaces | per-feature `SPEC.md`, `PLAN.md`, and `TASKS.md` folders | [features](docs/features/README.md) |
+| Shared language | canonical domain terminology | [GLOSSARY.md](docs/GLOSSARY.md) |
+| Known gotchas | traps agents have hit in this repo (pruned via `/meditate`) | [GOTCHAS.md](docs/GOTCHAS.md) |
+| Decision log | architecture decision records | [ADRs](docs/adr/README.md) |
+| Agent rules | strict boundaries, Trust Pyramid, Conventional Commits v1.0.0 | [AGENTS.md](AGENTS.md) |
 
-External core engineering values specific to this project:
+---
 
-| Source | What we take from it<img width="330" height="0"> | Docs |
+<details>
+<summary><strong>Tools, Decisions & Core Engineering Values</strong></summary>
+
+| Tool | What it does here | Docs |
 |---|---|---|
-| How to write a good README | the shape of this README | [docs](https://aishippingblog.com/p/how-to-write-a-good-readme) |
-| `radhofan-ai-coding-workflow` | unified AI workflow, Matt Pocock main flow, Superpowers, Ponytail, and review gates | |
+| Primary framework | replace with your main runtime or framework | [docs](https://example.com) |
+| Linter & typechecker | replace with your static check command | [docs](https://example.com) |
+| Test & verification stack | unit, property-based, and security checks | [docs](https://example.com) |
+
+- **Trust Pyramid:** push recurring fixes UP into architecture, types, lints, and tests before adding prose.
+- **Clean Root & Deprecated Archive:** root holds only `README.md`, `AGENTS.md`, `MARKDOWN_RULES.md`, and `CLAUDE.md`; replaced UI moves to `deprecated/`.
+- **CodeGraph First & Read-Only Git:** local `.codegraph/` index before grep/find; agents never mutate git history and follow Conventional Commits v1.0.0 when asked to commit.
+
+</details>

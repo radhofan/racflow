@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Stamps radhofan-ai-coding-workflow into a target project directory.
+# Stamps radhofan-ai-coding-workflow into a target project directory, OR mounts a
+# coworker-safe --stealth overlay hidden in .git/info/exclude (zero git status noise).
 # Never runs git commands. Never touches global agent directories.
 set -euo pipefail
 
@@ -11,13 +12,19 @@ Options:
   --preset <name>    Append a stack preset to AGENTS.md:
                      flutter-mvvm | nextjs-shadcn | python-kedro-ml | react-vite-ts
   --bundle <mode>    Which skills to copy into .agents/skills/ (default: all):
-                     all  = all 59 skills (Matt Pocock + Superpowers + Security + UI/UX + Titstack + Radhofan)
-                     core = core daily workflow skills only (31 skills)
+                     all  = all 73 skills (Matt Pocock + Poteto + Superpowers + Verification + Security + UI/UX + Titstack + Radhofan)
+                     core = core daily workflow skills only (45 skills)
                      none = do not copy skills
-  --with-prompts     Also copy prompts/ into <target-dir>/docs/prompts/
+  --with-prompts     Also copy prompts/ into <target-dir>/<docs-dir>/prompts/
   --upgrade-defaults Append or refresh ONLY the Universal Workflow Defaults block
                      (<!-- BEGIN:radhofan-workflow-defaults --> ... <!-- END:radhofan-workflow-defaults -->)
-                     in an existing <target-dir>/AGENTS.md without touching project-specific rules
+                     in an existing <target-dir>/AGENTS.md plus workflow-managed docs/skills
+                     without touching project-specific rules
+  --stealth          Coworker-safe local overlay: symlinks .agents/skills + .claude/skills,
+                     writes CLAUDE.local.md, initializes local .codegraph/, and hides all
+                     injected paths in .git/info/exclude (zero changes to .gitignore, README.md,
+                     AGENTS.md, or docs/)
+  --unstealth        Remove a previously installed --stealth overlay and clean .git/info/exclude
   --docs-dir <rel>   Relative docs directory inside target (default: docs; use docs/docs for Kedro)
   --skip-codegraph   Skip automatic CodeGraph CLI check and .codegraph/ init/sync
   --force            Overwrite existing template files (default skips existing files)
@@ -30,6 +37,8 @@ PRESET=""
 BUNDLE="all"
 WITH_PROMPTS=0
 UPGRADE_DEFAULTS=0
+STEALTH=0
+UNSTEALTH=0
 DOCS_DIR="docs"
 SKIP_CODEGRAPH=0
 FORCE=0
@@ -52,6 +61,14 @@ while [[ $# -gt 0 ]]; do
       ;;
     --upgrade-defaults)
       UPGRADE_DEFAULTS=1
+      shift
+      ;;
+    --stealth)
+      STEALTH=1
+      shift
+      ;;
+    --unstealth)
+      UNSTEALTH=1
       shift
       ;;
     --docs-dir)
@@ -96,6 +113,11 @@ if [[ -z "$TARGET" ]]; then
   exit 2
 fi
 
+if [[ "$STEALTH" -eq 1 && "$UNSTEALTH" -eq 1 ]]; then
+  echo "error: --stealth and --unstealth are mutually exclusive" >&2
+  exit 2
+fi
+
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 if [[ -n "$PRESET" && ! -f "$REPO_ROOT/presets/$PRESET.md" ]]; then
@@ -109,25 +131,207 @@ if [[ "$BUNDLE" != "all" && "$BUNDLE" != "core" && "$BUNDLE" != "none" ]]; then
   exit 2
 fi
 
+run_codegraph() {
+  local target_dir="$1"
+  if [[ "$SKIP_CODEGRAPH" -ne 0 ]]; then
+    return 0
+  fi
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    if ! command -v codegraph >/dev/null 2>&1; then
+      echo "dry-run  npm install -g @colbymchenry/codegraph"
+    fi
+    if [[ -d "$target_dir/.codegraph" ]]; then
+      echo "dry-run  codegraph sync $target_dir"
+    else
+      echo "dry-run  codegraph init --yes --local-only $target_dir"
+    fi
+    return 0
+  fi
+  if ! command -v codegraph >/dev/null 2>&1; then
+    if command -v npm >/dev/null 2>&1; then
+      echo "install  @colbymchenry/codegraph"
+      npm install -g @colbymchenry/codegraph
+    else
+      echo "warn     codegraph CLI not found and npm is unavailable; install manually: npm install -g @colbymchenry/codegraph" >&2
+    fi
+  fi
+  if command -v codegraph >/dev/null 2>&1; then
+    if [[ -d "$target_dir/.codegraph" ]]; then
+      echo "codegraph sync -> $target_dir"
+      codegraph sync "$target_dir"
+    else
+      echo "codegraph init --yes --local-only -> $target_dir"
+      codegraph init --yes --local-only "$target_dir"
+    fi
+  fi
+}
+
+# Handle --stealth / --unstealth (coworker-safe overlay hidden in .git/info/exclude)
+if [[ "$STEALTH" -eq 1 || "$UNSTEALTH" -eq 1 ]]; then
+  if [[ ! -d "$TARGET" ]]; then
+    echo "error: target directory does not exist: $TARGET" >&2
+    exit 2
+  fi
+  TARGET="$(cd "$TARGET" && pwd)"
+  EXCLUDE_FILE="$TARGET/.git/info/exclude"
+  SCRATCH_DIR="$HOME/.local/share/radhofan-workflow/workspaces/$(basename "$TARGET")"
+
+  if [[ "$UNSTEALTH" -eq 1 ]]; then
+    if [[ "$DRY_RUN" -eq 1 ]]; then
+      echo "dry-run  remove stealth symlinks (.agents/skills, .claude/skills), CLAUDE.local.md, and .git/info/exclude block in $TARGET"
+      exit 0
+    fi
+    if [[ -L "$TARGET/.agents/skills" ]]; then
+      rm "$TARGET/.agents/skills"
+      rmdir "$TARGET/.agents" 2>/dev/null || true
+      echo "removed  $TARGET/.agents/skills"
+    fi
+    if [[ -L "$TARGET/.claude/skills" ]]; then
+      rm "$TARGET/.claude/skills"
+      rmdir "$TARGET/.claude" 2>/dev/null || true
+      echo "removed  $TARGET/.claude/skills"
+    fi
+    if [[ -f "$TARGET/CLAUDE.local.md" ]] && grep -q "radhofan-workflow-stealth" "$TARGET/CLAUDE.local.md"; then
+      rm "$TARGET/CLAUDE.local.md"
+      echo "removed  $TARGET/CLAUDE.local.md"
+    fi
+    if [[ -f "$EXCLUDE_FILE" ]]; then
+      python3 - "$EXCLUDE_FILE" <<'PY'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+text = p.read_text(encoding="utf-8")
+updated = re.sub(
+    r"\n?# BEGIN radhofan-ai-coding-workflow stealth.*?# END radhofan-ai-coding-workflow stealth\n?",
+    "\n",
+    text,
+    flags=re.S,
+).rstrip() + "\n"
+p.write_text(updated, encoding="utf-8")
+PY
+      echo "cleaned  $EXCLUDE_FILE"
+    fi
+    echo "Done. Stealth overlay removed from $TARGET."
+    exit 0
+  fi
+
+  # --stealth install
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "dry-run  stealth overlay -> $TARGET"
+    echo "dry-link $TARGET/.agents/skills -> $REPO_ROOT/.agents/skills"
+    echo "dry-link $TARGET/.claude/skills -> ../.agents/skills"
+    echo "dry-file $TARGET/CLAUDE.local.md (universal defaults + scratch path $SCRATCH_DIR)"
+    echo "dry-edit $EXCLUDE_FILE (add .agents/, .claude/, .codegraph/, CLAUDE.local.md)"
+    run_codegraph "$TARGET"
+    exit 0
+  fi
+
+  if [[ ! -d "$TARGET/.git" ]]; then
+    echo "warn     $TARGET/.git not found; .git/info/exclude will not be updated (not a git clone)" >&2
+  fi
+
+  mkdir -p "$TARGET/.agents" "$TARGET/.claude" "$SCRATCH_DIR"
+  if [[ -e "$TARGET/.agents/skills" && ! -L "$TARGET/.agents/skills" ]]; then
+    echo "skip     $TARGET/.agents/skills (real directory already exists; leaving coworker skills untouched)"
+  else
+    ln -sfn "$REPO_ROOT/.agents/skills" "$TARGET/.agents/skills"
+    echo "linked   $TARGET/.agents/skills -> $REPO_ROOT/.agents/skills"
+  fi
+  if [[ -e "$TARGET/.claude/skills" && ! -L "$TARGET/.claude/skills" ]]; then
+    echo "skip     $TARGET/.claude/skills (real directory already exists)"
+  else
+    ln -sfn "../.agents/skills" "$TARGET/.claude/skills"
+    echo "linked   $TARGET/.claude/skills -> ../.agents/skills"
+  fi
+
+  # Generate CLAUDE.local.md with workflow defaults and external scratch workspace pointer
+  python3 - "$REPO_ROOT/template/AGENTS.md" "$TARGET/CLAUDE.local.md" "$SCRATCH_DIR" <<'PY'
+import pathlib, re, sys
+tpl = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+dst = pathlib.Path(sys.argv[2])
+scratch = sys.argv[3]
+m = re.search(
+    r"<!-- BEGIN:radhofan-workflow-defaults -->.*?<!-- END:radhofan-workflow-defaults -->",
+    tpl,
+    flags=re.S,
+)
+body = m.group(0) if m else tpl
+content = (
+    "<!-- radhofan-workflow-stealth: local-only personal workflow overlay; ignored via .git/info/exclude -->\n\n"
+    "# Local Workflow Overlay (Coworker-Safe Stealth Mode)\n\n"
+    "Respect this repository's existing `AGENTS.md`, `CLAUDE.md`, `README.md`, and `docs/` first.\n"
+    "Do NOT create workflow folders (`docs/features/`, `docs/GOTCHAS.md`, `MARKDOWN_RULES.md`) inside this repo.\n"
+    f"Store personal Case C specs, plans, and tickets externally at:\n`{scratch}/features/<slug>/`\n\n"
+    + body
+    + "\n"
+)
+dst.write_text(content, encoding="utf-8")
+PY
+  echo "wrote    $TARGET/CLAUDE.local.md"
+
+  if [[ -d "$TARGET/.git/info" ]]; then
+    python3 - "$EXCLUDE_FILE" <<'PY'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+text = p.read_text(encoding="utf-8") if p.exists() else ""
+block = (
+    "# BEGIN radhofan-ai-coding-workflow stealth\n"
+    ".agents/\n"
+    ".claude/\n"
+    ".codegraph/\n"
+    "CLAUDE.local.md\n"
+    "# END radhofan-ai-coding-workflow stealth\n"
+)
+if "# BEGIN radhofan-ai-coding-workflow stealth" in text:
+    updated = re.sub(
+        r"# BEGIN radhofan-ai-coding-workflow stealth.*?# END radhofan-ai-coding-workflow stealth\n?",
+        block,
+        text,
+        flags=re.S,
+    )
+else:
+    sep = "\n" if text and not text.endswith("\n") else ""
+    updated = text + sep + ("\n" if text.strip() else "") + block
+p.write_text(updated, encoding="utf-8")
+PY
+    echo "updated  $EXCLUDE_FILE (stealth paths hidden from git status)"
+  fi
+
+  run_codegraph "$TARGET"
+  echo "Done. Stealth overlay active in $TARGET (git status remains clean; remove anytime with --unstealth)."
+  exit 0
+fi
+
 CORE_SKILLS=(
   ai-project-manager
+  architect
+  arena
   ask-matt
+  benchmark-checklist
+  blast-radius
   brainstorming
   code-review
   codebase-design
   diagnosing-bugs
   domain-modeling
+  dynamic-verify
+  formal-spec-check
   grill-me
   grill-with-docs
   grilling
   handoff
+  how
   im-lost
   impeccable
   implement
   improve-codebase-architecture
+  interrogate
   markdown-rules
+  meditate
+  mutation-testing
+  poteto-mode
   pr-readiness
   production-readiness-review
+  property-based-testing
   retro
   security-audit
   security-sast-fix
@@ -137,9 +341,11 @@ CORE_SKILLS=(
   to-spec
   to-tickets
   ui-ux-pro-max
+  unslop
   using-superpowers
   verification-before-completion
   wayfinder
+  why
   writing-plans
 )
 
@@ -184,12 +390,13 @@ fi
 
 # 1. Copy starter template files (remapping docs/ to $DOCS_DIR if customized)
 # When --upgrade-defaults is set, also refresh non-project-specific template assets
-# (WORKFLOW.md, features/README.md, features/_template/*) without touching user docs.
+# (MARKDOWN_RULES.md, WORKFLOW.md, README_GUIDE.md, features/README.md, features/_template/*)
+# without touching user docs or README.md.
 while IFS= read -r -d '' file; do
   rel="${file#"$REPO_ROOT/template/"}"
   is_managed_doc=0
   case "$rel" in
-    docs/WORKFLOW.md|docs/README_GUIDE.md|docs/features/README.md|docs/features/_template/*)
+    MARKDOWN_RULES.md|docs/WORKFLOW.md|docs/README_GUIDE.md|docs/features/README.md|docs/features/_template/*)
       is_managed_doc=1
       ;;
   esac
@@ -282,7 +489,7 @@ PY
 fi
 
 # 3. Copy selected skills into <target>/.agents/skills/
-# When --upgrade-defaults is set, refresh workflow-managed custom/security/UI skills
+# When --upgrade-defaults is set, refresh workflow-managed custom/Poteto/verification/security/UI skills
 # while skipping unrelated project-specific skills.
 copy_skill() {
   local src="$1"
@@ -290,7 +497,7 @@ copy_skill() {
   local dst="$TARGET/.agents/skills/$name"
   if [[ "$UPGRADE_DEFAULTS" -eq 1 ]]; then
     case "$name" in
-      im-lost|production-readiness-review|pr-readiness|markdown-rules|security-sast-fix|security-audit|ui-ux-pro-max|impeccable)
+      im-lost|production-readiness-review|pr-readiness|pr|markdown-rules|security-sast-fix|security-audit|ui-ux-pro-max|impeccable|property-based-testing|dynamic-verify|formal-spec-check|mutation-testing|how|why|unslop|blast-radius|interrogate|arena|architect|benchmark-checklist|poteto-mode|meditate)
         local prev_force="$FORCE"
         FORCE=1
         copy_dir "$src" "$dst"
@@ -341,35 +548,6 @@ if [[ "$WITH_PROMPTS" -eq 1 ]]; then
 fi
 
 # 6. Always ensure CodeGraph (@colbymchenry/codegraph) is installed and indexed (local-only)
-if [[ "$SKIP_CODEGRAPH" -eq 0 ]]; then
-  if [[ "$DRY_RUN" -eq 1 ]]; then
-    if ! command -v codegraph >/dev/null 2>&1; then
-      echo "dry-run  npm install -g @colbymchenry/codegraph"
-    fi
-    if [[ -d "$TARGET/.codegraph" ]]; then
-      echo "dry-run  codegraph sync $TARGET"
-    else
-      echo "dry-run  codegraph init --yes --local-only $TARGET"
-    fi
-  else
-    if ! command -v codegraph >/dev/null 2>&1; then
-      if command -v npm >/dev/null 2>&1; then
-        echo "install  @colbymchenry/codegraph"
-        npm install -g @colbymchenry/codegraph
-      else
-        echo "warn     codegraph CLI not found and npm is unavailable; install manually: npm install -g @colbymchenry/codegraph" >&2
-      fi
-    fi
-    if command -v codegraph >/dev/null 2>&1; then
-      if [[ -d "$TARGET/.codegraph" ]]; then
-        echo "codegraph sync -> $TARGET"
-        codegraph sync "$TARGET"
-      else
-        echo "codegraph init --yes --local-only -> $TARGET"
-        codegraph init --yes --local-only "$TARGET"
-      fi
-    fi
-  fi
-fi
+run_codegraph "$TARGET"
 
 echo "Done. Review $TARGET/AGENTS.md and $TARGET/README.md to fill in project specifics."

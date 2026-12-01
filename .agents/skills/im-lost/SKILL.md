@@ -1,6 +1,6 @@
 ---
 name: im-lost
-description: Universal workflow router when you are lost or unsure what to do or which installed skill to run next. Inspects this repo's AGENTS.md, active features in ROADMAP.md, and every skill in .agents/skills/, classifies Case A/B/C, and gives you the exact next command and ready-to-paste prompt.
+description: Universal workflow router when you are lost or unsure what to do or which installed skill to run next. Inspects this repo's AGENTS.md, active features in ROADMAP.md, and every skill in .agents/skills/, classifies Case A/B/C, routes between Matt Pocock's flow and /poteto-mode, and gives the exact next command and ready-to-paste prompt.
 disable-model-invocation: true
 ---
 
@@ -23,33 +23,39 @@ Before recommending anything, inspect:
 
 | Case | Name | When it applies | What to do |
 |---|---|---|---|
-| **Case A** | `Spike` | Quick question, investigation, or feasibility check | Just ask normally (use `codegraph_explore` / `codegraph explore` first). 2 to 3 sentence answer. |
-| **Case B** | `Bounded` | Bugfix or small non-breaking change in **1 to 3 named files** | Just ask normally. Agent reads `GOTCHAS.md`, makes a surgical edit, runs checks, and pastes output. |
+| **Case A** | `Spike` | Quick question, investigation, or feasibility check | Ask normally (use `codegraph_explore` / `/how` / `/why` first). 2 to 3 sentence answer. |
+| **Case B** | `Bounded` | Bugfix or small non-breaking change in **1 to 3 named files** | Ask normally or use `/poteto-mode`. Agent reads `GOTCHAS.md`, makes a surgical edit, runs checks, and pastes output. |
 | **Case C** | `Architectural` | New feature, **more than 3 files**, unnamed files, schema/API/breaking change | Pick a `<slug>` in `<docs>/features/<slug>/` and run the 7-step flow below. |
 
 ## Step 3: Route to the Exact Next Skill or Step
 
 ### Case C: Feature-Scoped 7-Step Flow
 
-1. **Align (Chat 1):** `/grill-with-docs` (or `/wayfinder` for huge multi-session fog, `/prototype` for runnable design questions). Picks `<slug>`, registers in `ROADMAP.md`, updates `GLOSSARY.md`.
-2. **Spec + Plan (Chat 1, same chat):** `/to-spec` + `<docs>/prompts/planning.md` → writes `<docs>/features/<slug>/SPEC.md` and `PLAN.md`, stops for approval.
-3. **Red-Team Plan (Chat 2, FRESH chat):** `<docs>/prompts/critical-plan-review.md` → audits `features/<slug>/SPEC.md` + `PLAN.md` against real code and `GOTCHAS.md`.
-4. **Slice (Chat 1, only if multi-session):** `/to-tickets` → writes `features/<slug>/TASKS.md` with blockers and disjoint Owned Files.
-5. **Build (Chat 3, FRESH chat per ticket):** `/implement` or `/tdd` strictly inside the ticket's Owned Files.
-6. **Audit (Chat 4, FRESH chat before user commits):** `/code-review` + `<docs>/prompts/production-readiness-review.md` + `security-sast-fix` (`semgrep` + `codeql`) + `security-audit`.
-7. **Close Loop (before clearing build chat):** `/retro` + add repeat traps to `GOTCHAS.md`.
+1. **Align (Chat 1):** `/grill-with-docs` + `/architect` (or `/wayfinder` for huge fog, `/arena` for contested designs, `/prototype` for runnable design questions). Picks `<slug>`, registers in `ROADMAP.md`, updates `GLOSSARY.md`.
+2. **Spec + Plan (Chat 1, same chat):** `/to-spec` + `<docs>/prompts/planning.md` (add `formal-spec-check` with `Quint` for high-stakes state machines) -> writes `<docs>/features/<slug>/SPEC.md` and `PLAN.md`, stops for approval.
+3. **Red-Team Plan (Chat 2, FRESH chat):** `<docs>/prompts/critical-plan-review.md` -> audits `features/<slug>/SPEC.md` + `PLAN.md` against real code and `GOTCHAS.md`.
+4. **Slice (Chat 1, only if multi-session):** `/to-tickets` -> writes `features/<slug>/TASKS.md` with blockers and disjoint Owned Files.
+5. **Build (Chat 3, FRESH chat per ticket):** `/implement` or `/tdd` + `property-based-testing` strictly inside Owned Files, then `/unslop`.
+6. **Audit (Chat 4, FRESH chat before user commits):** `/code-review` + `/blast-radius` + `/interrogate` + `<docs>/prompts/production-readiness-review.md` + `security-sast-fix` (`semgrep`, `codeql`, `osv-scanner`, `gitleaks`) + `dynamic-verify`.
+7. **Close Loop (before clearing build chat):** `/retro` + `/meditate` (promote repeat prose traps UP the Trust Pyramid into types/lints/tests, prune stale prose).
 
 ### Common Non-Feature Situations
 
-- **Need to locate code / trace callers:** `codegraph_explore` MCP or `codegraph explore "<query>"` (before `grep`/`find`).
-- **Stubborn bug or regression:** `diagnosing-bugs` or `systematic-debugging`.
-- **Security scan, vulnerability fix, or pen-test:** `security-sast-fix` (`bash .agents/skills/security-sast-fix/scripts/security-scan.sh .`) + `security-audit`.
-- **Frontend UI design, polish, or critique:** `ui-ux-pro-max` + `impeccable` (plus any project UI skills like `figcraft`, `mobile-design`, `anti-ui-slop` — always obeying `AGENTS.md` UI rules).
-- **Writing or updating Markdown / `README.md`:** `markdown-rules` + `<docs>/README_GUIDE.md`.
-- **Codebase getting messy:** `/improve-codebase-architecture` + `codebase-design`.
-- **Switching chats / tools / context full (~150k tokens):** Check phase boundary (`Continue` → `/clear` → `/handoff` → Subagent → `/compact`).
-- **Agent explanation didn't make sense:** `/wait-what`.
-- **Matt Pocock flow deep dive:** `/ask-matt`.
+- **Goal-driven autonomous playbook (feature / bug-fix / perf / investigation / eval):** `/poteto-mode`
+- **Understand a subsystem or trace git/ADR history:** `codegraph_explore`, `/how` (or `/how --critique`), `/why`
+- **Compare 2–3 competing architectures before committing:** `/arena` + `/architect`
+- **Stubborn bug or regression:** `diagnosing-bugs` or `systematic-debugging`
+- **Performance optimization or ML metric evaluation:** `benchmark-checklist` (or `/poteto-mode` `perf-issue` playbook)
+- **Strip AI boilerplate & dead code before audit:** `/unslop`
+- **Stronger verification beyond unit tests:** `property-based-testing` (`fast-check`/`Hypothesis`/`glados`), `dynamic-verify` (`Schemathesis`/`Playwright`/`Nuclei`), `formal-spec-check` (`Quint`/`CrossHair`/Z3), `mutation-testing` (`StrykerJS`/`mutmut`/`mutation_test`)
+- **Security scan, CVE/secret check, or pen-test:** `security-sast-fix` (`bash .agents/skills/security-sast-fix/scripts/security-scan.sh .`) + `security-audit`
+- **Check hidden impact outside the diff:** `/blast-radius` + `/interrogate`
+- **Frontend UI design, polish, or critique:** `ui-ux-pro-max` + `impeccable` (always obeying `AGENTS.md` UI rules)
+- **Writing or updating Markdown / `README.md`:** `markdown-rules` + `<docs>/README_GUIDE.md`
+- **Codebase getting messy or `GOTCHAS.md` bloated:** `/improve-codebase-architecture`, `codebase-design`, `/meditate`
+- **Working on a coworker's repo without touching git:** see `docs/REMOTE_USAGE.md` (`install-remote.sh` or `init-project.sh --stealth`)
+- **Switching chats / tools / context full (~150k tokens):** Check phase boundary (`Continue` -> `/clear` -> `/handoff` -> Subagent -> `/compact`)
+- **Drafting commit messages / PR titles:** strictly Conventional Commits v1.0.0 (`pr-readiness` / `pr`)
 
 ## Step 4: Output Format (Keep It Short)
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Validates radhofan-ai-coding-workflow structure, skill frontmatter,
-# MARKDOWN_RULES.md compliance, symlinks, and shell scripts.
+# Split-Mode MARKDOWN_RULES.md compliance, plugin manifests, SVG assets, symlinks, and shell scripts.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,6 +21,15 @@ REQUIRED_FILES=(
   "CLAUDE.md"
   "MARKDOWN_RULES.md"
   "README.md"
+  ".claude-plugin/plugin.json"
+  ".agents/plugin/plugin.json"
+  ".agents/plugin/.claude-plugin/plugin.json"
+  "docs/assets/hero-banner-light.svg"
+  "docs/assets/hero-banner-dark.svg"
+  "docs/assets/trust-pyramid-light.svg"
+  "docs/assets/trust-pyramid-dark.svg"
+  "docs/assets/workflow-pipeline-light.svg"
+  "docs/assets/workflow-pipeline-dark.svg"
   "template/AGENTS.md"
   "template/CLAUDE.md"
   "template/MARKDOWN_RULES.md"
@@ -53,13 +62,16 @@ REQUIRED_FILES=(
   "enforcement/codex-default.rules"
   "enforcement/pre-commit"
   "scripts/init-project.sh"
+  "scripts/install-remote.sh"
   "scripts/sync-skills.sh"
   "scripts/security-scan.sh"
   "scripts/validate.sh"
   ".agents/skills/security-sast-fix/scripts/security-scan.sh"
+  "docs/ROADMAP.md"
   "docs/WORKFLOW.md"
   "docs/SKILLS.md"
   "docs/SECURITY.md"
+  "docs/REMOTE_USAGE.md"
   "docs/README_GUIDE.md"
   "docs/ENFORCEMENT.md"
   "docs/THIRD_PARTY_NOTICES.md"
@@ -72,17 +84,26 @@ for rel in "${REQUIRED_FILES[@]}"; do
 done
 pass "checked ${#REQUIRED_FILES[@]} required files"
 
-# 2. Verify .claude/skills symlink
-if [[ ! -L "$REPO_ROOT/.claude/skills" ]]; then
-  fail ".claude/skills is not a symlink"
-else
-  link_target="$(readlink "$REPO_ROOT/.claude/skills")"
-  if [[ "$link_target" != "../.agents/skills" ]]; then
-    fail ".claude/skills points to '$link_target' instead of '../.agents/skills'"
+# 2. Verify symlinks (.claude/skills + .agents/plugin/*)
+check_symlink() {
+  local link_path="$1"
+  local expected="$2"
+  if [[ ! -L "$REPO_ROOT/$link_path" ]]; then
+    fail "$link_path is not a symlink"
   else
-    pass ".claude/skills symlink -> ../.agents/skills"
+    local actual
+    actual="$(readlink "$REPO_ROOT/$link_path")"
+    if [[ "$actual" != "$expected" ]]; then
+      fail "$link_path points to '$actual' instead of '$expected'"
+    else
+      pass "$link_path -> $expected"
+    fi
   fi
-fi
+}
+
+check_symlink ".claude/skills" "../.agents/skills"
+check_symlink ".agents/plugin/skills" "../skills"
+check_symlink ".agents/plugin/rules/AGENTS.md" "../../../template/AGENTS.md"
 
 # 3. Validate every SKILL.md frontmatter (name + description)
 skill_count=0
@@ -115,7 +136,7 @@ PY
 done
 pass "validated $skill_count skills under .agents/skills/"
 
-# 4. Validate MARKDOWN_RULES.md compliance on repo-authored docs
+# 4. Validate Split-Mode MARKDOWN_RULES.md compliance on repo-authored docs
 SENTINEL='<!-- *Note for AI Agents: Read AGENTS.md first before reading this or any other MD files* -->'
 MD_FILES=()
 while IFS= read -r -d '' f; do
@@ -133,50 +154,85 @@ for f in "${MD_FILES[@]}"; do
   if [[ "$first_line" != "$SENTINEL" ]]; then
     fail "$rel missing top AI agent sentinel comment"
   fi
-  if grep -qE '^>' "$f"; then
-    fail "$rel contains forbidden '>' blockquote"
-  fi
-  # Check fenced code blocks: every opening fence must be ```bash (ignoring closing ```)
   python3 - "$f" "$rel" <<'PY' || ERRORS=$((ERRORS + 1))
-import sys, pathlib
+import re, sys, pathlib
 p = pathlib.Path(sys.argv[1])
 rel = sys.argv[2]
+is_readme = rel in ("README.md", "template/README.md")
 in_code = False
+in_alert = False
 bad = False
+alert_re = re.compile(r"^>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$")
 for idx, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
     s = line.strip()
     if s.startswith("```"):
+        in_alert = False
         if not in_code:
-            if s != "```bash":
-                print(f"FAIL: {rel}:{idx} code fence '{s}' must be '```bash'", file=sys.stderr)
+            lang = s[3:].strip()
+            if not lang:
+                print(f"FAIL: {rel}:{idx} opening code fence must declare a language (e.g. '```bash')", file=sys.stderr)
+                bad = True
+            if is_readme and lang.lower() == "mermaid":
+                print(f"FAIL: {rel}:{idx} README.md must use custom SVG/PNG assets in docs/assets/, not mermaid", file=sys.stderr)
                 bad = True
             in_code = True
         else:
             in_code = False
-    elif not in_code and s.startswith("### "):
+        continue
+    if in_code:
+        continue
+    if s.startswith(">"):
+        if alert_re.match(s):
+            in_alert = True
+        elif not in_alert:
+            print(f"FAIL: {rel}:{idx} unstructured '>' blockquote is forbidden (use GitHub Alerts like '> [!NOTE]' only)", file=sys.stderr)
+            bad = True
+    else:
+        in_alert = False
+    if not is_readme and s.startswith("### "):
         heading = s[4:].strip()
         if not heading or not heading[0].isdigit():
-            print(f"FAIL: {rel}:{idx} H3 heading '{s}' must start with a number (e.g. '### 1.')", file=sys.stderr)
+            print(f"FAIL: {rel}:{idx} internal doc H3 heading '{s}' must start with a number (e.g. '### 1.')", file=sys.stderr)
             bad = True
 if bad:
     sys.exit(1)
 PY
 done
-pass "validated MARKDOWN_RULES.md on $md_checked markdown files"
+pass "validated Split-Mode MARKDOWN_RULES.md on $md_checked markdown files"
 
-# 5. Validate JSON files
-for jf in "$REPO_ROOT/template/skills-lock.json" "$REPO_ROOT/enforcement/claude-settings.example.json"; do
+# 5. Validate SVG assets are well-formed XML with zero NaN path coordinates
+svg_count=0
+for svg in "$REPO_ROOT/docs/assets"/*.svg; do
+  [[ -f "$svg" ]] || continue
+  svg_count=$((svg_count + 1))
+  python3 -c 'import pathlib, xml.etree.ElementTree as ET, sys
+p = pathlib.Path(sys.argv[1])
+text = p.read_text(encoding="utf-8")
+ET.fromstring(text)
+if "NaN" in text or "Infinity" in text:
+    sys.exit(1)
+' "$svg" || fail "invalid SVG XML or NaN coordinates: $svg"
+done
+pass "validated $svg_count SVG asset(s) under docs/assets/"
+
+# 6. Validate JSON files (including plugin manifests)
+for jf in \
+  "$REPO_ROOT/template/skills-lock.json" \
+  "$REPO_ROOT/enforcement/claude-settings.example.json" \
+  "$REPO_ROOT/.claude-plugin/plugin.json" \
+  "$REPO_ROOT/.agents/plugin/plugin.json" \
+  "$REPO_ROOT/.agents/plugin/.claude-plugin/plugin.json"; do
   python3 -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$jf" || fail "invalid JSON: $jf"
 done
-pass "validated JSON files"
+pass "validated JSON files & plugin manifests"
 
-# 6. Validate shell scripts syntax
+# 7. Validate shell scripts syntax
 for sf in "$REPO_ROOT/scripts"/*.sh "$REPO_ROOT/.agents/skills/security-sast-fix/scripts/security-scan.sh" "$REPO_ROOT/enforcement/block-git-writes.sh" "$REPO_ROOT/enforcement/pre-commit"; do
   bash -n "$sf" || fail "bash syntax error in $sf"
 done
 pass "validated shell scripts with bash -n"
 
-# 7. Ensure no .env secrets accidentally exist
+# 8. Ensure no .env secrets accidentally exist
 if find "$REPO_ROOT" -name '.env' -o -name '.env.local' | grep -q .; then
   fail "found .env or .env.local inside template repository"
 else

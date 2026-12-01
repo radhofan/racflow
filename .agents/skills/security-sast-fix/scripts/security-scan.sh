@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Runs Semgrep and CodeQL security scans against a target directory without
-# writing build artifacts or databases inside the repository (CodeQL DBs use /tmp).
+# Runs local SAST (Semgrep, CodeQL), SCA (OSV-Scanner), and Secret Scanning (Gitleaks)
+# against a target directory without writing build artifacts or DBs inside the repository
+# (ephemeral CodeQL DBs live in /tmp).
 set -euo pipefail
 
 usage() {
@@ -8,14 +9,17 @@ usage() {
 Usage: security-scan.sh [options] [target-dir]
 
 Options:
-  --tool <mode>    both (default) | semgrep | codeql
+  --tool <mode>    all (default: semgrep + codeql + osv + gitleaks)
+                   | sast (semgrep + codeql) | both (alias for sast)
+                   | sca (osv-scanner) | secrets (gitleaks)
+                   | semgrep | codeql | osv | gitleaks
   --lang <lang>    CodeQL language override (e.g. javascript-typescript, python, go, java-kotlin)
   --strict         Exit non-zero if a requested scanner is missing (default reports BLOCKED)
   -h, --help       Show this help message
 EOF
 }
 
-TOOL="both"
+TOOL="all"
 LANG_OVERRIDE=""
 STRICT=0
 TARGET="."
@@ -134,7 +138,7 @@ run_codeql() {
 
   mapfile -t langs < <(detect_codeql_langs "$TARGET")
   if [[ "${#langs[@]}" -eq 0 ]]; then
-    echo "INFO: no CodeQL-supported source language detected in $TARGET (e.g. Dart/Flutter is not supported by CodeQL; rely on Semgrep + security-audit)."
+    echo "INFO: no CodeQL-supported source language detected in $TARGET (e.g. Dart/Flutter is not supported by CodeQL; rely on Semgrep + OSV-Scanner + security-audit)."
     return 0
   fi
 
@@ -196,10 +200,55 @@ PY
   done
 }
 
+run_osv() {
+  echo "=== OSV-SCANNER (SCA: $TARGET) ==="
+  if ! command -v osv-scanner >/dev/null 2>&1; then
+    echo "BLOCKED: osv-scanner is not installed. Install from https://google.github.io/osv-scanner/installation/ (e.g. brew install osv-scanner or go install github.com/google/osv-scanner/v2/cmd/osv-scanner@latest)"
+    BLOCKED=$((BLOCKED + 1))
+    return 0
+  fi
+  local rc=0
+  osv-scanner scan source -r "$TARGET" || rc=$?
+  if [[ "$rc" -eq 0 ]]; then
+    echo "PASS: osv-scanner found no known vulnerable dependencies"
+  elif [[ "$rc" -eq 128 ]]; then
+    echo "INFO: osv-scanner found no supported lockfiles in $TARGET"
+  else
+    FINDINGS=$((FINDINGS + 1))
+  fi
+}
+
+run_gitleaks() {
+  echo "=== GITLEAKS (SECRETS: $TARGET) ==="
+  if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "BLOCKED: gitleaks is not installed. Install from https://github.com/gitleaks/gitleaks/releases (e.g. brew install gitleaks)"
+    BLOCKED=$((BLOCKED + 1))
+    return 0
+  fi
+  # Scan working tree without printing secret values (--redact)
+  if ! gitleaks dir "$TARGET" --redact --no-banner; then
+    FINDINGS=$((FINDINGS + 1))
+  else
+    echo "PASS: gitleaks found 0 hardcoded secrets in working tree"
+  fi
+}
+
 case "$TOOL" in
-  both)
+  all)
     run_semgrep
     run_codeql
+    run_osv
+    run_gitleaks
+    ;;
+  sast|both)
+    run_semgrep
+    run_codeql
+    ;;
+  sca|osv)
+    run_osv
+    ;;
+  secrets|gitleaks)
+    run_gitleaks
     ;;
   semgrep)
     run_semgrep
@@ -208,7 +257,7 @@ case "$TOOL" in
     run_codeql
     ;;
   *)
-    echo "error: --tool must be one of: both, semgrep, codeql" >&2
+    echo "error: --tool must be one of: all, sast, both, sca, secrets, semgrep, codeql, osv, gitleaks" >&2
     exit 2
     ;;
 esac

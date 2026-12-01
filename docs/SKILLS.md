@@ -2,13 +2,41 @@
 
 # Skills Inventory
 
-All 59 skills live locally inside `.agents/skills/` and are exposed to Claude Code through the relative symlink `.claude/skills -> ../.agents/skills`. Skills are never installed globally into an agent directory. Every skill is subordinate to `AGENTS.md` (especially read-only git, NEVER RESTORE, clean root, and `MARKDOWN_RULES.md`).
+All 73 skills live locally inside `.agents/skills/` and are exposed to Claude Code through the relative symlink `.claude/skills -> ../.agents/skills` (and via `.agents/plugin/` for zero-touch remote/plugin sessions). Every skill is subordinate to `AGENTS.md` (especially read-only git, NEVER RESTORE, Conventional Commits v1.0.0, clean root, and Split-Mode `MARKDOWN_RULES.md`).
+
+## Lauren Tan (`@poteto`) Skills — `pstack`, `how`, and `brainmaxxing` (10)
+
+Adapted from `cursor/plugins` (`plugins/pstack`), `poteto/how`, and `poteto/brainmaxxing` (all MIT License), harmonized with CodeGraph-first navigation and Radhofan's strict read-only git boundary.
+
+| Skill | Upstream Source | What it does |
+|---|---|---|
+| `poteto-mode` | `pstack` | goal-driven playbook router (`feature`, `bug-fix`, `perf-issue`, `investigation`, `eval`) with mandatory proof |
+| `how` | `poteto/how` + `pstack` | deep senior-engineer subsystem explanation (CodeGraph-first) + parallel `--critique` mode |
+| `why` | `pstack` | read-only git archaeology (`git log`/`show`/`blame`), ADR, and `GOTCHAS.md` intent tracer |
+| `architect` | `pstack` | designs deep module boundaries, illegal-state-preventing types, and state machines before coding |
+| `arena` | `pstack` | spawns 2–3 isolated subagents on a contested design brief and blind-cross-judges the winner |
+| `unslop` | `pstack` | strips AI-generated bloat (narrating comments, speculative wrappers, dead guards, filler prose) |
+| `blast-radius` | `pstack` | maps indirect callers (`codegraph callers`), shared state, and one-way vs two-way merge danger outside the diff |
+| `interrogate` | `pstack` | adversarial diff review hunting concrete boundary, concurrency, auth, and test-oracle failures |
+| `benchmark-checklist` | `pstack` | vets performance and ML metrics (*explain the number*: baseline, spread, warmups, confounds) |
+| `meditate` | `poteto/brainmaxxing` | audits `AGENTS.md` / `GOTCHAS.md`, promotes recurring prose traps UP the Trust Pyramid into types/lints/tests, and prunes bloat |
+
+## Multi-Layer Verification & Security Skills (6)
+
+| Skill | Source | What it does |
+|---|---|---|
+| `security-audit` | Cloudflare (`security-audit-skill`, MIT) | trust-boundary security guidance, vulnerability hunting, and 6-phase audit workflow across web, API, mobile, cloud, and LLM apps |
+| `security-sast-fix` | Radhofan | runs Tier 1 `security-scan.sh` (`semgrep`, `codeql`, `osv-scanner`, `gitleaks`), triages with `security-audit`, fixes confirmed issues, and re-scans |
+| `property-based-testing` | Radhofan | Tier 2 PBT invariants & auto-shrinking for TS (`fast-check`), Python (`Hypothesis` + `Pandera.strategy()`), and Dart (`glados`) |
+| `dynamic-verify` | Radhofan | Tier 2 loopback-only dynamic verification: `Schemathesis` (FastAPI/OpenAPI fuzzing), `Playwright` E2E, Flutter `integration_test`, `Nuclei`/`OWASP ZAP` |
+| `formal-spec-check` | Radhofan | Tier 3 opt-in lightweight formal verification: `Quint` (TLA+/Apalache state machines), `CrossHair` (Python Z3 symbolic execution), `z3-solver` |
+| `mutation-testing` | Radhofan | Tier 3 diff-scoped mutation testing (`StrykerJS`, `mutmut`, `mutation_test`) verifying tests actually fail when changed domain logic breaks |
 
 ## Matt Pocock Engineering Skills (20)
 
-Sourced from `mattpocock/skills` (`aihero.dev`, MIT License). User-invoked skills orchestrate the main flow; model-invoked skills carry reusable engineering discipline.
+Sourced from `mattpocock/skills` (`aihero.dev`, MIT License). User-invoked skills orchestrate the Idea-to-Ship main flow; model-invoked skills carry reusable engineering discipline.
 
-| Skill | Invocation | What it does<img width="410" height="0"> |
+| Skill | Invocation | What it does |
 |---|---|---|
 | `ask-matt` | User | routes you to the right skill or flow for your current situation |
 | `grill-with-docs` | User | relentless design interview that updates `GLOSSARY.md` and ADRs inline |
@@ -28,12 +56,12 @@ Sourced from `mattpocock/skills` (`aihero.dev`, MIT License). User-invoked skill
 | `domain-modeling` | Model | sharpens domain terms and maintains `GLOSSARY.md` and ADRs |
 | `prototype` | Model | builds throwaway HTML or UI variation prototypes to settle questions |
 | `research` | Model | investigates primary sources in a background agent and saves cited MD |
-| `pr` | Model | shapes pull request summaries with visuals, proof, and merge-danger call |
+| `pr` | Model | shapes Conventional Commits PR summaries with visuals, proof, and merge-danger call |
 | `wizard` | Model | generates interactive bash wizards for human-only setup or cutover steps |
 
 ## Matt Pocock Productivity, In-Progress, and Misc Skills (19)
 
-| Skill | Bucket | What it does<img width="410" height="0"> |
+| Skill | Bucket | What it does |
 |---|---|---|
 | `grill-me` | Productivity (User) | relentless design interview for non-code plans or decisions |
 | `grilling` | Productivity (Model) | reusable interview primitive behind all grilling skills |
@@ -59,7 +87,7 @@ Sourced from `mattpocock/skills` (`aihero.dev`, MIT License). User-invoked skill
 
 Sourced from `obra/superpowers` (MIT License), curated as referenced by `vaibhav-space/my-ai-coding-workflow#superpowers`. Git-mutating upstream skills (`using-git-worktrees`, `finishing-a-development-branch`) are intentionally omitted to honor Radhofan's read-only git rule.
 
-| Skill | Role in Workflow<img width="450" height="0"> |
+| Skill | Role in Workflow |
 |---|---|
 | `using-superpowers` | workflow metacontroller establishing discipline at session start |
 | `brainstorming` | explores user intent, alternatives, and design before plan authoring |
@@ -73,20 +101,18 @@ Sourced from `obra/superpowers` (MIT License), curated as referenced by `vaibhav
 | `dispatching-parallel-agents` | coordinates independent read or build subagents cleanly |
 | `subagent-driven-development` | executes multi-task specs through isolated worker subagents |
 
-## Security, UI Design, Titstack, and Radhofan Skills (9)
+## UI Design, Titstack, and Radhofan Core Skills (7)
 
-| Skill | Source | What it does<img width="380" height="0"> |
+| Skill | Source | What it does |
 |---|---|---|
-| `im-lost` | Radhofan | universal router: scans this repo's `.agents/skills/`, `AGENTS.md`, and active features, classifies Case A/B/C, and gives the exact next command and prompt |
-| `security-audit` | Cloudflare (`security-audit-skill`, MIT) | trust-boundary security guidance, vulnerability hunting, and full audit workflow across web, API, mobile, cloud, and LLM apps |
-| `security-sast-fix` | Radhofan | runs `semgrep` and `codeql` via `scripts/security-scan.sh`, triages alerts with `security-audit`, fixes confirmed bugs, and re-scans |
-| `ui-ux-pro-max` | NextLevelBuilder (`ui-ux-pro-max-skill`, MIT) | searchable UI/UX design intelligence (styles, palettes, typography, UX guidelines, and 23 stack references including Flutter, React, Next.js, shadcn) |
-| `impeccable` | Paul Bakaus (`impeccable`, Apache 2.0) | frontend craft, critique, polish, hierarchy, typography, motion, accessibility, and design-system documentation |
+| `im-lost` | Radhofan | universal router: scans `.agents/skills/`, `AGENTS.md`, and active features, classifies Case A/B/C, routes between Matt Pocock & `/poteto-mode` |
+| `ui-ux-pro-max` | NextLevelBuilder (`ui-ux-pro-max-skill`, MIT) | searchable UI/UX design intelligence (styles, palettes, typography, UX guidelines, and 23 stack references) |
+| `impeccable` | Paul Bakaus (`impeccable`, Apache 2.0) | frontend craft, critique, polish, hierarchy, typography, motion, accessibility, and design-system docs |
 | `ai-project-manager` | `titstack` (MIT) | maintains `SPEC.md`, `ROADMAP.md`, and `TASKS.md` across phases |
-| `pr-readiness` | Radhofan (adapted from `titstack`) | read-only git readiness gate checking diff, tests, docs, and blockers |
-| `production-readiness-review` | Radhofan (adapted from Vaibhav) | Stage 3 fresh-context diff and SAST audit with literal output and `Could not verify` |
-| `markdown-rules` | Radhofan | enforces `MARKDOWN_RULES.md` and 838px full-width table spacers |
+| `pr-readiness` | Radhofan (adapted from `titstack`) | read-only git readiness gate with blast radius, Tier 1 security, docs check, and Conventional Commits v1.0.0 message |
+| `production-readiness-review` | Radhofan (adapted from Vaibhav) | Stage 3 fresh-context diff & Tier 1–3 audit with literal output, `Could not verify`, and Conventional Commits v1.0.0 |
+| `markdown-rules` | Radhofan | enforces Split-Mode `MARKDOWN_RULES.md` (Landing Page `README.md` + crisp `docs/*.md`) |
 
 ## Adding Stack-Specific Skills to a Project
 
-Keep stack-specific external skills (such as `ui-ux-pro-max`, `anti-ui-slop`, `dart-flutter-patterns`, or `mobile-design`) inside the individual project's `.agents/skills/` and track their upstream source and hash in that project's `skills-lock.json`. Run `./scripts/sync-skills.sh <project>` after adding skills so `.claude/skills` stays linked.
+Keep stack-specific external skills (such as `figcraft`, `dart-flutter-patterns`, or `mobile-design`) inside the individual project's `.agents/skills/` and track their upstream source and hash in that project's `skills-lock.json`. Run `./scripts/sync-skills.sh <project>` after adding skills so `.claude/skills` stays linked.

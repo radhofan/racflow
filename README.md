@@ -1,152 +1,209 @@
 <!-- *Note for AI Agents: Read AGENTS.md first before reading this or any other MD files* -->
 
-# radhofan-ai-coding-workflow
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-banner-light.svg">
+    <img src="docs/assets/hero-banner-light.svg" alt="radhofan-ai-coding-workflow Excalidraw hero banner" width="100%">
+  </picture>
+</p>
 
-Radhofan's ready-to-use AI coding workflow template for any software repository. It unifies Radhofan's established repo conventions (`AGENTS.md`, `MARKDOWN_RULES.md`, `README.md`, deprecated UI snapshots, read-only git boundaries, and repo-local skills) with Matt Pocock's AI Hero main flow and complete skill library, Vaibhav's three-stage fresh-context review workflow with Superpowers and Ponytail engineering rules, and Chris Titus Tech's portable multi-agent layout, planning templates, and validation scripts.
+<p align="center">
+  <a href="docs/THIRD_PARTY_NOTICES.md"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="License: MIT"></a>
+  <a href="docs/SKILLS.md"><img src="https://img.shields.io/badge/Skills-73%20Portable-0ea5e9?style=flat-square" alt="73 Portable Skills"></a>
+  <a href="docs/SECURITY.md"><img src="https://img.shields.io/badge/Verify-SAST%20%C2%B7%20SCA%20%C2%B7%20PBT%20%C2%B7%20Formal-f59e0b?style=flat-square" alt="3-Tier Verification"></a>
+  <a href="docs/REMOTE_USAGE.md"><img src="https://img.shields.io/badge/Harnesses-Claude%20%C2%B7%20Codex%20%C2%B7%20Antigravity%20%C2%B7%20Cursor-8b5cf6?style=flat-square" alt="Supported Harnesses"></a>
+  <a href="https://www.conventionalcommits.org/en/v1.0.0/"><img src="https://img.shields.io/badge/Commits-Conventional%20v1.0.0-f43f5e?style=flat-square" alt="Conventional Commits v1.0.0"></a>
+</p>
 
-## Project Architecture
+<p align="center">
+  <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
+  <a href="#the-trust-pyramid">Trust Pyramid</a> &nbsp;·&nbsp;
+  <a href="#idea-to-ship-workflow">Workflow</a> &nbsp;·&nbsp;
+  <a href="#whats-inside-the-box">What's Inside</a> &nbsp;·&nbsp;
+  <a href="#3-tier-verification-stack">Verification</a> &nbsp;·&nbsp;
+  <a href="#coworker-safe-remote--stealth-mode">Coworker-Safe Mode</a> &nbsp;·&nbsp;
+  <a href="#roadmap">Roadmap</a>
+</p>
 
-One self-contained workflow repository that both follows its own rules and stamps a clean, repo-local AI setup into any new or existing project. Every coding agent (Claude Code, Codex, Antigravity, Gemini CLI, Cursor) reads `AGENTS.md` first, discovers skills from `.agents/skills/` (symlinked to `.claude/skills/`), and never depends on hidden global agent state.
+---
 
-### 1. Layout
+**AI coding agents make generating code almost free — the real bottleneck is trusting, navigating, and verifying it.**
 
-| Folder | What goes in |
-|---|---|
-| `AGENTS.md`, `CLAUDE.md`, `MARKDOWN_RULES.md`, `README.md` | the root rules, thin Claude Code pointer, Markdown rules, and overview of this template repo |
-| `template/` | the starter files stamped into every new project (`AGENTS.md`, `CLAUDE.md`, `MARKDOWN_RULES.md`, `README.md`, `skills-lock.json`, `.env.example`, `deprecated/`, and `docs/`) |
-| `.agents/skills/` | the canonical repo-local library of 59 skills (all 39 Matt Pocock skills, 11 Superpowers skills, Cloudflare `security-audit`, `ui-ux-pro-max`, `impeccable`, `ai-project-manager`, `im-lost`, `pr-readiness`, `production-readiness-review`, `security-sast-fix`, and `markdown-rules`) |
-| `.claude/skills` | relative symlink to `../.agents/skills` so Claude Code and Agent Skills harnesses share one copy |
-| `prompts/` | the three fresh-context review prompts (`planning.md`, `critical-plan-review.md`, `production-readiness-review.md`) and `plan-template.html` |
-| `presets/` | drop-in `AGENTS.md` stack sections (`flutter-mvvm.md`, `nextjs-shadcn.md`, `python-kedro-ml.md`, `react-vite-ts.md`) |
-| `enforcement/` | optional mechanical guardrails (`claude-settings.example.json`, `block-git-writes.sh`, `codex-default.rules`, `pre-commit`) |
-| `scripts/` | deterministic shell scripts (`init-project.sh`, `sync-skills.sh`, `security-scan.sh`, `validate.sh`) |
-| `docs/` | every reference MD file (`WORKFLOW.md`, `SKILLS.md`, `SECURITY.md`, `README_GUIDE.md`, `ENFORCEMENT.md`, `THIRD_PARTY_NOTICES.md`) |
+`radhofan-ai-coding-workflow` is a complete, battle-tested AI engineering system that stamps into your own repositories — or mounts **zero-touch** onto a coworker's repository without leaving a single tracked file behind. It unifies **Lauren Tan's (`@poteto`) Trust Pyramid, `pstack`, `how`, and `brainmaxxing`**, **Matt Pocock's AI Hero Idea-to-Ship flow (39 skills)**, **Obra Superpowers (11 skills)**, **Vaibhav's 3-stage fresh-context review prompts**, **Cloudflare's `security-audit`**, **CodeGraph-first navigation**, **Conventional Commits v1.0.0**, and a **3-tier verification stack** tailored for **Dart/Flutter, Python, and TypeScript**.
 
-### 2. Tools
+## Quick Start
 
-Each tool and layer has one job, so nothing has two sources of truth.
-
-| Tool | What it does here<img width="330" height="0"> | Docs |
-|---|---|---|
-| `AGENTS.md` | single source of truth for agent rules across every harness | [docs](template/AGENTS.md) |
-| `CLAUDE.md` | three-line pointer so Claude Code automatically loads `AGENTS.md` | [docs](template/CLAUDE.md) |
-| `MARKDOWN_RULES.md` | strict Markdown formatting rules for every repo doc | [docs](MARKDOWN_RULES.md) |
-| `.agents/skills/` | portable Agent Skills folder shared with `.claude/skills` via symlink | [docs](docs/SKILLS.md) |
-| Matt Pocock main flow | `/grill-with-docs` -> `/to-spec` -> `/to-tickets` -> `/implement` -> `/code-review` -> `/retro` | [docs](docs/WORKFLOW.md) |
-| Three-stage review prompts | fresh-context planning, adversarial plan critique, and diff-grounded audit | [docs](prompts/planning.md) |
-| Superpowers and Ponytail | process discipline, TDD, root-cause debugging, and minimal surgical edits | [docs](docs/WORKFLOW.md) |
-| Planning docs and `GOTCHAS.md` | repo-wide `GLOSSARY.md`, `GOTCHAS.md`, `ROADMAP.md`, `adr/`, plus isolated `docs/features/<slug>/{SPEC,PLAN,TASKS}.md` | [docs](docs/WORKFLOW.md) |
-| `scripts/init-project.sh` | stamps the template, skills, symlink, optional stack preset, and installs/syncs CodeGraph (`.codegraph/`) | [docs](scripts/init-project.sh) |
-| CodeGraph (`@colbymchenry/codegraph`) | local-only knowledge graph (`.codegraph/`) used via `codegraph_explore` or `codegraph explore` before grep/find | [docs](https://github.com/colbymchenry/codegraph) |
-| Semgrep and CodeQL | local SAST security scanners runnable by agents (`scripts/security-scan.sh`) to detect and fix vulnerabilities | [docs](docs/SECURITY.md) |
-| `scripts/validate.sh` | checks required files, skill frontmatter, Markdown rules, and script syntax | [docs](scripts/validate.sh) |
-
-### 3. Decisions
-
-| Decision | Why |
-|---|---|
-| `AGENTS.md` as single source of truth with thin `CLAUDE.md` pointer | every agent reads one rulebook without maintaining duplicate instruction files |
-| skills live in `.agents/skills/` with `.claude/skills` symlinked | skills stay inside each repo (never in a global agent install) and work across Claude Code, Codex, Antigravity, and Gemini CLI |
-| read-only git only, NEVER RESTORE, zero git writes | agents can inspect `git status` and `git diff` during audits while the user keeps total control of git history and working tree state |
-| only `README.md`, `AGENTS.md`, `MARKDOWN_RULES.md`, and `CLAUDE.md` at root | the repository root stays clean; `GLOSSARY.md`, `GOTCHAS.md`, `SPEC.md`, `ROADMAP.md`, `TASKS.md`, and ADRs live under `docs/` |
-| lifecycle routing (`Spike`, `Bounded`, `Architectural`) | small 1 to 3 file tasks stay fast while multi-file or risky work runs the full grilling, spec, review, and verification loop |
-| `AGENTS.md` always overrides skills | upstream skills that suggest git commits or global installs never break Radhofan's repository boundaries |
-| stack presets kept separate in `presets/` | core workflow stays language-agnostic while Flutter, Next.js, Kedro ML, and React Vite rules drop in on demand |
-| hard guardrails in `enforcement/` stay opt-in | Markdown rules guide behavior everywhere, and teams can add hook or deny-rule locks where allowed |
-
-### 4. Where to Read
-
-| Need | What it covers<img width="430" height="0"> | Docs |
-|---|---|---|
-| end-to-end workflow | lifecycle routing, Matt Pocock main flow, three-stage review, and smart-zone context rules | [docs](docs/WORKFLOW.md) |
-| all 59 skills | categorized inventory of Matt Pocock, Superpowers, Cloudflare, UI/UX, Titstack, and Radhofan skills | [docs](docs/SKILLS.md) |
-| security scanning | installing and running Semgrep, CodeQL, and `security-audit` to find and fix vulnerabilities | [docs](docs/SECURITY.md) |
-| README guideline | how to write and verify `README.md` (Alexey Grigorev framework + Radhofan template) | [docs](docs/README_GUIDE.md) |
-| hard guardrails | Claude Code deny rules, `block-git-writes.sh` hook, Codex rules, and pre-commit hook | [docs](docs/ENFORCEMENT.md) |
-| upstream licenses | MIT licenses and attribution for every incorporated project | [docs](docs/THIRD_PARTY_NOTICES.md) |
-| starter `AGENTS.md` | the master template copied into every new project | [docs](template/AGENTS.md) |
-| repo maintenance rules | rules for editing this template repo itself | [docs](AGENTS.md) |
-| MD file rules | how every Markdown file must be written | [docs](MARKDOWN_RULES.md) |
-
-## Main Workflow
-
-Every non-trivial task follows one combined spine that blends lifecycle routing with Matt Pocock's AI Hero main flow and Vaibhav's fresh-context verification gates.
-
-| Stage | Trigger or Skill<img width="290" height="0"> | Output |
-|---|---|---|
-| 0. Route | `Spike`, `Bounded` (1 to 3 named files), or `Architectural` (>3 files or breaking) | right-sized process so small tasks stay fast and big work stays safe |
-| 1. Align and Shape | `/grill-with-docs` (or `/wayfinder` for multi-session fog, `/prototype` for runnable questions) | confirms `<slug>` in `ROADMAP.md`, updates `GLOSSARY.md` and cross-cutting `adr/` |
-| 2. Spec and Plan | `/to-spec` + `prompts/planning.md` | writes `features/<slug>/SPEC.md` and `PLAN.md` with test seams, stops before code |
-| 3. Red-Team Plan | `prompts/critical-plan-review.md` in a fresh chat or subagent | audits `features/<slug>/` against real code, logs verdict and mitigations in `PLAN.md` |
-| 4. Slice | `/to-tickets` (when multi-session) | writes `features/<slug>/TASKS.md` with blocking edges and disjoint Owned Files |
-| 5. Build | `/implement` or `/tdd` (with `systematic-debugging` on failures and Ponytail surgical edits) | red-green-refactor slices strictly inside ticket Owned Files |
-| 6. Audit | `/code-review` + `prompts/production-readiness-review.md` in a fresh chat or subagent | read-only diff audit against `features/<slug>/SPEC.md`, literal output, `Could not verify` |
-| 7. Improve | `/retro` and `docs/GOTCHAS.md` | environment and rule fixes so repeat mistakes never happen twice |
-
-## How to Run
-
-Preview stamping this template into a target project directory without writing files:
+Pick the mode that fits who owns the repository:
 
 ```bash
-./scripts/init-project.sh --dry-run /path/to/your-project
-```
-
-Initialize a new or existing project with the full workflow, all 54 skills, `.claude/skills` symlink, and an optional stack preset (`flutter-mvvm`, `nextjs-shadcn`, `python-kedro-ml`, or `react-vite-ts`):
-
-```bash
+# 1. Stamp into your own new or existing project (with an optional stack preset)
 ./scripts/init-project.sh --preset nextjs-shadcn /path/to/your-project
-```
+# Presets: flutter-mvvm | nextjs-shadcn | python-kedro-ml | react-vite-ts
 
-Upgrade an existing project's Universal Workflow Defaults block in `AGENTS.md` without touching its project-specific rules:
-
-```bash
+# 2. Safely upgrade an existing repo's workflow defaults, prompts, & skills (keeps project rules untouched)
 ./scripts/init-project.sh --upgrade-defaults --with-prompts /path/to/existing-project
+
+# 3. Coworker-safe Stealth Mode (symlinks + CodeGraph hidden in .git/info/exclude — 0 git status noise)
+./scripts/init-project.sh --stealth /path/to/coworker-repo
+
+# 4. Zero-Touch Remote Plugin Mode (0 files in target repo — Antigravity, Claude Code, Codex, Cursor)
+./scripts/install-remote.sh --all
 ```
 
-Initialize a lighter project with only the core daily skills (`core` bundle) instead of all 54 skills:
+> [!TIP]
+> Inside any repo, type **`/im-lost`** when you don't know which step or skill comes next, or **`/poteto-mode`** when you want a goal-driven execution playbook (`feature`, `bug-fix`, `perf-issue`, `investigation`, `eval`).
+
+## The Trust Pyramid
+
+Adapted from Lauren Tan's (*"All Code Is Slop (Except Mine)"*) inverted **Poteto Pyramid**. Leverage is widest and cheapest at the top (`codebase` and `static analysis`), while `prose` and `human review` are the most fragile and expensive layers. Every time an agent repeats a mistake, this workflow pushes the fix **UP** into architecture, types, linters, or automated tests — and prunes stale prose with `/meditate`.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/trust-pyramid-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/trust-pyramid-light.svg">
+    <img src="docs/assets/trust-pyramid-light.svg" alt="The Trust Pyramid Excalidraw diagram" width="100%">
+  </picture>
+</p>
+
+## Idea-to-Ship Workflow
+
+Every task starts by sizing the real diff (`Spike`, `Bounded`, or `Architectural`). Small fixes stay fast; multi-file or breaking changes run inside isolated per-feature workspaces (`docs/features/<slug>/`) with mandatory plan red-teaming, disjoint Owned Files for parallel subagents, and fresh-context diff audits.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workflow-pipeline-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/workflow-pipeline-light.svg">
+    <img src="docs/assets/workflow-pipeline-light.svg" alt="Idea-to-Ship Workflow Excalidraw diagram" width="100%">
+  </picture>
+</p>
+
+## What's Inside the Box
+
+This isn't a bare `AGENTS.md` prompt file — it is a full local engineering toolkit built from real Flutter, Python ML/FastAPI, and TypeScript/Next.js codebases:
+
+### 1. Lauren Tan (`@poteto`) Workflows & Self-Pruning Memory (10 Skills)
+- **`/poteto-mode`:** matches a high-level goal + proof condition to concrete execution playbooks (`feature`, `bug-fix`, `perf-issue`, `investigation`, `eval`), honoring read-only git and Case C gates.
+- **`/how` & `/why`:** CodeGraph-first senior-engineer subsystem walkthroughs (with parallel `--critique` mode) and read-only git/ADR archaeology (`git log`/`show`/`blame`).
+- **`/architect`, `/arena`, & `/unslop`:** shape deep modules & illegal-state-preventing types upfront, run blind cross-judged 2–3 subagent bakeoffs on contested designs, and strip AI-generated boilerplate before review.
+- **`/blast-radius`, `/interrogate`, & `benchmark-checklist`:** trace indirect callers outside the diff via `codegraph callers`, hunt concrete boundary/concurrency/auth break scenarios, and vet performance/ML numbers (*explain the number*).
+- **`/meditate` (`brainmaxxing`):** audits `AGENTS.md` and `GOTCHAS.md` in Step 7, promoting repeated prose traps UP the Trust Pyramid into types/lints/tests and deleting bloat.
+
+### 2. Multi-Feature Isolation, Subagent Safety & Fresh-Context Review
+- **Zero-collision feature folders:** every Case C build gets its own `docs/features/<slug>/{SPEC.md, PLAN.md, TASKS.md, wayfinder/}` while repo-wide `ROADMAP.md`, `GLOSSARY.md`, `GOTCHAS.md`, and `adr/` stay clean at `docs/`.
+- **Parallel worker ownership:** `TASKS.md` enforces disjoint Owned Files per ticket and forbids worker subagents from concurrently editing shared docs.
+- **3 fresh-context review prompts:** [`prompts/planning.md`](prompts/planning.md), [`prompts/critical-plan-review.md`](prompts/critical-plan-review.md) (adversarial YAGNI brake), and [`prompts/production-readiness-review.md`](prompts/production-readiness-review.md) (diff + untracked-file audit, literal output or `BLOCKED`, `Could not verify`), plus visual [`prompts/plan-template.html`](prompts/plan-template.html).
+- **Smart-zone context hygiene (~150k tokens):** explicit phase-boundary decision order (`Continue -> /clear -> /handoff -> Subagent -> /compact`) so reasoning never decays mid-build.
+
+### 3. CodeGraph Navigation, Guardrails, Stack Presets & Standards
+- **CodeGraph first:** `init-project.sh` auto-installs and syncs `@colbymchenry/codegraph` into local-only `.codegraph/` so agents reach for `codegraph_explore` / `codegraph callers` before `grep`/`find`.
+- **Hard mechanical guardrails (`enforcement/`):** Claude Code deny rules, [`block-git-writes.sh`](enforcement/block-git-writes.sh) PreToolUse hook (blocks all git writes & `git restore`), Codex rules, and an optional git [`pre-commit`](enforcement/pre-commit) check hook.
+- **Conventional Commits v1.0.0 (mandatory):** whenever you explicitly instruct an agent to commit/push (or ask for a commit/PR title), it strictly obeys [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) (`feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`) — never sloppy ad-hoc messages.
+- **4 real-world stack presets (`presets/`):** drop-in architecture & verification rules for [`flutter-mvvm`](presets/flutter-mvvm.md), [`nextjs-shadcn`](presets/nextjs-shadcn.md), [`python-kedro-ml`](presets/python-kedro-ml.md), and [`react-vite-ts`](presets/react-vite-ts.md), plus frontend craft via `ui-ux-pro-max` and `impeccable` and safe `deprecated/` UI snapshots.
+
+## 3-Tier Verification Stack
+
+When the same AI writes both code and example-based unit tests, the tests mirror the agent's own blind spots. This workflow breaks that echo chamber with **3 progressive verification tiers** across Dart/Flutter, Python, and TypeScript:
+
+| Tier | Layer | Dart / Flutter | Python (Kedro / FastAPI) | TypeScript (Next.js / Vite) |
+|---|---|---|---|---|
+| **Tier 1** *(Always-On)* | **SAST · SCA · Secrets · Types** | `flutter analyze`, `Semgrep`, `OSV-Scanner`, `Gitleaks` | `ruff`, `basedpyright`, `Semgrep`, `CodeQL`, `OSV-Scanner`, `Gitleaks` | `tsc --noEmit`, `eslint`, `dependency-cruiser`, `Semgrep`, `CodeQL`, `OSV-Scanner`, `Gitleaks` |
+| **Tier 2** *(Logic & API)* | **PBT · API Fuzz · E2E · DAST** | `glados` / `property_testing`, `flutter test`, API-first backend DAST | `Hypothesis` + `Pandera.strategy()`, `Schemathesis` (`/openapi.json`), loopback `Nuclei` | `fast-check` (Vitest), `Schemathesis`, `Playwright`, loopback `Nuclei` / `OWASP ZAP` |
+| **Tier 3** *(High-Stakes)* | **Formal Specs · Diff Mutation** | `sealed` exhaustive types, `Quint` specs, `mutation_test` | `Quint`, `CrossHair` (Z3 symbolic), `z3-solver`, diff-scoped `mutmut` | `Quint` (TLA+/Apalache), `z3-solver`, diff-scoped `StrykerJS` |
+
+Run all four Tier 1 security scanners in one command with zero repo pollution (ephemeral CodeQL DBs build in `/tmp/`), paired with Cloudflare's 6-phase [`security-audit`](docs/SECURITY.md) skill:
 
 ```bash
-./scripts/init-project.sh --bundle core /path/to/your-project
+bash .agents/skills/security-sast-fix/scripts/security-scan.sh .
+# Or target one category: --tool sast | sca | secrets | semgrep | codeql | osv | gitleaks
 ```
 
-Repair or recreate the `.claude/skills` symlink inside any project:
+## Coworker-Safe Remote & Stealth Mode
 
-```bash
-./scripts/sync-skills.sh /path/to/your-project
-```
+Use your entire workflow on a teammate's repository without committing `AGENTS.md`, `.agents/`, or `docs/features/` into their git history:
 
-Validate this template repository (files, skill frontmatter, Markdown rules, and shell syntax):
+| Mode | Command | Target Repo Footprint | Best For |
+|---|---|---|---|
+| **Stamped** | `./scripts/init-project.sh --preset <p> <repo>` | Full template + 73 local skills | Your own repos |
+| **Zero-Touch Plugin** | `./scripts/install-remote.sh --all` | **0 files** inside target repo (`claude-rw`, `~/.gemini/config/skills.json`, `~/.agents/skills/`) | Coworker repos, quick PRs, OSS |
+| **Stealth Overlay** | `./scripts/init-project.sh --stealth <repo>` | Live symlinks + `CLAUDE.local.md` + `.codegraph/` hidden in **`.git/info/exclude`** (`--unstealth` removes cleanly) | Daily work on a coworker's clone where you still want local CodeGraph |
+
+Personal Case C specs and plans for coworker repos stay completely outside their tree at `~/.local/share/radhofan-workflow/workspaces/<repo>/features/<slug>/`. See [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md).
+
+## Roadmap
+
+Verified against repository history and active implementation — full ledger in [docs/ROADMAP.md](docs/ROADMAP.md):
+
+- [x] **Portable Multi-Harness Core:** single-source `AGENTS.md`, thin `CLAUDE.md`, 73 repo-local skills (`.agents/skills/` <-> `.claude/skills`), Split-Mode `MARKDOWN_RULES.md`, and deterministic `scripts/validate.sh`.
+- [x] **Idea-to-Ship Flow & Multi-Feature Isolation:** `Spike`/`Bounded`/`Architectural` routing, isolated `docs/features/<slug>/` workspaces, disjoint subagent Owned Files, `/im-lost`, and 3 fresh-context review prompts.
+- [x] **Lauren Tan (`@poteto`) Integration:** inverted Trust Pyramid, `/poteto-mode`, `/how`, `/why`, `/architect`, `/arena`, `/unslop`, `/blast-radius`, `/interrogate`, `benchmark-checklist`, and `/meditate`.
+- [x] **3-Tier Verification & Security Stack:** `Semgrep`, `CodeQL`, `OSV-Scanner`, `Gitleaks`, Cloudflare `security-audit`, PBT (`fast-check`/`Hypothesis`/`glados`), Dynamic/API fuzzing (`Schemathesis`/`Playwright`/`Nuclei`), Lightweight Formal (`Quint`/`CrossHair`/Z3), and diff-scoped Mutation Testing.
+- [x] **Navigation, Presets, Guardrails & Standards:** auto-synced CodeGraph (`.codegraph/`), 4 stack presets (`flutter-mvvm`, `nextjs-shadcn`, `python-kedro-ml`, `react-vite-ts`), `ui-ux-pro-max` + `impeccable`, read-only git enforcement hooks, and mandatory **Conventional Commits v1.0.0**.
+- [x] **Coworker-Safe Remote & Stealth Modes:** native Claude Code + Antigravity plugin manifests, `scripts/install-remote.sh` (`claude-rw`), and `--stealth` / `--unstealth` via `.git/info/exclude`.
+- [ ] **Agent Orchestration:** autonomous multi-agent task scheduling, model-to-role routing, isolated parallel execution lanes, live event queues, and a supervision UI (e.g. `poteto/noodle` / Paperclip-style orchestrator respecting Radhofan safety gates).
+- [ ] **Software Factory:** end-to-end automated ticket-to-PR pipelines connecting issue trackers, unattended build + Tier 1–3 verification runners, continuous code-gardening loops, and factory observability/cost telemetry.
+
+## Documentation
+
+| Guide | What it covers |
+|---|---|
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Complete implemented capability ledger and upcoming milestones |
+| [docs/WORKFLOW.md](docs/WORKFLOW.md) | Trust Pyramid, Case A/B/C routing, 7-step flow, Poteto playbooks, and context hygiene |
+| [docs/SKILLS.md](docs/SKILLS.md) | Full catalog of all **73 portable skills** by category and invocation mode |
+| [docs/SECURITY.md](docs/SECURITY.md) | Tier 1–3 verification & security install, scan commands, and remediation rules |
+| [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md) | Zero-Touch Plugin mode (`install-remote.sh`) and `--stealth` (`.git/info/exclude`) guide |
+| [docs/README_GUIDE.md](docs/README_GUIDE.md) | How to craft 30k-star Landing Page `README.md` files with custom Excalidraw SVGs |
+| [docs/ENFORCEMENT.md](docs/ENFORCEMENT.md) | Optional mechanical guardrails (Claude Code hooks, Codex rules, pre-commit hook) |
+| [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) | Upstream MIT / Apache-2.0 licenses and attributions |
+
+---
+
+<details>
+<summary><strong>Repository Layout & Validation Command</strong></summary>
+
+| Path | What goes in |
+|---|---|
+| `AGENTS.md`, `CLAUDE.md`, `MARKDOWN_RULES.md`, `README.md` | root rulebook, thin Claude Code pointer, Split-Mode Markdown rules, and landing page |
+| `docs/` & `docs/assets/` | all reference guides (`ROADMAP.md`, `WORKFLOW.md`, `SKILLS.md`, `SECURITY.md`, `REMOTE_USAGE.md`, etc.) and Excalidraw-style light/dark SVGs |
+| `.agents/skills/` & `.claude/skills` | canonical library of **73 skills** (relative symlink `.claude/skills -> ../.agents/skills`) |
+| `.agents/plugin/` & `.claude-plugin/` | zero-touch native plugin manifests for Antigravity and Claude Code |
+| `template/` | starter files stamped into new repositories by `scripts/init-project.sh` |
+| `prompts/` | fresh-context planning, adversarial plan critique, and production-readiness prompts + `plan-template.html` |
+| `presets/` | drop-in stack rules (`flutter-mvvm`, `nextjs-shadcn`, `python-kedro-ml`, `react-vite-ts`) |
+| `enforcement/` | optional hard guardrails (`block-git-writes.sh`, `claude-settings.example.json`, `codex-default.rules`, `pre-commit`) |
+| `scripts/` | deterministic automation (`init-project.sh`, `install-remote.sh`, `sync-skills.sh`, `security-scan.sh`, `validate.sh`) |
+
+Validate repository integrity, skill frontmatter, SVG XML, plugin JSON, Split-Mode Markdown rules, and shell syntax:
 
 ```bash
 ./scripts/validate.sh
 ```
 
-## Core Engineering Value
+</details>
 
-The whole template is built on these values, before any stack or library choice.
+<details>
+<summary><strong>Skill Ecosystem Breakdown (73 Portable Skills)</strong></summary>
 
-Radhofan's core engineering values:
+- **Lauren Tan (`@poteto`) — 10 skills:** `poteto-mode`, `how`, `why`, `architect`, `arena`, `unslop`, `blast-radius`, `interrogate`, `benchmark-checklist`, `meditate`
+- **Multi-Layer Verification & Security — 6 skills:** `security-audit`, `security-sast-fix`, `property-based-testing`, `dynamic-verify`, `formal-spec-check`, `mutation-testing`
+- **Matt Pocock AI Hero — 39 skills:** `ask-matt`, `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `wayfinder`, `improve-codebase-architecture`, `triage`, `retro`, `setup-matt-pocock-skills`, `tdd`, `diagnosing-bugs`, `code-review`, `codebase-design`, `domain-modeling`, `prototype`, `research`, `pr`, `wizard`, plus 19 productivity/in-progress/misc skills (`grill-me`, `grilling`, `handoff`, `teach`, `to-questionnaire`, `wait-what`, `writing-for-agents`, `setup-ts-deep-modules`, `software-factory`, `setup-pre-commit`, `git-guardrails-claude-code`, etc.)
+- **Obra Superpowers — 11 skills:** `using-superpowers`, `brainstorming`, `writing-plans`, `executing-plans`, `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `dispatching-parallel-agents`, `subagent-driven-development`
+- **UI Craft, Titstack & Radhofan Core — 7 skills:** `im-lost`, `ui-ux-pro-max`, `impeccable`, `ai-project-manager`, `pr-readiness`, `production-readiness-review`, `markdown-rules`
 
-| Value | What it means<img width="420" height="0"> | Docs |
-|---|---|---|
-| `AGENTS.md` | required, the rules every agent reads first | [docs](AGENTS.md) |
-| `MARKDOWN_RULES.md` | required, how every MD file is written | [docs](MARKDOWN_RULES.md) |
-| `README.md` | required, what the project is and where to read | this file |
-| local skills | skills live in `.agents/skills/` (symlinked to `.claude/skills`), never in an installed coding agent | [docs](docs/SKILLS.md) |
-| CodeGraph | every coding repo is indexed locally with `@colbymchenry/codegraph` (`.codegraph/`, gitignored) during init and upgrade | [docs](https://github.com/colbymchenry/codegraph) |
-| read-only git | agents may read git status and diffs for audits, NEVER write or restore | [docs](docs/ENFORCEMENT.md) |
+</details>
 
-External core engineering values incorporated into this template:
+<details>
+<summary><strong>Core Engineering Values & Upstream Attributions</strong></summary>
 
-| Source | What we take from it<img width="330" height="0"> | Docs |
-|---|---|---|
-| How to write a good README | the structure and clarity of every `README.md` | [docs](https://aishippingblog.com/p/how-to-write-a-good-readme) |
-| Matt Pocock Skills (AI Hero) | the idea-to-ship main flow, `GLOSSARY.md` + ADRs, smart-zone context hygiene, and all 39 skills | [docs](https://github.com/mattpocock/skills) |
-| ChrisTitusTech `titstack` | canonical `.agents/skills/` layout, `SPEC`/`ROADMAP`/`TASKS` templates, doc routing, and validation scripts | [docs](https://github.com/ChrisTitusTech/titstack) |
-| Vaibhav `my-ai-coding-workflow` | lifecycle routing, three-stage fresh-context review prompts, `GOTCHAS.md`, and hard enforcement gates | [docs](https://github.com/vaibhav-space/my-ai-coding-workflow) |
-| Obra `superpowers` | `using-superpowers`, `brainstorming`, `writing-plans`, `systematic-debugging`, `test-driven-development`, and `verification-before-completion` | [docs](https://github.com/obra/superpowers) |
-| Dietrich Gebert `ponytail` | YAGNI-first ladder, minimal surgical edits, and root-cause fixes | [docs](https://github.com/DietrichGebert/ponytail) |
-| ayghri `i-have-adhd` | lead with the answer, concise structure, zero conversational fluff | [docs](https://github.com/ayghri/i-have-adhd) |
-| Semgrep and GitHub CodeQL | local static security analysis and dataflow taint detection with agent-driven remediation | [docs](docs/SECURITY.md) |
-| Cloudflare `security-audit-skill` | trust-boundary vulnerability hunting, validation, and remediation methodology | [docs](https://github.com/cloudflare/security-audit-skill) |
-| `ui-ux-pro-max-skill` and `impeccable` | UI/UX design intelligence, craft polish, accessibility, and critique skills | [docs](docs/SKILLS.md) |
+| Source | What we take from it |
+|---|---|
+| **Lauren Tan (`@poteto`)** (`pstack`, `how`, `brainmaxxing`) | inverted Trust Pyramid, goal-driven playbooks, `/how`, `/why`, `/unslop`, `/blast-radius`, `/interrogate`, `/arena`, `/meditate` |
+| **Matt Pocock (`mattpocock/skills`)** | Idea-to-Ship main flow, `GLOSSARY.md` + ADRs, smart-zone context hygiene, and 39 skills |
+| **Obra (`superpowers`) & Vaibhav (`my-ai-coding-workflow`)** | lifecycle routing, 3-stage fresh-context review, TDD/debugging/verification discipline, `GOTCHAS.md` |
+| **ChrisTitusTech (`titstack`) & Ponytail** | portable `.agents/skills/` layout, YAGNI-first ladder, minimal surgical edits, deterministic validation |
+| **Cloudflare (`security-audit-skill`) & Local Scanners** | 6-phase trust-boundary auditing paired with `Semgrep`, `CodeQL`, `OSV-Scanner`, and `Gitleaks` |
+| **CodeGraph (`@colbymchenry/codegraph`)** | local-only `.codegraph/` symbol & call-path exploration before grep/find |
+| **Conventional Commits v1.0.0** | mandatory commit message and PR title specification |
+| **Alexey Grigorev (`How to Write a Good README`)** | four-question clarity foundation upgraded to Landing Page Mode |
+
+</details>

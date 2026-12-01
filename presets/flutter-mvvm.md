@@ -10,14 +10,16 @@ Follow the Flutter app architecture case study (MVVM + layered):
 
 - `lib/ui/<feature>/widgets` holds views only. No business logic and no direct service or repository calls.
 - `lib/ui/<feature>/view_models` holds ViewModels (`ChangeNotifier`), talking only to repositories and use cases.
-- `lib/domain` holds models, rules, and use cases.
+- `lib/domain` holds models, rules, and use cases. Use `sealed class` + exhaustive `switch` and immutable fields so illegal states are unrepresentable.
 - `lib/data/repositories` is the single source of truth per data type; `lib/data/services` holds raw API and SDK wrappers.
 - `lib/config/dependencies.dart` handles DI wiring; `lib/routing` holds routes.
 - A task is not done until every screen it touches conforms.
 
-## Allowed Commands (Flutter)
+## Allowed Commands and Verification Stack (Flutter)
 
-- Allowed: `flutter analyze`, `flutter test`, `flutter pub ...`. Run tests only when needed for error diagnosis or final verification.
+- Allowed: `flutter analyze`, `flutter test`, `flutter pub ...`, `dart run mutation_test <changed-domain-file>` (when installed), and `bash .agents/skills/security-sast-fix/scripts/security-scan.sh .` (`semgrep` + `osv-scanner` + `gitleaks`). Run tests only when needed for error diagnosis or final verification.
+- Property-based testing: prefer `glados` (or `property_testing`) for `lib/domain/` invariants and serialization round-trips.
+- Dynamic / API DAST: do not crawl Flutter UI binaries; run API-first `Schemathesis` / loopback checks against backend endpoints (Supabase Edge Functions / `WISH-AI` FastAPI) plus `flutter test` / approved `integration_test` commands.
 - NEVER run `flutter run` or `flutter build`. The user runs and builds the app.
 - Say explicitly when `flutter gen-l10n` is required unless the user allowed running it for that task.
 
