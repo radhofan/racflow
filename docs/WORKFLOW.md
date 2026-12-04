@@ -16,58 +16,74 @@ Every bug or repeated agent mistake should be pushed as high up the Trust Pyrami
 
 ## Lifecycle Routing
 
-Every task starts by sizing the real diff, not how small the task feels.
+Every task starts by sizing the real diff and speed preference, not how small the task feels.
 
-| Size | Definition | Process |
-|---|---|---|
-| `Spike` (Case A) | feasibility check or quick investigation | run CodeGraph / `/how` / `/why` or 1 cheap probe command, report in 2 to 3 sentences |
-| `Bounded` (Case B) | 1 to 3 named files, non-breaking fix or small enhancement | read `docs/GOTCHAS.md`, apply surgical fix (or `/poteto-mode`), run fresh verification, paste output |
-| `Architectural` (Case C) | more than 3 files, unnamed files, new subsystem, schema or API change | run the full 7-step Idea-to-Ship main flow below with explicit approval gates |
-| `Autonomous Fast-Track` (Case D) | Case C scope when you want blazing-fast single-pass delivery (`"Case D"`, `/fast-ship`, `"just build it"`, `"no back and forth"`) | silently harvest repo context to fill missing gaps, self-red-team internally, build + verify end-to-end with zero clarifying questions, and report `Assumptions Made` |
+| Case | Command | Definition | Process |
+|---|---|---|---|
+| A: `Quick` | `/case-a` | question, probe, or non-breaking fix in 1 to 3 named files | CodeGraph / `/how` / `/why` answer in 2 to 3 sentences, or read `GOTCHAS.md`, apply a surgical fix, run fresh verification, paste output |
+| B: `Fast Ship` | `/case-b` (alias `/fast-ship`) | Case D scope when you want zero back-and-forth | Requirement Ledger first, silent context harvest, internal self-red-team, build + verify end-to-end, report every requirement as `Done (proof level)` / `Not done (reason)` plus `Assumptions Made` |
+| C: `Propose & Fix` | `/case-c` | root cause or blast radius unclear, fits one session | read-only investigation on the real surface, ONE proposal (root cause, files, fix, verification, scope delta), one "go", fix + verify in the same chat |
+| D: `Architectural` | `/case-d` | new subsystem, more than 3 files, unnamed files, schema or API change | full Step 0 to 7 Idea-to-Ship flow below with `ORIGIN.md`, the traceability gate, and explicit approval gates |
 
-## Case D: Autonomous Fast-Track (`/fast-ship`, Zero Back-and-Forth)
+Legacy names: old Case A and B are now Case A; old Case D (`/fast-ship`) is now Case B; old Case C is now Case D.
 
-Use Case D whenever you know roughly what you want on a multi-file/architectural task and want **maximum speed without grilling rounds or plan-approval pauses**:
+## Case B: Fast Ship (`/case-b`, Zero Back-and-Forth)
 
-1. **Silent Context Harvest:** the agent reads `AGENTS.md`, `README.md`, `docs/GLOSSARY.md`, `docs/GOTCHAS.md`, `docs/adr/`, and neighboring modules via CodeGraph to infer unspoken expectations, types, and styling tokens.
-2. **1-Shot Internal Plan & Self-Critique:** designs clean boundaries and checks YAGNI + caller blast radius internally without stopping to ask for approval.
-3. **Build & Verify End-to-End:** applies minimal surgical edits, adds behavioral/property tests, runs `/unslop`, runs all allowed verification checks + `security-scan.sh`, and syncs affected docs.
-4. **Pause ONLY on One-Way Doors:** destructive DB/data drops, irreversible financial/billing side effects, paid API spend, or unapproved heavy new dependencies. Every reversible code/design decision is made autonomously.
-5. **10-Second Audit Report:** closes with **`Assumptions Made`** (every gap filled in on your behalf), literal verification output, `Could not verify`, and a **Conventional Commits v1.0.0** commit message.
+Use Case B whenever you know roughly what you want on a multi-file or architectural task and want **maximum speed without grilling rounds or plan-approval pauses**:
 
-## Idea-to-Ship Main Flow
+1. **Requirement Ledger:** the agent lists every ask as `R1..Rn` before touching code, so speed never silently narrows scope.
+2. **Silent Context Harvest:** reads `AGENTS.md`, `README.md`, `docs/GLOSSARY.md`, `docs/GOTCHAS.md`, `docs/adr/`, and neighboring modules via CodeGraph to infer unspoken expectations, types, and styling tokens.
+3. **1-Shot Internal Plan & Self-Critique:** designs clean boundaries and checks YAGNI, caller blast radius, and capability carry-over internally without stopping for approval.
+4. **Build & Verify End-to-End:** minimal surgical edits, behavioral/property tests, `/unslop`, all allowed checks + `security-scan.sh`, doc sync. Two-strike blocker rule applies.
+5. **Pause ONLY on One-Way Doors:** destructive DB/data drops, irreversible financial/billing side effects, paid API spend, or unapproved heavy new dependencies.
+6. **10-Second Audit Report:** the Requirement Ledger with proof levels, **`Assumptions Made`**, literal verification output, `Could not verify`, and a **Conventional Commits v1.0.0** commit message.
+
+## Case C: Propose & Fix (`/case-c`)
+
+1. **Investigate read-only** on the real surface (CodeGraph, repro, `diagnosing-bugs`).
+2. **Post ONE proposal and stop:** root cause with evidence, files, fix, verification with the proof level it will reach (and how to reach the real surface if it is not reachable from the session), and a scope delta marking every ask `Fixing now` or `Not fixing (reason)`.
+3. **Fix and verify in the same chat** after one "go". Report `Source changed`, `Automated checks pass`, or `Runtime verified`; never "fixed" for an untested running app.
+
+## Idea-to-Ship Main Flow (Case D)
 
 > [!IMPORTANT]
-> **Mandatory Step-Handoff Rule:** At the end of EVERY Case C step (Steps 1–6), the agent MUST end with a `Next Step (Copy-Paste)` block naming the next step, which chat to use (`Stay in this chat` vs `Open a FRESH chat`), and one fenced ready-to-paste prompt with the real `<slug>`, `<docs>`, and ticket ID (`T1`, `T2`, ...) already filled in. If you ever forget where you are, type `/im-lost` to auto-detect the step from disk and generate the exact prompt.
+> **Never drop scope, always move forward.** The original request lives verbatim in `docs/features/<slug>/ORIGIN.md` as ledger rows `R1..Rn`. No agent narrows, defers, or drops a requirement or an existing capability without the user's recorded approval. `bash .agents/skills/case-d/scripts/check-traceability.sh docs/features/<slug>` runs at the end of Steps 2, 3b, 4, each Step 5 ticket, and Step 6 (`--stage audit`), and a step NEVER hands off while it fails. Every step ends with the gate result, a `Progress` line, and a `Next Step (Copy-Paste)` block naming the next frontier ticket. Type `/im-lost` to auto-detect the step from disk.
+
+### 0. Capture the Origin
+
+Write `docs/features/<slug>/ORIGIN.md` from the template: paste the user's request and every proposal it references **verbatim**, then extract every promised item (each bullet, each proposal-table row, each existing capability the user expects to keep) as `R1..Rn`. The file is append-only; later asks go into dated addenda with new `R` IDs. Register `<slug>` in `docs/ROADMAP.md`.
 
 ### 1. Align and Shape
 
-Start in the working directory with `/grill-with-docs` + `/architect` (or `/grill-me` outside a repo). Confirm a short kebab-case feature `<slug>` (for example `real-session-history`) and register it in `docs/ROADMAP.md` under Active Features. The agent interviews you across every branch of the design tree, updates `docs/GLOSSARY.md` with shared domain terms, keeps feature-local decisions for `docs/features/<slug>/SPEC.md`, and records only cross-cutting repo-wide trade-offs in `docs/adr/` (checking existing numbers first).
+Start in the working directory with `/grill-with-docs` + `/architect` (or `/grill-me` outside a repo), aligning on `ORIGIN.md`. The agent interviews you across every branch of the design tree, updates `docs/GLOSSARY.md` with shared domain terms, keeps feature-local decisions for `docs/features/<slug>/SPEC.md`, and records only cross-cutting repo-wide trade-offs in `docs/adr/` (checking existing numbers first). Alignment ends with a **Scope Delta**: every `R` or existing capability the agent proposes to narrow, defer, or drop, each approved explicitly by the user.
 
 When a design choice is genuinely contested, run `/arena` to compare 2–3 competing proposals blindly. When a question needs runnable code to decide, detour with `/handoff` -> `/prototype` -> `/handoff`. When a feature is too foggy to fit in one session, start with `/wayfinder` inside `docs/features/<slug>/wayfinder/`.
 
 ### 2. Spec and Plan
 
-Once every open question is settled, synthesize the conversation into `docs/features/<slug>/SPEC.md` (requirements, invariants, test seams, acceptance criteria) with `/to-spec` and write the concrete implementation plan in `docs/features/<slug>/PLAN.md` following `prompts/planning.md`. For high-stakes financial, auth, or sync state machines, run `formal-spec-check` (`Quint`) before coding. Stop for explicit user approval before writing any implementation code.
+Once every open question is settled, synthesize the conversation into `docs/features/<slug>/SPEC.md` (requirements, invariants, test seams, acceptance criteria) with `/to-spec`, including three gated sections: `Requirement Coverage` (every `R` In Scope, or Deferred/Dropped with `Approved: <date> "<quote>"`), `Existing Capability Inventory` (everything a replaced subsystem does today: Carried Over or approved Deprecated), and `Verification Surface` (a command or harness per acceptance criterion; a missing runtime harness becomes ticket `T0`). Then write the concrete implementation plan in `docs/features/<slug>/PLAN.md` following `prompts/planning.md`. For high-stakes financial, auth, or sync state machines, run `formal-spec-check` (`Quint`) before coding. Run the traceability gate, paste its output, and stop for explicit user approval before writing any implementation code.
 
 ### 3. Critical Plan Review
 
-Open a fresh chat or subagent (ideally on a second model) and run `prompts/critical-plan-review.md` targeting `docs/features/<slug>/SPEC.md` and `docs/features/<slug>/PLAN.md` against the actual source files and `docs/GOTCHAS.md`. The reviewer returns a verdict, severity-ranked findings grounded in real code, a YAGNI brake against speculative abstractions, and a corrected plan. Log accepted mitigations and verdict in `docs/features/<slug>/PLAN.md`.
+Open a fresh chat or subagent (ideally on a second model) and run `prompts/critical-plan-review.md` targeting `docs/features/<slug>/ORIGIN.md`, `SPEC.md`, and `PLAN.md` against the actual source files and `docs/GOTCHAS.md`. The reviewer first reports ORIGIN -> SPEC drift (any requirement or capability lost without approval), then returns a verdict, severity-ranked findings grounded in real code, a YAGNI brake against speculative abstractions, and a corrected plan. Log accepted mitigations, the drift result, and the verdict in `docs/features/<slug>/PLAN.md`, then re-run the gate.
 
 ### 4. Slice into Vertical Tickets
 
-If the build spans multiple sessions or exceeds the smart zone (~150k tokens), run `/to-tickets` to write `docs/features/<slug>/TASKS.md` with small vertical tracer-bullet tickets (`T1`, `T2`), explicit blocking edges, and disjoint Owned Files per ticket. Keep steps 1 through 4 in one unbroken context window so grilling, spec, and ticket slicing share the exact primary reasoning.
+If the build spans multiple sessions or exceeds the smart zone (~150k tokens), run `/to-tickets` to write `docs/features/<slug>/TASKS.md` with small vertical tracer-bullet tickets (`T0` verification harness first when the spec needs one, then `T1`, `T2`), explicit blocking edges, disjoint Owned Files, declared Shared Touchpoints (registries, `lib.rs`, `mod.rs`), the `R` IDs each ticket covers, and a `Required Proof` level (`automated` or `runtime`). Every In Scope `R` must be covered; the gate enforces it. Keep steps 1 through 4 in one unbroken context window so grilling, spec, and ticket slicing share the exact primary reasoning.
 
 ### 5. Build with TDD, PBT, and Ponytail Discipline
 
 Work one vertical slice at a time with `/implement` (or `/implement-spec` for parallel subagents across unblocked tickets with disjoint Owned Files, or `/poteto-mode` for goal-driven playbooks) driving `/tdd` (`test-driven-development`: red -> green -> refactor) plus `property-based-testing` (`fast-check`, `Hypothesis` + `Pandera`, `glados`) at the agreed test seams. Run `/unslop` to strip AI boilerplate before audit. Worker subagents edit only their assigned code and test files and NEVER concurrently edit shared docs (`TASKS.md`, `ROADMAP.md`, `README.md`, `GLOSSARY.md`, `GOTCHAS.md`); the parent session updates shared docs after workers finish. Follow the Ponytail ladder + Subtract Before You Add: delete/simplify -> YAGNI -> existing codebase utilities -> standard library -> native platform APIs -> installed dependencies -> minimum surgical code.
+
+Ticket status moves `Todo` -> `Built` (automated checks green) -> `Verified` (literal proof at the required level under `- Proof:`), or `Blocked (unblock: Tn)` with a real unblock ticket, after which the build moves on to the next frontier ticket instead of looping. Report proof levels (`Source changed`, `Automated checks pass`, `Runtime verified`); an unrebuilt running app is never "fixed". A verification blocker may be reported once; the second time, the agent builds or opens the unblock ticket.
 
 When a test or check fails, stop speculative edits immediately and switch to `diagnosing-bugs` or `systematic-debugging`: build a tight red-capable repro first, form falsifiable hypotheses, apply the smallest fix, and re-verify.
 
 ### 6. Independent Diff-Grounded Audit & Multi-Layer Verification
 
 Before you commit or deploy, open a fresh chat or subagent and run:
-- `/code-review` (two-axis Standards + Spec review)
+- `check-traceability.sh docs/features/<slug> --stage audit` (every ticket `Verified`, nothing dropped since `ORIGIN.md`)
+- `/code-review` (two-axis Standards + Spec review; the Spec axis reads `ORIGIN.md` and `SPEC.md`)
 - `/blast-radius` (CodeGraph caller & indirect consumer check) + `/interrogate` (adversarial edge-case hunt)
 - `prompts/production-readiness-review.md` (`production-readiness-review` or `pr-readiness`)
 - Tier 1 security scans: `bash .agents/skills/security-sast-fix/scripts/security-scan.sh .` (`semgrep`, `codeql`, `osv-scanner`, `gitleaks`) paired with `security-audit`
@@ -80,6 +96,7 @@ The reviewer uses read-only git inspection (`git status`, `git diff`, `git diff 
 After a hard session or shipped feature, run `/retro` and `/meditate` before clearing the session:
 - Push recurring mistakes **UP the Trust Pyramid** (turn prose traps into types, lints, or property tests, then delete the redundant prose).
 - Add any remaining non-automatable trap that occurred twice to `docs/GOTCHAS.md`.
+- Open follow-up slugs in `docs/ROADMAP.md` for every approved `Deferred` requirement.
 - Mark `<slug>` as `Done` in `docs/ROADMAP.md` when shipped.
 
 ## Context Hygiene and Phase Boundaries

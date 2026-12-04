@@ -1,5 +1,5 @@
 {
-  "name": "radhofan-ai-coding-workflow",
+  "name": "racflow",
   "version": "2.0.0",
   "description": "Trust-Pyramid AI coding workflow combining Radhofan conventions, Matt Pocock AI Hero flow, Lauren Tan (@poteto) pstack/how/brainmaxxing, Obra Superpowers, Cloudflare security-audit, and 3-tier verification (SAST/SCA/Secrets, PBT, Dynamic/DAST, Formal, Mutation).",
   "author": {

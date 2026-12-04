@@ -2,14 +2,14 @@
 
 # Roadmap and Implemented Capabilities
 
-Complete capability ledger for `radhofan-ai-coding-workflow`, verified against repository history (`c182858` -> current `main`) and active scripts, skills, presets, and guardrails.
+Complete capability ledger for `racflow`, verified against repository history (`c182858` -> current `main`) and active scripts, skills, presets, and guardrails.
 
 ## Implemented Capabilities
 
 ### 1. Core Architecture, Portability, and Repo Hygiene
 
 - [x] **Single source of truth (`AGENTS.md` + thin `CLAUDE.md`):** cross-harness rulebook readable by Claude Code, Codex, Antigravity, Gemini CLI, and Cursor (`c182858`).
-- [x] **Repo-local portable skill library (74 skills):** canonical `.agents/skills/` with relative symlink `.claude/skills -> ../.agents/skills` synced via `scripts/sync-skills.sh` (`c182858` -> current).
+- [x] **Repo-local portable skill library (78 skills):** canonical `.agents/skills/` with relative symlink `.claude/skills -> ../.agents/skills` synced via `scripts/sync-skills.sh` (`c182858` -> current).
 - [x] **Automated project scaffolding and safe upgrades (`scripts/init-project.sh`):** `--preset`, `--bundle all|core|none`, `--with-prompts`, `--docs-dir`, `--upgrade-defaults` (updates only managed workflow block/docs/skills while preserving project-specific rules), `--dry-run`, and `--force`.
 - [x] **Deterministic repository validator (`scripts/validate.sh`):** checks required files, symlinks, all 74 `SKILL.md` frontmatters, Split-Mode `MARKDOWN_RULES.md`, XML-valid SVGs, JSON plugin manifests, bash syntax (`bash -n`), and absence of `.env` secrets.
 - [x] **Deprecated UI snapshot convention:** `deprecated/` (or `src/_unused/`) archive rule so replaced screens and assets are never deleted.
@@ -17,8 +17,8 @@ Complete capability ledger for `radhofan-ai-coding-workflow`, verified against r
 
 ### 2. Idea-to-Ship Workflow, Multi-Feature Isolation, and Context Hygiene
 
-- [x] **Lifecycle sizing (`Spike` / `Bounded` / `Architectural` / `Autonomous Fast-Track`) + auto-reminder guardrail:** matches process weight to real diff size, guards Case C with approval gates, and offers opt-in **Case D (`/fast-ship`)** for blazing-fast single-pass autonomous delivery with zero back-and-forth (silently harvests repo context to fill gaps, self-red-teams internally, verifies, and logs `Assumptions Made`).
-- [x] **Isolated per-feature workspaces (`docs/features/<slug>/`):** isolated `SPEC.md`, `PLAN.md`, `TASKS.md`, and `wayfinder/{MAP,ANSWERS}.md` with repo-wide `ROADMAP.md`, `GLOSSARY.md`, `GOTCHAS.md`, and `adr/` (`72f215a`).
+- [x] **Lifecycle routing (`/case-a` Quick / `/case-b` Fast Ship / `/case-c` Propose & Fix / `/case-d` Architectural) + auto-reminder guardrail:** matches process weight to real diff size, guards Case D with `ORIGIN.md` + `check-traceability.sh` gate so scope is never silently dropped, enforces `Todo`->`Built`->`Verified` ticket progression, proof-level vocabulary, and the two-strike blocker rule, and keeps `/fast-ship` as an alias for `/case-b`.
+- [x] **Isolated per-feature workspaces (`docs/features/<slug>/`):** immutable `ORIGIN.md` (verbatim ask + `R1..Rn` ledger), `SPEC.md` (Requirement Coverage, Existing Capability Inventory, Verification Surface), `PLAN.md`, `TASKS.md`, and `wayfinder/{MAP,ANSWERS}.md` with repo-wide `ROADMAP.md`, `GLOSSARY.md`, `GOTCHAS.md`, and `adr/`.
 - [x] **Multi-subagent ownership boundaries:** disjoint Owned Files per ticket in `TASKS.md`, banning concurrent worker edits to shared docs (`72f215a`).
 - [x] **Matt Pocock AI Hero full suite (39 skills):** `/grill-with-docs`, `/to-spec`, `/to-tickets`, `/implement`, `/implement-spec`, `/tdd`, `/code-review`, `/diagnosing-bugs`, `/wayfinder`, `/prototype`, `/improve-codebase-architecture`, `/setup-ts-deep-modules`, `/retro`, `/handoff`, plus smart-zone (~150k token) phase boundaries.
 - [x] **Vaibhav 3-stage fresh-context review prompts + Obra Superpowers (11 skills) + Ponytail YAGNI ladder:** `prompts/planning.md`, `prompts/critical-plan-review.md`, `prompts/production-readiness-review.md`, `prompts/plan-template.html`, `verification-before-completion`, `systematic-debugging`, `test-driven-development`.
@@ -53,13 +53,13 @@ Complete capability ledger for `radhofan-ai-coding-workflow`, verified against r
 ### 6. Remote and Coworker-Safe Usage
 
 - [x] **Zero-Touch Remote Plugin Mode (`.claude-plugin/plugin.json`, `.agents/plugin/`, `scripts/install-remote.sh`):** mount all 73 skills and rules across Antigravity (`~/.gemini/config/skills.json`), Claude Code (`claude-rw`), and Codex/Gemini/Cursor (`~/.agents/skills/`) with **0 files** inside target repos.
-- [x] **Stealth Local Overlay (`scripts/init-project.sh --stealth` / `--unstealth`):** symlinks skills, writes `CLAUDE.local.md`, indexes `.codegraph/`, routes Case C docs to `~/.local/share/radhofan-workflow/workspaces/`, and hides everything in `.git/info/exclude` (0 `.gitignore` edits, 0 `git status` noise).
+- [x] **Stealth Local Overlay (`scripts/init-project.sh --stealth` / `--unstealth`):** symlinks skills, writes `CLAUDE.local.md`, indexes `.codegraph/`, routes Case D docs to `~/.local/share/radhofan-workflow/workspaces/`, and hides everything in `.git/info/exclude` (0 `.gitignore` edits, 0 `git status` noise).
 
 ---
 
 ## Upcoming / Not Yet Implemented
 
-These two major platform capabilities are planned next and are **not yet built** into `radhofan-ai-coding-workflow`:
+These two major platform capabilities are planned next and are **not yet built** into `racflow`:
 
 - [ ] **Agent Orchestration:** autonomous multi-agent task scheduling, model-to-role routing, isolated parallel execution lanes, live event streaming, and a local supervision dashboard (similar to `poteto/noodle` or Paperclip-style multi-agent orchestrators) — harmonized with Radhofan's safety and approval boundaries.
 - [ ] **Software Factory:** end-to-end automated ticket-to-PR runner pipelines connecting issue trackers, unattended background build/verify loops (Tier 1–3 verification + SAST + mutation gates), continuous code-gardening bots, and run-level observability/cost telemetry (beyond the starter reference patterns in the `software-factory` skill).

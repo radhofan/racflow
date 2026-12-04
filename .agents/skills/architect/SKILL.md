@@ -5,7 +5,7 @@ description: Design clean module boundaries, data shapes, illegal-state-preventi
 
 # architect
 
-Use `/architect` before implementing a non-trivial subsystem (Step 1/2 of Case C, or whenever `/how --critique` reveals tangled modules). Good architecture at the top of the Trust Pyramid makes bugs impossible instead of relying on prose rules or manual code review later.
+Use `/architect` before implementing a non-trivial subsystem (Step 1/2 of Case D, or whenever `/how --critique` reveals tangled modules). Good architecture at the top of the Trust Pyramid makes bugs impossible instead of relying on prose rules or manual code review later.
 
 ## Principles (Trust Pyramid First)
 
@@ -19,7 +19,7 @@ Use `/architect` before implementing a non-trivial subsystem (Step 1/2 of Case C
 
 ## Deliverable (Before Implementation)
 
-Produce a concise architectural blueprint (directly into `docs/features/<slug>/SPEC.md` or `PLAN.md` when in Case C):
+Produce a concise architectural blueprint (directly into `docs/features/<slug>/SPEC.md` or `PLAN.md` when in Case D):
 
 1. **Data Shapes & Invariants:** exact types/schemas and the invariants that must *always* hold (candidates for `fast-check`/`Hypothesis`/`glados` or `Quint` if multi-step state machine).
 2. **State Machine / Lifecycle:** every valid state and allowed transition (explicitly listing invalid transitions that must be rejected).

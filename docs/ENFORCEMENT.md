@@ -21,9 +21,9 @@ Copy the settings example and hook script into your project's `.claude/` folder:
 
 ```bash
 mkdir -p .claude/hooks
-cp /path/to/radhofan-ai-coding-workflow/enforcement/block-git-writes.sh .claude/hooks/block-git-writes.sh
+cp /path/to/racflow/enforcement/block-git-writes.sh .claude/hooks/block-git-writes.sh
 chmod +x .claude/hooks/block-git-writes.sh
-cp /path/to/radhofan-ai-coding-workflow/enforcement/claude-settings.example.json .claude/settings.local.json
+cp /path/to/racflow/enforcement/claude-settings.example.json .claude/settings.local.json
 ```
 
 Update the hook command path inside `.claude/settings.local.json` to `bash .claude/hooks/block-git-writes.sh`.
@@ -34,7 +34,7 @@ Copy `codex-default.rules` into your trusted project's `.codex/rules/` folder:
 
 ```bash
 mkdir -p .codex/rules
-cp /path/to/radhofan-ai-coding-workflow/enforcement/codex-default.rules .codex/rules/default.rules
+cp /path/to/racflow/enforcement/codex-default.rules .codex/rules/default.rules
 ```
 
 ### 3. Optional Pre-Commit Verification Gate
@@ -42,7 +42,7 @@ cp /path/to/radhofan-ai-coding-workflow/enforcement/codex-default.rules .codex/r
 Install the hook inside `.git/hooks/pre-commit` and store your repo's check command inside `.git/workflow-test-cmd` (kept out of version control):
 
 ```bash
-cp /path/to/radhofan-ai-coding-workflow/enforcement/pre-commit .git/hooks/pre-commit
+cp /path/to/racflow/enforcement/pre-commit .git/hooks/pre-commit
 chmod +x .git/hooks/pre-commit
 echo "npm run typecheck && npm test" > .git/workflow-test-cmd
 ```

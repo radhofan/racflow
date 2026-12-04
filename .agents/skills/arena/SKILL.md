@@ -10,7 +10,7 @@ When a hard architecture, algorithm, or refactoring decision has multiple plausi
 ## Strict Safety Boundaries
 
 - **Read-only git only.** Never create git branches or git worktrees during `/arena`. Competitors produce self-contained design briefs or isolated code sketches in text (or scratch files outside the repo if approved) — never mutate the repo's tracked source files concurrently.
-- **Keep it bounded.** Use 2 or 3 competitors max (not 6). Use only when the design trade-off genuinely matters (Case C / non-trivial subsystem).
+- **Keep it bounded.** Use 2 or 3 competitors max (not 6). Use only when the design trade-off genuinely matters (Case D / non-trivial subsystem).
 
 ## Workflow
 

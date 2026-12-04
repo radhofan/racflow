@@ -73,3 +73,13 @@ A description of the things that are out of scope for this spec.
 Any further notes about the feature.
 
 </spec-template>
+
+## racflow Case D Override
+
+When writing `<docs>/features/<slug>/SPEC.md` in a racflow repo, follow `<docs>/features/_template/SPEC.md`:
+
+- Read `<docs>/features/<slug>/ORIGIN.md` first.
+- Include `## Requirement Coverage` covering every `R` ID from `ORIGIN.md` (`In Scope`, or `Deferred`/`Dropped` only with `Approved: <date> "<user quote>"`).
+- Include `## Existing Capability Inventory` listing every capability of any replaced subsystem (`Carried Over`, approved `Deprecated`, or `N/A`).
+- Include `## Verification Surface` mapping every acceptance criterion to a surface (`unit`, `integration`, `runtime-web`, `runtime-native`, or approved `manual`) and exact command/harness (`No (T0)` when a runtime harness does not exist yet).
+- Run `bash .agents/skills/case-d/scripts/check-traceability.sh <docs>/features/<slug>` and paste its output. Do not hand off while it fails.

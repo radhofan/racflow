@@ -6,7 +6,7 @@ Rules for any AI agent (Claude, Gemini, Codex, Cursor, Antigravity, etc.) workin
 
 ## What The Project Is
 
-`radhofan-ai-coding-workflow` is Radhofan's Trust-Pyramid AI coding workflow template. It combines Radhofan's repo conventions (`AGENTS.md`, Split-Mode `MARKDOWN_RULES.md`, `README.md`, repo-local skills, strict read-only git boundaries, Conventional Commits v1.0.0, deprecated UI snapshots) with Lauren Tan's (`@poteto`) inverted Trust Pyramid, `pstack`, `how`, and `brainmaxxing`; Matt Pocock's AI Hero main flow and complete skill library (`mattpocock/skills`); Vaibhav's three-stage fresh-context review workflow and Superpowers/Ponytail discipline (`vaibhav-space/my-ai-coding-workflow`, `obra/superpowers`); Chris Titus Tech's portable layout and validation scripts (`ChrisTitusTech/titstack`); Cloudflare's `security-audit`; and a 3-tier verification stack (SAST/SCA/Secrets, PBT, Dynamic/DAST, Lightweight Formal, Diff-Scoped Mutation). Read `README.md` first.
+`racflow` is Radhofan's Trust-Pyramid AI coding workflow template. It combines Radhofan's repo conventions (`AGENTS.md`, Split-Mode `MARKDOWN_RULES.md`, `README.md`, repo-local skills, strict read-only git boundaries, Conventional Commits v1.0.0, deprecated UI snapshots) with Lauren Tan's (`@poteto`) inverted Trust Pyramid, `pstack`, `how`, and `brainmaxxing`; Matt Pocock's AI Hero main flow and complete skill library (`mattpocock/skills`); Vaibhav's three-stage fresh-context review workflow and Superpowers/Ponytail discipline (`vaibhav-space/my-ai-coding-workflow`, `obra/superpowers`); Chris Titus Tech's portable layout and validation scripts (`ChrisTitusTech/titstack`); Cloudflare's `security-audit`; and a 3-tier verification stack (SAST/SCA/Secrets, PBT, Dynamic/DAST, Lightweight Formal, Diff-Scoped Mutation). Read `README.md` first.
 
 ## Structure (non-negotiable)
 
@@ -15,7 +15,7 @@ The layout is in `README.md`. Follow it; do not invent new top-level folders.
 - Root holds only `README.md`, `AGENTS.md`, `MARKDOWN_RULES.md`, and the thin `CLAUDE.md` pointer (plus hidden `.agents/`, `.claude/`, `.claude-plugin/`). Every other MD file belongs in `docs/` (or inside `template/`, `presets/`, `prompts/`, or `.agents/skills/`).
 - `docs/assets/` holds custom light/dark SVG/PNG graphics rendered in `README.md` (no Mermaid diagrams).
 - `template/` holds the clean starter files stamped into new project repositories by `scripts/init-project.sh`.
-- `.agents/skills/` is the canonical repo-local skill library (74 skills). `.claude/skills` is a relative symlink to `../.agents/skills`. `.agents/plugin/` and `.claude-plugin/` expose the repo as a zero-touch plugin for Claude Code and Antigravity. Never install skills into a global agent directory unless the user explicitly runs `scripts/install-remote.sh` or asks.
+- `.agents/skills/` is the canonical repo-local skill library (78 skills). `.claude/skills` is a relative symlink to `../.agents/skills`. `.agents/plugin/` and `.claude-plugin/` expose the repo as a zero-touch plugin for Claude Code and Antigravity. Never install skills into a global agent directory unless the user explicitly runs `scripts/install-remote.sh` or asks.
 - `prompts/` holds the three fresh-context review prompts (`planning.md`, `critical-plan-review.md`, `production-readiness-review.md`) and `plan-template.html`.
 - `presets/` holds stack-specific `AGENTS.md` sections distilled from Radhofan's real projects.
 - `enforcement/` holds optional hard guardrails (Claude Code deny rules, git-write blocker hook, Codex rules, and pre-commit hook).
@@ -28,7 +28,7 @@ Read only the documents needed for the task. Do not assume files under `docs/` a
 
 - `docs/ROADMAP.md` for the verified ledger of implemented capabilities and upcoming milestones (`Agent Orchestration`, `Software Factory`).
 - `docs/WORKFLOW.md` for the unified Trust-Pyramid engineering flow (lifecycle routing, Matt Pocock's flow, Poteto playbooks, three-stage review, and context hygiene).
-- `docs/SKILLS.md` for the full 74-skill catalog, invocation rules, and skill authoring guidelines.
+- `docs/SKILLS.md` for the full 78-skill catalog, invocation rules, and skill authoring guidelines.
 - `docs/SECURITY.md` for the 3-tier verification & security stack (Semgrep, CodeQL, OSV-Scanner, Gitleaks, PBT, Schemathesis/Playwright/Nuclei, Quint/CrossHair/Z3, Mutation testing).
 - `docs/REMOTE_USAGE.md` for zero-touch remote/plugin usage and `--stealth` (`.git/info/exclude`) coworker-safe overlays.
 - `docs/README_GUIDE.md` for how to build 30k-star Landing Page `README.md` files with custom graphics.

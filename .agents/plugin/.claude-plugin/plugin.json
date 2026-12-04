@@ -1,5 +1,5 @@
 {
-  "name": "radhofan-ai-coding-workflow",
+  "name": "racflow",
   "version": "2.0.0",
   "description": "Trust-Pyramid AI coding workflow plugin for zero-touch Claude Code sessions (--plugin-dir).",
   "author": {

@@ -9,7 +9,7 @@ Inspired by Lauren Tan's `poteto/brainmaxxing` (`reflect` -> `ruminate` -> `medi
 
 ## When to Run
 
-- After shipping a Case C feature or after a tough debugging session (`/retro`).
+- After shipping a Case D feature or after a tough debugging session (`/retro`).
 - Whenever `docs/GOTCHAS.md` exceeds ~20 entries or `AGENTS.md` starts feeling bloated.
 - When agents keep ignoring a rule that is already written in Markdown.
 

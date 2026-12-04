@@ -4,13 +4,13 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-banner-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-banner-light.svg">
-    <img src="docs/assets/hero-banner-light.svg" alt="radhofan-ai-coding-workflow Excalidraw hero banner" width="100%">
+    <img src="docs/assets/hero-banner-light.svg" alt="racflow Excalidraw hero banner" width="100%">
   </picture>
 </p>
 
 <p align="center">
   <a href="docs/THIRD_PARTY_NOTICES.md"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="License: MIT"></a>
-  <a href="docs/SKILLS.md"><img src="https://img.shields.io/badge/Skills-74%20Portable-0ea5e9?style=flat-square" alt="74 Portable Skills"></a>
+  <a href="docs/SKILLS.md"><img src="https://img.shields.io/badge/Skills-78%20Portable-0ea5e9?style=flat-square" alt="78 Portable Skills"></a>
   <a href="docs/SECURITY.md"><img src="https://img.shields.io/badge/Verify-SAST%20%C2%B7%20SCA%20%C2%B7%20PBT%20%C2%B7%20Formal-f59e0b?style=flat-square" alt="3-Tier Verification"></a>
   <a href="docs/REMOTE_USAGE.md"><img src="https://img.shields.io/badge/Harnesses-Claude%20%C2%B7%20Codex%20%C2%B7%20Antigravity%20%C2%B7%20Cursor-8b5cf6?style=flat-square" alt="Supported Harnesses"></a>
   <a href="https://www.conventionalcommits.org/en/v1.0.0/"><img src="https://img.shields.io/badge/Commits-Conventional%20v1.0.0-f43f5e?style=flat-square" alt="Conventional Commits v1.0.0"></a>
@@ -30,7 +30,7 @@
 
 **AI coding agents make generating code almost free — the real bottleneck is trusting, navigating, and verifying it.**
 
-`radhofan-ai-coding-workflow` is a complete, battle-tested AI engineering system that stamps into your own repositories — or mounts **zero-touch** onto a coworker's repository without leaving a single tracked file behind. It unifies **Lauren Tan's (`@poteto`) Trust Pyramid, `pstack`, `how`, and `brainmaxxing`**, **Matt Pocock's AI Hero Idea-to-Ship flow (39 skills)**, **Obra Superpowers (11 skills)**, **Vaibhav's 3-stage fresh-context review prompts**, **Cloudflare's `security-audit`**, **CodeGraph-first navigation**, **Conventional Commits v1.0.0**, and a **3-tier verification stack** tailored for **Dart/Flutter, Python, and TypeScript**.
+`racflow` is a complete, battle-tested AI engineering system that stamps into your own repositories — or mounts **zero-touch** onto a coworker's repository without leaving a single tracked file behind. It unifies **Lauren Tan's (`@poteto`) Trust Pyramid, `pstack`, `how`, and `brainmaxxing`**, **Matt Pocock's AI Hero Idea-to-Ship flow (39 skills)**, **Obra Superpowers (11 skills)**, **Vaibhav's 3-stage fresh-context review prompts**, **Cloudflare's `security-audit`**, **CodeGraph-first navigation**, **Conventional Commits v1.0.0**, and a **3-tier verification stack** tailored for **Dart/Flutter, Python, and TypeScript**.
 
 ## Quick Start
 
@@ -52,7 +52,7 @@ Pick the mode that fits who owns the repository:
 ```
 
 > [!TIP]
-> Inside any repo, type **`/im-lost`** when you don't know which step or skill comes next, **`/poteto-mode`** for goal-driven execution playbooks, or **`/fast-ship`** (**Case D**) when you want blazing-fast single-pass delivery with zero back-and-forth.
+> Inside any repo, pick your flow with **`/case-a`** (Quick), **`/case-b`** (Fast Ship, alias `/fast-ship`), **`/case-c`** (Propose & Fix), or **`/case-d`** (Architectural, Step 0–7) — or type **`/im-lost`** anytime to auto-detect your exact next step and get a copy-paste prompt.
 
 ## The Trust Pyramid
 
@@ -68,7 +68,7 @@ Adapted from Lauren Tan's (*"All Code Is Slop (Except Mine)"*) inverted **Poteto
 
 ## Idea-to-Ship Workflow
 
-Every task starts by sizing the real diff and speed preference: **`Spike` (Case A)** for quick probes, **`Bounded` (Case B)** for 1–3 file surgical fixes, **`Architectural` (Case C)** for interactive multi-file alignment inside isolated `docs/features/<slug>/` workspaces, or **`Autonomous Fast-Track` (Case D / `/fast-ship`)** when you want Case C scope shipped in one unbroken pass with zero grilling or plan-approval pauses (the agent silently harvests repo context to fill gaps, self-red-teams internally, verifies with fresh output, and logs `Assumptions Made`).
+Every task starts by sizing the real diff and speed preference: **`Quick` (Case A / `/case-a`)** for probes or 1–3 file surgical fixes, **`Fast Ship` (Case B / `/case-b`, alias `/fast-ship`)** for single-pass autonomous delivery with a Requirement Ledger and `Assumptions Made`, **`Propose & Fix` (Case C / `/case-c`)** for read-only investigation -> one in-chat proposal -> same-chat fix and verify, or **`Architectural` (Case D / `/case-d`)** for multi-file interactive alignment inside isolated `docs/features/<slug>/` workspaces with an immutable `ORIGIN.md` requirement ledger and `check-traceability.sh` gate so scope is never silently dropped.
 
 <p align="center">
   <picture>
@@ -83,14 +83,14 @@ Every task starts by sizing the real diff and speed preference: **`Spike` (Case 
 This isn't a bare `AGENTS.md` prompt file — it is a full local engineering toolkit built from real Flutter, Python ML/FastAPI, and TypeScript/Next.js codebases:
 
 ### 1. Lauren Tan (`@poteto`) Workflows & Self-Pruning Memory (10 Skills)
-- **`/poteto-mode`:** matches a high-level goal + proof condition to concrete execution playbooks (`feature`, `bug-fix`, `perf-issue`, `investigation`, `eval`), honoring read-only git and Case C gates.
+- **`/poteto-mode`:** matches a high-level goal + proof condition to concrete execution playbooks (`feature`, `bug-fix`, `perf-issue`, `investigation`, `eval`), honoring read-only git and Case D gates.
 - **`/how` & `/why`:** CodeGraph-first senior-engineer subsystem walkthroughs (with parallel `--critique` mode) and read-only git/ADR archaeology (`git log`/`show`/`blame`).
 - **`/architect`, `/arena`, & `/unslop`:** shape deep modules & illegal-state-preventing types upfront, run blind cross-judged 2–3 subagent bakeoffs on contested designs, and strip AI-generated boilerplate before review.
 - **`/blast-radius`, `/interrogate`, & `benchmark-checklist`:** trace indirect callers outside the diff via `codegraph callers`, hunt concrete boundary/concurrency/auth break scenarios, and vet performance/ML numbers (*explain the number*).
 - **`/meditate` (`brainmaxxing`):** audits `AGENTS.md` and `GOTCHAS.md` in Step 7, promoting repeated prose traps UP the Trust Pyramid into types/lints/tests and deleting bloat.
 
 ### 2. Multi-Feature Isolation, Subagent Safety & Fresh-Context Review
-- **Zero-collision feature folders:** every Case C build gets its own `docs/features/<slug>/{SPEC.md, PLAN.md, TASKS.md, wayfinder/}` while repo-wide `ROADMAP.md`, `GLOSSARY.md`, `GOTCHAS.md`, and `adr/` stay clean at `docs/`.
+- **Zero-collision feature folders:** every Case D build gets its own `docs/features/<slug>/{ORIGIN.md, SPEC.md, PLAN.md, TASKS.md, wayfinder/}` gated by `check-traceability.sh`, while repo-wide `ROADMAP.md`, `GLOSSARY.md`, `GOTCHAS.md`, and `adr/` stay clean at `docs/`.
 - **Parallel worker ownership:** `TASKS.md` enforces disjoint Owned Files per ticket and forbids worker subagents from concurrently editing shared docs.
 - **3 fresh-context review prompts:** [`prompts/planning.md`](prompts/planning.md), [`prompts/critical-plan-review.md`](prompts/critical-plan-review.md) (adversarial YAGNI brake), and [`prompts/production-readiness-review.md`](prompts/production-readiness-review.md) (diff + untracked-file audit, literal output or `BLOCKED`, `Could not verify`), plus visual [`prompts/plan-template.html`](prompts/plan-template.html).
 - **Smart-zone context hygiene (~150k tokens):** explicit phase-boundary decision order (`Continue -> /clear -> /handoff -> Subagent -> /compact`) so reasoning never decays mid-build.
@@ -128,14 +128,14 @@ Use your entire workflow on a teammate's repository without committing `AGENTS.m
 | **Zero-Touch Plugin** | `./scripts/install-remote.sh --all` | **0 files** inside target repo (`claude-rw`, `~/.gemini/config/skills.json`, `~/.agents/skills/`) | Coworker repos, quick PRs, OSS |
 | **Stealth Overlay** | `./scripts/init-project.sh --stealth <repo>` | Live symlinks + `CLAUDE.local.md` + `.codegraph/` hidden in **`.git/info/exclude`** (`--unstealth` removes cleanly) | Daily work on a coworker's clone where you still want local CodeGraph |
 
-Personal Case C specs and plans for coworker repos stay completely outside their tree at `~/.local/share/radhofan-workflow/workspaces/<repo>/features/<slug>/`. See [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md).
+Personal Case D specs and plans for coworker repos stay completely outside their tree at `~/.local/share/radhofan-workflow/workspaces/<repo>/features/<slug>/`. See [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md).
 
 ## Roadmap
 
 Verified against repository history and active implementation — full ledger in [docs/ROADMAP.md](docs/ROADMAP.md):
 
-- [x] **Portable Multi-Harness Core:** single-source `AGENTS.md`, thin `CLAUDE.md`, 74 repo-local skills (`.agents/skills/` <-> `.claude/skills`), Split-Mode `MARKDOWN_RULES.md`, and deterministic `scripts/validate.sh`.
-- [x] **Idea-to-Ship Flow & Multi-Feature Isolation:** `Spike`/`Bounded`/`Architectural`/`Fast-Track` (Case A–D, `/fast-ship`) routing, isolated `docs/features/<slug>/` workspaces, disjoint subagent Owned Files, `/im-lost`, and 3 fresh-context review prompts.
+- [x] **Portable Multi-Harness Core:** single-source `AGENTS.md`, thin `CLAUDE.md`, 78 repo-local skills (`.agents/skills/` <-> `.claude/skills`), Split-Mode `MARKDOWN_RULES.md`, and deterministic `scripts/validate.sh`.
+- [x] **Idea-to-Ship Flow & Multi-Feature Isolation:** `Quick` (`/case-a`), `Fast Ship` (`/case-b` / `/fast-ship`), `Propose & Fix` (`/case-c`), and `Architectural` (`/case-d`) routing, isolated `docs/features/<slug>/` workspaces with immutable `ORIGIN.md` + `check-traceability.sh` gate, disjoint subagent Owned Files + Shared Touchpoints, `/im-lost`, and 3 fresh-context review prompts.
 - [x] **Lauren Tan (`@poteto`) Integration:** inverted Trust Pyramid, `/poteto-mode`, `/how`, `/why`, `/architect`, `/arena`, `/unslop`, `/blast-radius`, `/interrogate`, `benchmark-checklist`, and `/meditate`.
 - [x] **3-Tier Verification & Security Stack:** `Semgrep`, `CodeQL`, `OSV-Scanner`, `Gitleaks`, Cloudflare `security-audit`, PBT (`fast-check`/`Hypothesis`/`glados`), Dynamic/API fuzzing (`Schemathesis`/`Playwright`/`Nuclei`), Lightweight Formal (`Quint`/`CrossHair`/Z3), and diff-scoped Mutation Testing.
 - [x] **Navigation, Presets, Guardrails & Standards:** auto-synced CodeGraph (`.codegraph/`), 4 stack presets (`flutter-mvvm`, `nextjs-shadcn`, `python-kedro-ml`, `react-vite-ts`), `ui-ux-pro-max` + `impeccable`, read-only git enforcement hooks, and mandatory **Conventional Commits v1.0.0**.
@@ -148,8 +148,8 @@ Verified against repository history and active implementation — full ledger in
 | Guide | What it covers |
 |---|---|
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Complete implemented capability ledger and upcoming milestones |
-| [docs/WORKFLOW.md](docs/WORKFLOW.md) | Trust Pyramid, Case A/B/C routing, 7-step flow, Poteto playbooks, and context hygiene |
-| [docs/SKILLS.md](docs/SKILLS.md) | Full catalog of all **74 portable skills** by category and invocation mode |
+| [docs/WORKFLOW.md](docs/WORKFLOW.md) | Trust Pyramid, Case A/B/C/D routing, revamped Case D flow, Poteto playbooks, and context hygiene |
+| [docs/SKILLS.md](docs/SKILLS.md) | Full catalog of all **78 portable skills** by category and invocation mode |
 | [docs/SECURITY.md](docs/SECURITY.md) | Tier 1–3 verification & security install, scan commands, and remediation rules |
 | [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md) | Zero-Touch Plugin mode (`install-remote.sh`) and `--stealth` (`.git/info/exclude`) guide |
 | [docs/README_GUIDE.md](docs/README_GUIDE.md) | How to craft 30k-star Landing Page `README.md` files with custom Excalidraw SVGs |
@@ -165,7 +165,7 @@ Verified against repository history and active implementation — full ledger in
 |---|---|
 | `AGENTS.md`, `CLAUDE.md`, `MARKDOWN_RULES.md`, `README.md` | root rulebook, thin Claude Code pointer, Split-Mode Markdown rules, and landing page |
 | `docs/` & `docs/assets/` | all reference guides (`ROADMAP.md`, `WORKFLOW.md`, `SKILLS.md`, `SECURITY.md`, `REMOTE_USAGE.md`, etc.) and Excalidraw-style light/dark SVGs |
-| `.agents/skills/` & `.claude/skills` | canonical library of **74 skills** (relative symlink `.claude/skills -> ../.agents/skills`) |
+| `.agents/skills/` & `.claude/skills` | canonical library of **78 skills** (relative symlink `.claude/skills -> ../.agents/skills`) |
 | `.agents/plugin/` & `.claude-plugin/` | zero-touch native plugin manifests for Antigravity and Claude Code |
 | `template/` | starter files stamped into new repositories by `scripts/init-project.sh` |
 | `prompts/` | fresh-context planning, adversarial plan critique, and production-readiness prompts + `plan-template.html` |
@@ -182,13 +182,13 @@ Validate repository integrity, skill frontmatter, SVG XML, plugin JSON, Split-Mo
 </details>
 
 <details>
-<summary><strong>Skill Ecosystem Breakdown (74 Portable Skills)</strong></summary>
+<summary><strong>Skill Ecosystem Breakdown (78 Portable Skills)</strong></summary>
 
 - **Lauren Tan (`@poteto`) — 10 skills:** `poteto-mode`, `how`, `why`, `architect`, `arena`, `unslop`, `blast-radius`, `interrogate`, `benchmark-checklist`, `meditate`
 - **Multi-Layer Verification & Security — 6 skills:** `security-audit`, `security-sast-fix`, `property-based-testing`, `dynamic-verify`, `formal-spec-check`, `mutation-testing`
 - **Matt Pocock AI Hero — 39 skills:** `ask-matt`, `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `wayfinder`, `improve-codebase-architecture`, `triage`, `retro`, `setup-matt-pocock-skills`, `tdd`, `diagnosing-bugs`, `code-review`, `codebase-design`, `domain-modeling`, `prototype`, `research`, `pr`, `wizard`, plus 19 productivity/in-progress/misc skills (`grill-me`, `grilling`, `handoff`, `teach`, `to-questionnaire`, `wait-what`, `writing-for-agents`, `setup-ts-deep-modules`, `software-factory`, `setup-pre-commit`, `git-guardrails-claude-code`, etc.)
 - **Obra Superpowers — 11 skills:** `using-superpowers`, `brainstorming`, `writing-plans`, `executing-plans`, `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `dispatching-parallel-agents`, `subagent-driven-development`
-- **UI Craft, Titstack & Radhofan Core — 8 skills:** `im-lost`, `fast-ship`, `ui-ux-pro-max`, `impeccable`, `ai-project-manager`, `pr-readiness`, `production-readiness-review`, `markdown-rules`
+- **UI Craft, Titstack & Radhofan Core — 12 skills:** `case-a`, `case-b`, `case-c`, `case-d`, `im-lost`, `fast-ship`, `ui-ux-pro-max`, `impeccable`, `ai-project-manager`, `pr-readiness`, `production-readiness-review`, `markdown-rules`
 
 </details>
 

@@ -16,8 +16,8 @@ Strict Git and Commit Boundary:
 Audit Methodology:
 - Start with `git status`, `git diff`, and `git diff --cached` (or `git diff <base>...HEAD` for committed changes) to inspect every staged and unstaged change.
 - Read every untracked file shown in `git status`, because `git diff` omits untracked files.
-- Read `AGENTS.md`, `<docs>/GOTCHAS.md`, the active feature docs in `<docs>/features/<slug>/` (`SPEC.md`, `PLAN.md`, `TASKS.md`), and surrounding caller integration points (using CodeGraph `codegraph callers` / `/blast-radius` when `.codegraph/` exists).
-- Trust only actual code, repository files, and fresh command output, never conversational memory. Use `<docs>/features/<slug>/SPEC.md` and `TASKS.md` only as the requirements checklist.
+- Read `AGENTS.md`, `<docs>/GOTCHAS.md`, the active feature docs in `<docs>/features/<slug>/` (`ORIGIN.md` **first**, then `SPEC.md`, `PLAN.md`, `TASKS.md`), and surrounding caller integration points (using CodeGraph `codegraph callers` / `/blast-radius` when `.codegraph/` exists).
+- Trust only actual code, repository files, and fresh command output, never conversational memory. Measure the implementation against **both** `ORIGIN.md` (what the user actually asked for) and `SPEC.md` / `TASKS.md` (what was planned), and report any ORIGIN -> implementation gap as Critical. Run `bash .agents/skills/case-d/scripts/check-traceability.sh <docs>/features/<slug> --stage audit` when auditing a Case D feature and paste its literal output.
 
 Inspection Checklist:
 - Logical bugs, broken control flow, flawed assumptions, and missing requirement edge cases (apply `/interrogate` skepticism).
@@ -39,7 +39,7 @@ Safety Boundaries:
 - Never claim readiness while critical issues remain or checks were not run.
 
 Evidence Rules:
-- A check counts as verified only if it exercises the path a real user reaches.
+- A check counts as verified only if it exercises the path a real user reaches. State the proof level reached (`Source changed`, `Automated checks pass`, `Runtime verified`); never call a running-app bug "fixed" unless it is `Runtime verified`.
 - Paste the literal command output for each check, or write `BLOCKED` with the exact reason. Never write "tests should pass".
 - New tests must be shown failing first (on the old code or a stub), then passing.
 - Check at least one nearby behavior the change could have broken.

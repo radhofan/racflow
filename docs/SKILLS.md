@@ -2,7 +2,7 @@
 
 # Skills Inventory
 
-All 74 skills live locally inside `.agents/skills/` and are exposed to Claude Code through the relative symlink `.claude/skills -> ../.agents/skills` (and via `.agents/plugin/` for zero-touch remote/plugin sessions). Every skill is subordinate to `AGENTS.md` (especially read-only git, NEVER RESTORE, Conventional Commits v1.0.0, clean root, and Split-Mode `MARKDOWN_RULES.md`).
+All 78 skills live locally inside `.agents/skills/` and are exposed to Claude Code through the relative symlink `.claude/skills -> ../.agents/skills` (and via `.agents/plugin/` for zero-touch remote/plugin sessions). Every skill is subordinate to `AGENTS.md` (especially read-only git, NEVER RESTORE, Conventional Commits v1.0.0, clean root, and Split-Mode `MARKDOWN_RULES.md`).
 
 ## Lauren Tan (`@poteto`) Skills — `pstack`, `how`, and `brainmaxxing` (10)
 
@@ -105,8 +105,12 @@ Sourced from `obra/superpowers` (MIT License), curated as referenced by `vaibhav
 
 | Skill | Source | What it does |
 |---|---|---|
-| `im-lost` | Radhofan | universal router: scans `.agents/skills/`, `AGENTS.md`, and active features, classifies Case A/B/C/D, routes between Matt Pocock, `/poteto-mode`, and `/fast-ship` |
-| `fast-ship` | Radhofan | Case D autonomous fast-track: executes Case C architectural scope in one unbroken pass with zero back-and-forth, auto-fills context gaps, verifies, and reports `Assumptions Made` |
+| `case-a` | Radhofan | Case A (`Quick`): merged Spike + Bounded — quick probe or isolated non-breaking surgical fix in 1 to 3 named files |
+| `case-b` | Radhofan | Case B (`Fast Ship`, alias `/fast-ship`): Case D scope in one autonomous pass with zero back-and-forth, Requirement Ledger, and `Assumptions Made` |
+| `case-c` | Radhofan | Case C (`Propose & Fix`): read-only investigation -> one in-chat proposal (root cause, files, fix, verification, scope delta) -> same-chat fix and verify |
+| `case-d` | Radhofan | Case D (`Architectural`, formerly Case C): Step 0–7 Idea-to-Ship flow with verbatim `ORIGIN.md` ledger, `scripts/check-traceability.sh` gate, `Todo`->`Built`->`Verified` tickets, two-strike blocker rule, and proof-level vocabulary |
+| `im-lost` | Radhofan | universal router: scans `.agents/skills/`, `AGENTS.md`, active `ORIGIN.md`/`SPEC.md`/`TASKS.md`, and the traceability gate; classifies Case A/B/C/D and outputs a pre-filled copy-paste prompt |
+| `fast-ship` | Radhofan | alias for `/case-b` (Case B: Fast Ship) |
 | `ui-ux-pro-max` | NextLevelBuilder (`ui-ux-pro-max-skill`, MIT) | searchable UI/UX design intelligence (styles, palettes, typography, UX guidelines, and 23 stack references) |
 | `impeccable` | Paul Bakaus (`impeccable`, Apache 2.0) | frontend craft, critique, polish, hierarchy, typography, motion, accessibility, and design-system docs |
 | `ai-project-manager` | `titstack` (MIT) | maintains `SPEC.md`, `ROADMAP.md`, and `TASKS.md` across phases |

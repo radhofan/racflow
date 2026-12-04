@@ -2,69 +2,102 @@
 
 # Daily Workflow Playbook
 
-Quick reference for working with AI agents in this repository. Built around the inverted **Trust Pyramid** (*Codebase -> Static Analysis -> Verification -> Prose -> Human Review*): push recurring fixes UP the pyramid into types, lints, and tests instead of bloating prose. Every Case C (`Architectural`) feature lives in its own isolated folder (`docs/features/<slug>/`, or `docs/docs/features/<slug>/` in Kedro repos) so multiple features and subagents never collide.
+Quick reference for working with AI agents in this repository. Built around the inverted **Trust Pyramid** (*Codebase -> Static Analysis -> Verification -> Prose -> Human Review*): push recurring fixes UP the pyramid into types, lints, and tests instead of bloating prose. Every Case D (`Architectural`) feature lives in its own isolated folder (`docs/features/<slug>/`, or `docs/docs/features/<slug>/` in Kedro repos) so multiple features and subagents never collide.
 
 ## Pick Your Flow by Task Size
 
-| Case | When to use | What you do |
-|---|---|---|
-| Case A: `Spike` | quick question, feasibility check, or probe | ask normally (agent uses CodeGraph / `/how` / `/why`) and answers in 2 to 3 sentences |
-| Case B: `Bounded` | bugfix or small change in 1 to 3 named files, non-breaking | ask normally or run `/poteto-mode`; agent reads `GOTCHAS.md`, makes a surgical edit, runs checks, and pastes real output |
-| Case C: `Architectural` | new feature, >3 files, unnamed files, schema, API, or breaking change (interactive alignment) | pick a `<slug>` and follow the 7-step flow below; agent stops for plan approval before coding |
-| Case D: `Autonomous Fast-Track` | Case C scope when you want blazing speed & zero back-and-forth (`"Case D"`, `/fast-ship`, `"just build it"`) | agent silently harvests repo context to fill missing gaps, self-red-teams internally, builds + verifies end-to-end without pausing, and reports `Assumptions Made` |
+| Case | Command | When to use | What you do |
+|---|---|---|---|
+| Case A: `Quick` | `/case-a` | question, probe, or isolated non-breaking fix in 1 to 3 named files | ask normally; agent answers in 2 to 3 sentences (CodeGraph / `/how` / `/why`), or reads `GOTCHAS.md`, applies a surgical edit, runs checks, and pastes real output |
+| Case B: `Fast Ship` | `/case-b` (alias `/fast-ship`) | Case D scope when you want zero back-and-forth | agent builds a Requirement Ledger first, harvests context silently, self-red-teams, builds + verifies end-to-end without pausing, and reports every requirement + `Assumptions Made` |
+| Case C: `Propose & Fix` | `/case-c` | root cause or blast radius unclear, fits one session | agent investigates read-only, posts ONE proposal (root cause, files, fix, verification, scope delta), waits for one "go", then implements and verifies in the same chat |
+| Case D: `Architectural` | `/case-d` | new subsystem, >3 files, unnamed files, schema, API, or breaking change | pick a `<slug>` and follow Step 0 to 7 below; `ORIGIN.md` + traceability gate prevent silent scope cuts |
 
-## Ready-to-Paste Case D Prompt (Blazing-Fast Autonomous Delivery)
+Legacy names: old Case A/B = new Case A; old Case D (`/fast-ship`) = new Case B; old Case C = new Case D.
 
-`/fast-ship` — Case D (no back and forth). Describe the outcome you want. Fill any missing context from `AGENTS.md`, `README.md`, `GLOSSARY.md`, `GOTCHAS.md`, `adr/`, and CodeGraph neighbors. Do not stop to ask clarifying questions or plan approval unless hitting an irreversible destructive/financial/dependency one-way door. Build cleanly, run `/unslop` and all allowed verification checks, paste literal output, list `Assumptions Made`, and give a Conventional Commits v1.0.0 message.
+## Ready-to-Paste Case B & Case C Prompts
 
-## Case C: Feature-Scoped 7-Step Flow
+### 1. Case B: Fast Ship (Zero Back-and-Forth)
+
+```text
+/case-b — Fast Ship (no back and forth). Describe the outcome you want. Build a Requirement Ledger of every ask first. Fill missing context from AGENTS.md, README.md, GLOSSARY.md, GOTCHAS.md, adr/, and CodeGraph neighbors. Do not stop to ask clarifying questions or plan approval unless hitting an irreversible destructive/financial/dependency one-way door. Build cleanly, run /unslop and all allowed verification checks, paste literal output, mark every requirement Done (proof level) or Not done (reason), list Assumptions Made, and give a Conventional Commits v1.0.0 message.
+```
+
+### 2. Case C: Propose & Fix (One Proposal, Same Chat)
+
+```text
+/case-c — Propose & Fix: <describe the bug or change>. Investigate read-only on the real surface first, then post ONE proposal (root cause with evidence, files, fix, verification and proof level, scope delta) and wait for my go. Then implement and verify in this chat.
+```
+
+## Case D: Feature-Scoped Flow (Step 0 to 7)
 
 > [!IMPORTANT]
-> **Mandatory Step-Handoff Rule:** At the end of EVERY Case C step (Steps 1–6), the agent MUST close with a `Next Step (Copy-Paste)` block stating the next step, whether to stay in the current chat or open a **FRESH chat**, and a fenced ready-to-paste prompt with the real `<slug>`, `<docs>`, and ticket ID (`T1`, `T2`, ...) already filled in. Type `/im-lost` anytime to auto-detect your current step from disk and get the exact copy-paste prompt.
+> **Never drop scope, always move forward.** Every Case D feature captures the user's request verbatim in `features/<slug>/ORIGIN.md` as `R1..Rn`. No agent narrows, defers, or drops a requirement or existing capability without explicit recorded approval. `bash .agents/skills/case-d/scripts/check-traceability.sh <docs>/features/<slug>` runs at Steps 2, 3b, 4, every Step 5 ticket, and Step 6 (`--stage audit`) — handoff is blocked while it fails. Every step closes with the gate result, a `Progress` line, and a `Next Step (Copy-Paste)` block naming the next frontier ticket. Type `/im-lost` anytime to auto-detect your step from disk.
 
 | Step | Chat | Command or Prompt | Artifact Written |
 |---|---|---|---|
-| 1. Align | Chat 1 (Planning) | `/grill-with-docs` + `/architect` (or `/wayfinder`, `/arena`) | picks `<slug>`, registers in `ROADMAP.md`, updates `GLOSSARY.md` and cross-cutting `adr/` |
-| 2. Spec and Plan | Chat 1 (same chat) | `/to-spec` + `prompts/planning.md` (+ `formal-spec-check` for critical state machines) | writes `features/<slug>/SPEC.md` and `features/<slug>/PLAN.md`, stops for approval |
-| 3. Red-Team Plan | Chat 2 (Fresh chat) | `prompts/critical-plan-review.md` | audits `features/<slug>/SPEC.md` and `PLAN.md` against real code and `GOTCHAS.md` |
-| 4. Slice | Chat 1 (Planning) | `/to-tickets` (only if multi-session) | writes `features/<slug>/TASKS.md` with blockers and disjoint Owned Files per ticket |
-| 5. Build | Chat 3 (Fresh per ticket) | `/implement` or `/tdd` + `property-based-testing`, then `/unslop` | builds one ticket (`T1`, `T2`) strictly inside its Owned Files with fresh checks |
-| 6. Audit | Chat 4 (Fresh chat) | `/code-review` + `/blast-radius` + `/interrogate` + `prompts/production-readiness-review.md` | read-only diff audit, Tier 1–3 verification, literal output, `Could not verify`, Conventional Commit message |
-| 7. Close Loop | Build chat (before clear) | `/retro` + `/meditate` | promotes repeat prose traps UP the Trust Pyramid into code/lints/tests; prunes stale `GOTCHAS.md` |
+| 0. Capture | Chat 1 (Planning) | `/case-d Step 0` | `features/<slug>/ORIGIN.md` (verbatim ask + `R1..Rn` ledger), registers `<slug>` in `ROADMAP.md` |
+| 1. Align | Chat 1 (same chat) | `/grill-with-docs` + `/architect` (or `/wayfinder`, `/arena`) | updates `GLOSSARY.md`, cross-cutting `adr/`, ends with user-approved Scope Delta |
+| 2. Spec and Plan | Chat 1 (same chat) | `/to-spec` + `prompts/planning.md` (+ `formal-spec-check` for critical state machines) | `SPEC.md` (Coverage, Capability Inventory, Verification Surface) + `PLAN.md`; passes traceability gate, stops for approval |
+| 3. Red-Team Plan | Chat 2 (Fresh chat) | `prompts/critical-plan-review.md` | checks ORIGIN -> SPEC drift first, then audits `PLAN.md` against real code and `GOTCHAS.md` |
+| 4. Slice | Chat 1 (Planning) | `/to-tickets` (multi-session) | `TASKS.md` (`T0` harness if needed, `Covers` R#, disjoint Owned Files, Shared Touchpoints, Required Proof); passes gate |
+| 5. Build | Chat 3 (Fresh per ticket) | `/implement` or `/tdd` + `property-based-testing`, then `/unslop` | builds one frontier ticket (`Todo` -> `Built` -> `Verified`, or `Blocked (unblock: Tn)`) with proof at required level |
+| 6. Audit | Chat 4 (Fresh chat) | `/code-review` + `/blast-radius` + `/interrogate` + `prompts/production-readiness-review.md` | audits against `ORIGIN.md` + `SPEC.md`, gate `--stage audit`, Tier 1–3 checks, literal output, `Could not verify`, Conventional Commit |
+| 7. Close Loop | Build chat (before clear) | `/retro` + `/meditate` | promotes repeat traps UP the Trust Pyramid, opens follow-up slugs for approved Deferred R#, marks `<slug>` `Done` |
 
-## Ready-to-Paste Case C Prompts
+## Ready-to-Paste Case D Prompts
 
 Replace `<slug>` with your short kebab-case feature name (for example `real-session-history`) and `<docs>` with `docs` (or `docs/docs` in Kedro repos).
 
-### 1. Step 1: Align (Chat 1)
+### 1. Step 0: Capture (Chat 1)
 
-`/grill-with-docs` — Feature slug: `<slug>`. Describe the goal and target files. Use `/architect` to shape clean boundaries and illegal-state-preventing types. Register `<slug>` in `<docs>/ROADMAP.md`, update `<docs>/GLOSSARY.md`, and record only cross-cutting decisions in `<docs>/adr/`. Do not edit implementation code.
+```text
+/case-d Step 0 — Feature slug: <slug>. Create <docs>/features/<slug>/ORIGIN.md from <docs>/features/_template/ORIGIN.md. Paste my original request and every proposal it references VERBATIM, then extract every promised item (each bullet, each proposal-table row, each existing capability I expect to keep) into the Requirement Ledger as R1..Rn. Register <slug> in <docs>/ROADMAP.md. Show me the ledger to confirm. Do not edit implementation code.
+```
 
-### 2. Step 2: Spec and Plan (Chat 1, same chat)
+### 2. Step 1: Align (Chat 1, same chat)
 
-`/to-spec` — Feature slug: `<slug>`. Turn our aligned decisions into `<docs>/features/<slug>/SPEC.md` (including key invariants and test seams) and write the full implementation plan in `<docs>/features/<slug>/PLAN.md` following `<docs>/prompts/planning.md`. Stop once both files are written and wait for my approval. Do not touch implementation files.
+```text
+/grill-with-docs — Feature slug: <slug>. Align on <docs>/features/<slug>/ORIGIN.md. Use /architect to shape clean boundaries and illegal-state-preventing types. Update <docs>/GLOSSARY.md and record only cross-cutting decisions in <docs>/adr/. End with a Scope Delta listing every R or existing capability you propose to narrow, defer, or drop, and wait for my explicit approval of each. Do not edit implementation code.
+```
 
-### 3. Step 3: Red-Team Plan (Chat 2, fresh chat)
+### 3. Step 2: Spec and Plan (Chat 1, same chat)
 
-Read `<docs>/prompts/critical-plan-review.md` and follow it strictly to red-team `<docs>/features/<slug>/SPEC.md` and `<docs>/features/<slug>/PLAN.md` against the real codebase and `<docs>/GOTCHAS.md`. Do not write implementation code.
+```text
+/to-spec — Feature slug: <slug>. Write <docs>/features/<slug>/SPEC.md from <docs>/features/_template/SPEC.md: fill Requirement Coverage for every R in ORIGIN.md (cuts only with my recorded approval), Existing Capability Inventory, and Verification Surface for every acceptance criterion. Write <docs>/features/<slug>/PLAN.md following <docs>/prompts/planning.md. Run bash .agents/skills/case-d/scripts/check-traceability.sh <docs>/features/<slug> and paste its output; do not hand off while it fails. Stop for my approval. Do not touch implementation files.
+```
 
-After reviewing findings, paste the accepted Critical and Major fixes back into Chat 1: incorporate these findings into `<docs>/features/<slug>/SPEC.md` and `<docs>/features/<slug>/PLAN.md`, log the verdict in `PLAN.md`, and confirm readiness to slice.
+### 4. Step 3: Red-Team Plan (Chat 2, fresh chat)
 
-### 4. Step 4: Slice (Chat 1, only if multi-session)
+```text
+Read <docs>/prompts/critical-plan-review.md and follow it strictly to red-team <docs>/features/<slug>/ORIGIN.md, SPEC.md, and PLAN.md against the real codebase and <docs>/GOTCHAS.md. Report ORIGIN -> SPEC drift first. Do not write implementation code.
+```
 
-`/to-tickets` — Feature slug: `<slug>`. Split `<docs>/features/<slug>/SPEC.md` and `PLAN.md` into vertical tracer-bullet tickets saved in `<docs>/features/<slug>/TASKS.md` with explicit blocking edges, disjoint Owned Files per ticket, and verification commands.
+After reviewing findings, paste the accepted Critical and Major fixes back into Chat 1: incorporate these findings into `<docs>/features/<slug>/SPEC.md` and `PLAN.md`, log the verdict and drift result in `PLAN.md`, run `check-traceability.sh`, and confirm readiness to slice.
 
-### 5. Step 5: Build (Chat 3, fresh chat per ticket)
+### 5. Step 4: Slice (Chat 1, multi-session)
 
-`/implement` (or `/tdd`) — Execute Ticket `T1` from `<docs>/features/<slug>/TASKS.md` following `<docs>/features/<slug>/SPEC.md`, `PLAN.md`, and `AGENTS.md`. Add property-based tests (`property-based-testing`) for critical invariants, run `/unslop`, stay strictly inside `T1`'s Owned Files, do not add unapproved dependencies, and paste literal verification output before finishing.
+```text
+/to-tickets — Feature slug: <slug>. Write <docs>/features/<slug>/TASKS.md from <docs>/features/_template/TASKS.md: T0 verification harness first if any Verification Surface row says No (T0); every In Scope R in some ticket's Covers; disjoint Owned Files; Shared Touchpoints declared; Required Proof per ticket. Run bash .agents/skills/case-d/scripts/check-traceability.sh <docs>/features/<slug> and paste its output.
+```
 
-### 6. Step 6: Audit (Chat 4, fresh chat before you commit)
+### 6. Step 5: Build (Chat 3, fresh chat per ticket)
 
-`/code-review` — Run a full pre-commit audit using `/blast-radius`, `/interrogate`, and `<docs>/prompts/production-readiness-review.md` against `<docs>/features/<slug>/SPEC.md`, `<docs>/features/<slug>/TASKS.md`, `AGENTS.md`, `<docs>/GOTCHAS.md`, and `MARKDOWN_RULES.md`. Run `bash .agents/skills/security-sast-fix/scripts/security-scan.sh .` (`semgrep`, `codeql`, `osv-scanner`, `gitleaks`, paired with `security-audit`), fix any confirmed vulnerabilities, use read-only git commands only, paste literal check output, end with `Could not verify`, and provide a **Conventional Commits v1.0.0** commit message.
+```text
+/implement — Case D Step 5, ticket T1 only, from <docs>/features/<slug>/TASKS.md following ORIGIN.md, SPEC.md, PLAN.md, and AGENTS.md. Use /tdd + property-based-testing for critical invariants, run /unslop, stay inside T1's Owned Files and Shared Touchpoints, add no unapproved dependencies. Set Built when automated checks pass and Verified only with literal proof at Required Proof (or Blocked (unblock: Tn) and add Tn). Run check-traceability.sh, print Progress, and give the copy-paste prompt for the next frontier ticket.
+```
 
-### 7. Step 7: Close the Loop (before clearing build chat)
+### 7. Step 6: Audit (Chat 4, fresh chat before you commit)
 
-`/retro` + `/meditate` — Review what slowed us down or failed repeatedly in this session. Push recurring traps UP the Trust Pyramid into types, lints, or tests, prune stale prose from `<docs>/GOTCHAS.md`, and append only truly non-automatable traps.
+```text
+/code-review — Run a full pre-commit audit using /blast-radius, /interrogate, and <docs>/prompts/production-readiness-review.md against <docs>/features/<slug>/ORIGIN.md, SPEC.md, TASKS.md, AGENTS.md, <docs>/GOTCHAS.md, and MARKDOWN_RULES.md. Run bash .agents/skills/case-d/scripts/check-traceability.sh <docs>/features/<slug> --stage audit and bash .agents/skills/security-sast-fix/scripts/security-scan.sh . (paired with security-audit), fix confirmed vulnerabilities, use read-only git commands only, paste literal check output, end with Could not verify, and provide a Conventional Commits v1.0.0 commit message.
+```
+
+### 8. Step 7: Close the Loop (before clearing build chat)
+
+```text
+/retro + /meditate — Review what slowed us down or failed repeatedly in this session. Push recurring traps UP the Trust Pyramid into types, lints, or tests, prune stale prose from <docs>/GOTCHAS.md, open follow-up slugs in <docs>/ROADMAP.md for every approved Deferred requirement, and mark <slug> as Done.
+```
 
 ## Conventional Commits v1.0.0 (Mandatory)
 
@@ -84,12 +117,15 @@ Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `buil
 
 | Situation | Command to type |
 |---|---|
+| Quick question, probe, or 1–3 file surgical fix | `/case-a` |
+| Blazing-fast multi-file build with zero back-and-forth | `/case-b` (alias `/fast-ship`) |
+| Unclear bug/change needing one proposal then same-chat fix | `/case-c` |
+| Full architectural feature (Step 0 to 7, never drop scope) | `/case-d` (`/grill-with-docs` -> `/to-spec` -> `/to-tickets`) |
 | Lost or unsure what to do / which skill exists | `/im-lost` (universal router) or `/poteto-mode` (goal-driven playbooks) |
-| Blazing-fast multi-file build with zero back-and-forth | `/fast-ship` (Case D autonomous mode — auto-fills gaps + reports `Assumptions Made`) |
+| Check Case D requirement traceability gate | `bash .agents/skills/case-d/scripts/check-traceability.sh <docs>/features/<slug>` |
 | Locate symbols or call paths before grep/find | `codegraph_explore` MCP or `codegraph explore "<query>"` |
 | Understand a subsystem or trace git/ADR history | `/how` (or `/how --critique`) and `/why` |
 | Design boundaries or bakeoff 2–3 architectures | `/architect` and `/arena` |
-| Starting a Case C feature | `/grill-with-docs` -> `/to-spec` -> `/to-tickets` |
 | Build a ticket or behavior test-first | `/implement` or `/tdd` + `property-based-testing` |
 | Strip AI boilerplate / redundant comments | `/unslop` |
 | Stubborn bug or perf/ML metric regression | `/diagnosing-bugs`, `systematic-debugging`, `benchmark-checklist` |

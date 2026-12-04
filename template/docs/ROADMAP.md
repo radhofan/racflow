@@ -2,7 +2,7 @@
 
 # Project Roadmap
 
-Repo-wide phases and active feature index. Every Case C (`Architectural`) feature registers one row below and keeps its own isolated `SPEC.md`, `PLAN.md`, and `TASKS.md` under `docs/features/<slug>/` (or `docs/docs/features/<slug>/` in Kedro repos).
+Repo-wide phases and active feature index. Every Case D (`Architectural`) feature registers one row below and keeps its own isolated `ORIGIN.md`, `SPEC.md`, `PLAN.md`, and `TASKS.md` under `docs/features/<slug>/` (or `docs/docs/features/<slug>/` in Kedro repos).
 
 ## Active Features
 

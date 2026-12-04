@@ -2,7 +2,7 @@
 
 # Remote and Coworker-Safe Usage
 
-You do not have to stamp or upgrade a coworker's repository to use `radhofan-ai-coding-workflow`. Choose the operating mode that matches who owns the repository.
+You do not have to stamp or upgrade a coworker's repository to use `racflow`. Choose the operating mode that matches who owns the repository.
 
 ## Three Operating Modes
 
@@ -14,7 +14,7 @@ You do not have to stamp or upgrade a coworker's repository to use `radhofan-ai-
 
 ## Mode 2: Zero-Touch Remote / Plugin Mode (0 Files in Target Repo)
 
-Keep `radhofan-ai-coding-workflow` cloned in one central folder on your machine and register it once at user scope (opt-in — never runs automatically):
+Keep `racflow` cloned in one central folder on your machine and register it once at user scope (opt-in — never runs automatically):
 
 ```bash
 # Preview without modifying anything:
@@ -28,7 +28,7 @@ What each harness gets:
 
 ### 1. Antigravity
 
-`--antigravity` adds `/path/to/radhofan-ai-coding-workflow/.agents/skills` to `~/.gemini/config/skills.json`. Because Antigravity resolves **Workspace > Global**, a coworker's repo rules and skills always take precedence on conflicts while your workflow skills remain available everywhere.
+`--antigravity` adds `/path/to/racflow/.agents/skills` to `~/.gemini/config/skills.json`. Because Antigravity resolves **Workspace > Global**, a coworker's repo rules and skills always take precedence on conflicts while your workflow skills remain available everywhere.
 
 ### 2. Claude Code (`claude-rw`)
 
@@ -73,9 +73,9 @@ What `--stealth` does:
 3. Initializes local `.codegraph/` (`codegraph init --yes --local-only`, unless `--skip-codegraph` is passed).
 4. Adds a managed ignore block inside **`.git/info/exclude`** (Git's private per-clone ignore file that is never committed and never visible to coworkers).
 
-## External Scratch Workspace for Case C Docs
+## External Scratch Workspace for Case D Docs
 
-When working in Zero-Touch Remote or Stealth mode on a coworker's repo, NEVER create `docs/features/` inside their repository unless they want it committed. Store your personal `SPEC.md`, `PLAN.md`, `TASKS.md`, and `GOTCHAS.md` outside the repo:
+When working in Zero-Touch Remote or Stealth mode on a coworker's repo, NEVER create `docs/features/` inside their repository unless they want it committed. Store your personal `ORIGIN.md`, `SPEC.md`, `PLAN.md`, `TASKS.md`, and `GOTCHAS.md` outside the repo:
 
 ```bash
 ~/.local/share/radhofan-workflow/workspaces/<repo-name>/features/<slug>/

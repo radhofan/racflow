@@ -5,7 +5,7 @@ description: Apply lightweight formal verification to high-stakes state machines
 
 # formal-spec-check
 
-Use lightweight formal methods selectively for **high-stakes Case C logic** where a single edge-case bug causes financial corruption, auth bypass, or deadlocks — without requiring heavyweight Lean/Coq proof engineering.
+Use lightweight formal methods selectively for **high-stakes Case D logic** where a single edge-case bug causes financial corruption, auth bypass, or deadlocks — without requiring heavyweight Lean/Coq proof engineering.
 
 ## When to Reach for Formal Verification
 

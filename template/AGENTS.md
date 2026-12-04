@@ -43,7 +43,7 @@ Add any stack-specific or repo-only skill triggers here (tracked in `skills-lock
 <!-- END:project-specific-rules -->
 
 <!-- BEGIN:radhofan-workflow-defaults -->
-## Universal Workflow Defaults (radhofan-ai-coding-workflow)
+## Universal Workflow Defaults (racflow)
 
 These baseline workflow rules apply across every Radhofan repository. Project-specific rules above always take precedence on stack, architecture, UI, and domain boundaries; neither defaults nor skills ever override the read-only git, NEVER RESTORE, or Conventional Commits boundaries.
 
@@ -76,38 +76,42 @@ Adapted from Lauren Tan's (`@poteto`) inverted Trust Pyramid (*All Code Is Slop 
 
 Match process weight to the actual diff size and speed preference, not how small the task feels.
 
-- Case A (`Spike`, feasibility or quick probe): run one cheap probe command or CodeGraph/`/how`/`/why` read, then report the finding and recommendation in 2 to 3 sentences.
-- Case B (`Bounded`, isolated bugfix or small additive change in 1 to 3 named files, non-breaking): inspect target code and `GOTCHAS.md`, act on the best interpretation without unnecessary clarifying questions, apply the smallest surgical fix, and verify with fresh command output. Propose in chat first only if altering public API contracts, database schemas, migrations, or financial logic.
-- Case C (`Architectural`, more than 3 files, any unnamed file, new subsystem, schema migration, or breaking contract change): run the feature-scoped 7-step flow below before writing implementation code.
-- Case D (`Autonomous Fast-Track`, opt-in blazing-fast Case C via `"Case D"`, `/fast-ship`, `"just build it"`, `"no back and forth"`, or `"don't ask"`): Case C scope executed in **one unbroken autonomous pass** with zero grilling or plan-approval pauses. Silently harvest repo context (`AGENTS.md`, `README.md`, `GLOSSARY.md`, `GOTCHAS.md`, `adr/`, CodeGraph neighbors) to fill missing gaps intelligently, self-red-team internally, implement end-to-end, run fresh verification, and list `Assumptions Made` at the end. Only pause on irreversible/destructive one-way doors (prod data drop, billing/financial side effects, unapproved heavy dependencies).
-- Auto-reminder guardrail: if the user asks for a Case C (`Architectural`) task without typing `/grill-with-docs`, `/poteto-mode`, `/fast-ship` (Case D), or an explicit speed override, do NOT start editing implementation files. Tell the user the task is `Architectural`, propose a short kebab-case feature `<slug>`, state which step of Case C comes next (or offer Case D `/fast-ship` if they want blazing-fast autonomous execution), and wait for their go-ahead. Before closing a Case C build, remind the user to open a fresh chat for Step 6 (`/code-review` + `/blast-radius` + `production-readiness-review`) against `features/<slug>/` before committing.
+- Case A (`Quick`, `/case-a`): a question or feasibility probe (CodeGraph/`/how`/`/why` or one cheap probe, answer in 2 to 3 sentences), or an isolated non-breaking fix or small additive change in 1 to 3 named files (read target code and `GOTCHAS.md`, smallest surgical edit, fresh verification). Propose first only when altering public API contracts, schemas, migrations, or financial logic.
+- Case B (`Fast Ship`, `/case-b`, alias `/fast-ship`, or `"just build it"`, `"no back and forth"`, `"don't ask"`): Case D scope executed in **one unbroken autonomous pass** with zero grilling or plan-approval pauses. Build a Requirement Ledger of every ask first, silently harvest repo context to fill gaps, self-red-team, implement end-to-end, verify, and close with every requirement marked `Done (proof level)` or `Not done (reason)` plus `Assumptions Made`. Pause only at one-way doors (section 7).
+- Case C (`Propose & Fix`, `/case-c`): root cause or blast radius is not obvious yet, or the change spans several files but fits one session. Investigate read-only on the real surface, post **one** proposal (root cause with evidence, files, fix, verification and proof level, scope delta), wait for one "go", then implement and verify in the same chat. No feature folder.
+- Case D (`Architectural`, `/case-d`, formerly "Case C"): new subsystem, more than 3 files with interactive alignment, any unnamed file, schema migration, or breaking contract change. Run the feature-scoped flow in section 4 before writing implementation code. Prompts that say "Case C Step N" were written before the rename and mean Case D Step N.
+- Auto-reminder guardrail: if the user asks for a Case D task without typing `/case-d`, `/grill-with-docs`, `/poteto-mode`, `/case-b`, or an explicit speed override, do NOT start editing implementation files. Tell the user the task is `Architectural`, propose a short kebab-case feature `<slug>`, state that Step 0 (Capture) comes next (or offer `/case-b` for autonomous delivery, or `/case-c` if one proposal is enough), and wait. Before closing a Case D build, remind the user to open a fresh chat for Step 6.
 
-### 4. Case C: Feature-Scoped 7-Step Flow
+### 4. Case D: Feature-Scoped Flow (Never Drop Scope, Always Move Forward)
 
-Every Case C feature uses its own isolated folder under `<docs>/features/<slug>/` (`docs/features/<slug>/`, or `docs/docs/features/<slug>/` in Kedro repos; or `~/.local/share/radhofan-workflow/workspaces/<repo>/features/<slug>/` in coworker-safe stealth/remote mode). Repo-wide shared docs (`WORKFLOW.md`, `GLOSSARY.md`, `GOTCHAS.md`, `ROADMAP.md`, `adr/`) stay at `<docs>/`.
+Every Case D feature uses its own folder under `<docs>/features/<slug>/` (`docs/features/<slug>/`, or `docs/docs/features/<slug>/` in Kedro repos; or `~/.local/share/radhofan-workflow/workspaces/<repo>/features/<slug>/` in coworker-safe stealth/remote mode), copied from `<docs>/features/_template/`. Repo-wide shared docs (`WORKFLOW.md`, `GLOSSARY.md`, `GOTCHAS.md`, `ROADMAP.md`, `adr/`) stay at `<docs>/`. Full procedure: `.agents/skills/case-d/SKILL.md`.
 
-1. Align (Chat 1): run `/grill-with-docs` + `/architect` (or `/wayfinder` into `features/<slug>/wayfinder/` for huge fog, `/arena` for contested designs, `/prototype` for runnable questions). Confirm `<slug>`, register in `ROADMAP.md`, update `GLOSSARY.md`, and put only cross-cutting decisions in `adr/`.
-2. Spec and Plan (Chat 1, same chat): run `/to-spec` and `prompts/planning.md` to write `features/<slug>/SPEC.md` (what, invariants, and test seams; add a `Quint` model via `formal-spec-check` for high-stakes state machines) and `features/<slug>/PLAN.md`. Stop once published and wait for user approval before touching implementation files.
-3. Red-Team Plan (Chat 2, fresh chat or subagent): review `features/<slug>/SPEC.md` and `features/<slug>/PLAN.md` against real source code and `GOTCHAS.md` using `prompts/critical-plan-review.md` with a YAGNI brake. Log accepted mitigations and verdict in `features/<slug>/PLAN.md`.
-4. Slice (Chat 1, only when multi-session): run `/to-tickets` to write `features/<slug>/TASKS.md` with vertical tracer-bullet tickets (`T1`, `T2`), explicit blocking edges, and disjoint Owned Files per ticket. Keep steps 1 to 4 in one unbroken context window inside the smart zone (~150k tokens).
-5. Build (Chat 3, fresh chat per ticket or same chat if single-session): run `/implement` or `/tdd` (plus `property-based-testing` for invariants and `/unslop` before closing) strictly inside the ticket's Owned Files at the agreed test seams.
-6. Audit (Chat 4, fresh chat or subagent): run `/code-review`, `/blast-radius`, `/interrogate`, `security-sast-fix` (`security-scan.sh`), and `prompts/production-readiness-review.md` (`production-readiness-review` / `pr-readiness`) against `features/<slug>/SPEC.md` and `TASKS.md` before the user commits.
-7. Close the loop: run `/retro` and `/meditate` after a hard session before clearing — promote repeat prose traps UP the Trust Pyramid into types, lints, or tests, append truly non-automatable traps to `GOTCHAS.md`, and mark `<slug>` as `Done` in `ROADMAP.md` when shipped.
+0. Capture (Chat 1): write `features/<slug>/ORIGIN.md` with the user's request and every proposal it references **verbatim**, and extract every promised item as ledger rows `R1..Rn`. `ORIGIN.md` is append-only. Register `<slug>` in `ROADMAP.md`.
+1. Align (Chat 1): run `/grill-with-docs` + `/architect` (or `/wayfinder`, `/arena`, `/prototype`). Update `GLOSSARY.md`, put only cross-cutting decisions in `adr/`. End with a **Scope Delta** of every `R` or existing capability proposed for narrowing, deferral, or removal, and get explicit approval per item.
+2. Spec and Plan (Chat 1): run `/to-spec` and `prompts/planning.md`. `SPEC.md` must fill `Requirement Coverage` (every `R`: `In Scope`, or `Deferred`/`Dropped` with `Approved: <date> "<quote>"`), `Existing Capability Inventory`, and `Verification Surface` (command or harness per acceptance criterion; missing harness -> `No (T0)`). Stop for approval.
+3. Red-Team Plan (fresh chat or subagent): `prompts/critical-plan-review.md` reads `ORIGIN.md` first and reports ORIGIN -> SPEC drift, then plan risks against real code. Merge accepted findings back in Chat 1 and log verdict plus drift result in `PLAN.md`.
+4. Slice (Chat 1, multi-session): `/to-tickets` writes `TASKS.md` from the template: `T0` harness first when needed, every `In Scope` `R` in a ticket's `Covers`, disjoint Owned Files, declared Shared Touchpoints, and a `Required Proof` level per ticket.
+5. Build (fresh chat per ticket): `/implement` or `/tdd` (+ `property-based-testing`, `/unslop`) inside the ticket's Owned Files and Shared Touchpoints. Status moves `Todo` -> `Built` (automated checks green) -> `Verified` (literal proof at the required level under `- Proof:`), or `Blocked (unblock: Tn)` with a real unblock ticket. Then move to the next frontier ticket.
+6. Audit (fresh chat or subagent): `/code-review` (Spec axis reads `ORIGIN.md` and `SPEC.md`), `/blast-radius`, `/interrogate`, `security-sast-fix`, and `prompts/production-readiness-review.md`, plus the gate at `--stage audit`.
+7. Close the loop: `/retro` and `/meditate`; promote repeat traps UP the Trust Pyramid, append non-automatable traps to `GOTCHAS.md`, open follow-up slugs for approved `Deferred` requirements, and mark `<slug>` `Done` in `ROADMAP.md`.
 
-**Mandatory Case C Step-Handoff Rule (Never Leave the User Guessing):** At the end of EVERY Case C step (Steps 1 through 6), ALWAYS finish your response with a **`Next Step (Copy-Paste)`** section stating:
+**Case D hard rules:**
+
+- **No silent scope cuts.** Never narrow, defer, or drop a requirement or an existing capability without the user's explicit, recorded approval. The original request (`ORIGIN.md`) is the target; `SPEC.md` is only a faithful projection of it.
+- **Traceability gate:** run `bash .agents/skills/case-d/scripts/check-traceability.sh <docs>/features/<slug>` at the end of Steps 2, 3b, 4, every Step 5 ticket, and Step 6 (`--stage audit`), and paste its output. A step NEVER hands off while the gate fails.
+- **Proof-level vocabulary:** report `Source changed`, `Automated checks pass`, or `Runtime verified`. Say "fixed" or "done" only at the ticket's `Required Proof` level; an unrebuilt or unexercised running app is not fixed.
+- **Two-strike blocker rule:** report a verification blocker once. On the second encounter, open or build the unblock ticket (or give the single exact command that removes it) instead of restating it.
+- **Always move forward:** handoffs name the next frontier ticket and print `Progress: <V> verified / <B> built / <T> todo / <K> blocked`. Never route the user back to re-verify a previous ticket in a fresh chat while a frontier ticket exists.
+
+**Mandatory Case D Step-Handoff Rule (Never Leave the User Guessing):** At the end of EVERY Case D step (Steps 0 through 6), ALWAYS finish with the gate result, the Progress line, and a **`Next Step (Copy-Paste)`** section stating:
 - **Next step:** exact step number and name (e.g. `Step 3 of 7: Red-Team Plan`)
 - **Chat to use:** `Stay in this chat` OR `Open a FRESH chat`
-- **Ready-to-paste prompt:** one fenced ` ```text ` block adapted from `<docs>/WORKFLOW.md` (or `im-lost/SKILL.md`) with the real `<slug>`, real `<docs>` path (`docs` or `docs/docs`), and exact next ticket ID (`T1`, `T2`, ...) **already filled in** — zero unfilled placeholders.
+- **Ready-to-paste prompt:** one fenced ` ```text ` block adapted from `<docs>/WORKFLOW.md` (or `im-lost/SKILL.md`) with the real `<slug>`, real `<docs>` path (`docs` or `docs/docs`), and exact next ticket ID **already filled in** — zero unfilled placeholders.
 
-### 5. Case D: Autonomous Fast-Track (`/fast-ship`, Zero Back-and-Forth)
+### 5. Case B and Case C Contracts
 
-When the user explicitly triggers Case D (`"Case D"`, `/fast-ship`, `"just build it"`, `"blazing fast"`, `"no back and forth"`):
-
-1. **Silent context harvest:** inspect `AGENTS.md`, `README.md`, `GLOSSARY.md`, `GOTCHAS.md`, `adr/`, and neighboring code via CodeGraph to infer unspoken conventions, types, and UI tokens without asking questions.
-2. **Internal 1-shot plan & self-red-team:** verify architecture fit, YAGNI, and caller blast radius internally without pausing for plan approval.
-3. **Implement & self-audit in one pass:** apply minimal surgical edits, write behavioral/property tests, run `/unslop`, and run all allowed checks (`lint`, `typecheck`, `tests`, `security-scan.sh` as relevant) until green.
-4. **Pause ONLY on irreversible one-way doors:** destructive data/schema drops, financial/billing side effects, paid API spend, or unapproved heavy new dependencies. Make every reversible design call yourself.
-5. **Close with an `Assumptions Made` section:** explicitly list every gap you filled in (plus literal verification output, `Could not verify`, and a Conventional Commits v1.0.0 message) so the user can review or adjust in seconds.
+- **Case B (`/case-b`):** zero clarifying questions and zero plan-approval pauses; never skips architecture, verification, or safety rails; never drops part of the ask silently. Close with what changed, the Requirement Ledger (`Done (proof level)` / `Not done (reason)`), `Assumptions Made`, literal verification output, `Could not verify`, and a Conventional Commits v1.0.0 message. Full procedure: `.agents/skills/case-b/SKILL.md`.
+- **Case C (`/case-c`):** one investigation, one proposal, one approval, then fix and verify in the same chat. If the real surface cannot be exercised from the session, say so in the proposal together with how to reach it, not after the fix. Proof-level vocabulary and the two-strike blocker rule apply. Full procedure: `.agents/skills/case-c/SKILL.md`.
 
 ### 6. Multi-Feature and Multi-Subagent Ownership
 
@@ -118,7 +122,7 @@ When the user explicitly triggers Case D (`"Case D"`, `/fast-ship`, `"just build
 
 ### 7. Risk-Based Approval Gates
 
-Require explicit user approval before (even in Case D, unless explicitly authorized in the prompt):
+Require explicit user approval before (even in Case B, unless explicitly authorized in the prompt):
 
 - Destructive database schema or data migrations.
 - Irreversible public API contract breaks.
@@ -138,11 +142,12 @@ Require explicit user approval before (even in Case D, unless explicitly authori
 
 ### 9. Documentation Routing and Default Skills
 
-Do not assume files under `docs/` are loaded automatically; load only what the task needs: `README.md`, `MARKDOWN_RULES.md`, `README_GUIDE.md`, `WORKFLOW.md`, `GLOSSARY.md`, `GOTCHAS.md`, `ROADMAP.md`, `adr/`, and the active feature folder `features/<slug>/{SPEC.md, PLAN.md, TASKS.md}`.
+Do not assume files under `docs/` are loaded automatically; load only what the task needs: `README.md`, `MARKDOWN_RULES.md`, `README_GUIDE.md`, `WORKFLOW.md`, `GLOSSARY.md`, `GOTCHAS.md`, `ROADMAP.md`, `adr/`, and the active feature folder `features/<slug>/{ORIGIN.md, SPEC.md, PLAN.md, TASKS.md}`.
 
 Skills live locally inside `.agents/skills/` (symlinked to `.claude/skills/`). Never install skills into a global agent directory unless the user explicitly runs `scripts/install-remote.sh`. Model-invoked skills trigger automatically when relevant; user-invoked skills run when typed:
 
-- Lost or unsure what to do: `/im-lost` (universal router), `/poteto-mode` (goal-driven playbooks), `/fast-ship` (Case D blazing-fast autonomous delivery), or `/ask-matt`.
+- Pick a case: `/case-a` (Quick), `/case-b` (Fast Ship, alias `/fast-ship`), `/case-c` (Propose & Fix), `/case-d` (Architectural).
+- Lost or unsure what to do: `/im-lost` (universal router), `/poteto-mode` (goal-driven playbooks), or `/ask-matt`.
 - Understanding & archaeology: `/how` (subsystem explainer + `--critique`) and `/why` (read-only git/ADR history).
 - Architecture & competing designs: `/architect`, `/arena`, `codebase-design`, `/improve-codebase-architecture`, `/grill-with-docs`, `domain-modeling`.
 - Implementation & cleanup: `tdd` / `test-driven-development`, `/unslop`, `diagnosing-bugs` / `systematic-debugging`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stamps radhofan-ai-coding-workflow into a target project directory, OR mounts a
+# Stamps racflow into a target project directory, OR mounts a
 # coworker-safe --stealth overlay hidden in .git/info/exclude (zero git status noise).
 # Never runs git commands. Never touches global agent directories.
 set -euo pipefail
@@ -12,7 +12,7 @@ Options:
   --preset <name>    Append a stack preset to AGENTS.md:
                      flutter-mvvm | nextjs-shadcn | python-kedro-ml | react-vite-ts
   --bundle <mode>    Which skills to copy into .agents/skills/ (default: all):
-                     all  = all 74 skills (Matt Pocock + Poteto + Superpowers + Verification + Security + UI/UX + Titstack + Radhofan)
+                     all  = all 78 skills (Matt Pocock + Poteto + Superpowers + Verification + Security + UI/UX + Titstack + Radhofan)
                      core = core daily workflow skills only (46 skills)
                      none = do not copy skills
   --with-prompts     Also copy prompts/ into <target-dir>/<docs-dir>/prompts/
@@ -201,7 +201,7 @@ import pathlib, re, sys
 p = pathlib.Path(sys.argv[1])
 text = p.read_text(encoding="utf-8")
 updated = re.sub(
-    r"\n?# BEGIN radhofan-ai-coding-workflow stealth.*?# END radhofan-ai-coding-workflow stealth\n?",
+    r"\n?# BEGIN (?:racflow|radhofan-ai-coding-workflow) stealth.*?# END (?:racflow|radhofan-ai-coding-workflow) stealth\n?",
     "\n",
     text,
     flags=re.S,
@@ -260,7 +260,7 @@ content = (
     "# Local Workflow Overlay (Coworker-Safe Stealth Mode)\n\n"
     "Respect this repository's existing `AGENTS.md`, `CLAUDE.md`, `README.md`, and `docs/` first.\n"
     "Do NOT create workflow folders (`docs/features/`, `docs/GOTCHAS.md`, `MARKDOWN_RULES.md`) inside this repo.\n"
-    f"Store personal Case C specs, plans, and tickets externally at:\n`{scratch}/features/<slug>/`\n\n"
+    f"Store personal Case D specs, plans, and tickets externally at:\n`{scratch}/features/<slug>/`\n\n"
     + body
     + "\n"
 )
@@ -274,16 +274,16 @@ import pathlib, re, sys
 p = pathlib.Path(sys.argv[1])
 text = p.read_text(encoding="utf-8") if p.exists() else ""
 block = (
-    "# BEGIN radhofan-ai-coding-workflow stealth\n"
+    "# BEGIN racflow stealth\n"
     ".agents/\n"
     ".claude/\n"
     ".codegraph/\n"
     "CLAUDE.local.md\n"
-    "# END radhofan-ai-coding-workflow stealth\n"
+    "# END racflow stealth\n"
 )
-if "# BEGIN radhofan-ai-coding-workflow stealth" in text:
+if re.search(r"# BEGIN (?:racflow|radhofan-ai-coding-workflow) stealth", text):
     updated = re.sub(
-        r"# BEGIN radhofan-ai-coding-workflow stealth.*?# END radhofan-ai-coding-workflow stealth\n?",
+        r"# BEGIN (?:racflow|radhofan-ai-coding-workflow) stealth.*?# END (?:racflow|radhofan-ai-coding-workflow) stealth\n?",
         block,
         text,
         flags=re.S,
@@ -309,6 +309,10 @@ CORE_SKILLS=(
   benchmark-checklist
   blast-radius
   brainstorming
+  case-a
+  case-b
+  case-c
+  case-d
   code-review
   codebase-design
   diagnosing-bugs
@@ -498,7 +502,7 @@ copy_skill() {
   local dst="$TARGET/.agents/skills/$name"
   if [[ "$UPGRADE_DEFAULTS" -eq 1 ]]; then
     case "$name" in
-      im-lost|fast-ship|production-readiness-review|pr-readiness|pr|markdown-rules|security-sast-fix|security-audit|ui-ux-pro-max|impeccable|property-based-testing|dynamic-verify|formal-spec-check|mutation-testing|how|why|unslop|blast-radius|interrogate|arena|architect|benchmark-checklist|poteto-mode|meditate)
+      case-a|case-b|case-c|case-d|im-lost|fast-ship|to-spec|to-tickets|code-review|production-readiness-review|pr-readiness|pr|markdown-rules|security-sast-fix|security-audit|ui-ux-pro-max|impeccable|property-based-testing|dynamic-verify|formal-spec-check|mutation-testing|how|why|unslop|blast-radius|interrogate|arena|architect|benchmark-checklist|poteto-mode|meditate)
         local prev_force="$FORCE"
         FORCE=1
         copy_dir "$src" "$dst"

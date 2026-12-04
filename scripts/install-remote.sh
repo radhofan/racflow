@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Opt-in machine-level installer for using radhofan-ai-coding-workflow remotely /
+# Opt-in machine-level installer for using racflow remotely /
 # zero-touch on coworker or third-party repositories without modifying those repos.
 # Never runs automatically during init-project.sh; only runs when explicitly invoked.
 set -euo pipefail
@@ -8,7 +8,7 @@ usage() {
   cat <<'EOF'
 Usage: ./scripts/install-remote.sh [options]
 
-Registers radhofan-ai-coding-workflow at user scope so you can use all skills and
+Registers racflow at user scope so you can use all skills and
 rules on coworker repos with ZERO files added inside the target repository.
 
 Options:
@@ -112,7 +112,7 @@ if [[ "$DO_CLAUDE" -eq 1 ]]; then
       mkdir -p "$(dirname "$LAUNCHER")"
       cat > "$LAUNCHER" <<EOF
 #!/usr/bin/env bash
-# Launches Claude Code with radhofan-ai-coding-workflow mounted externally (zero files in target repo).
+# Launches Claude Code with racflow mounted externally (zero files in target repo).
 set -euo pipefail
 export CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1
 export RADHOFAN_WORKFLOW_SCRATCH_ROOT="$SCRATCH_ROOT"

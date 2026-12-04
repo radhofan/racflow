@@ -2,7 +2,7 @@
 
 # Security and Multi-Layer Verification Stack
 
-Every repository using `radhofan-ai-coding-workflow` builds verification in **3 progressive tiers** aligned with the **Trust Pyramid** (Static Analysis -> Verification -> Human Review), pairing automated scanners with Cloudflare's `security-audit` skill so AI agents prove correctness with fresh literal output.
+Every repository using `racflow` builds verification in **3 progressive tiers** aligned with the **Trust Pyramid** (Static Analysis -> Verification -> Human Review), pairing automated scanners with Cloudflare's `security-audit` skill so AI agents prove correctness with fresh literal output.
 
 ## Tier 1: Local Security Floor (SAST, SCA, Secrets)
 

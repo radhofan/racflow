@@ -103,3 +103,13 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 </issue-template>
 
 In either form, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+
+## racflow Case D Override
+
+When slicing `<docs>/features/<slug>/TASKS.md` in a racflow repo, follow `<docs>/features/_template/TASKS.md`:
+
+- If any `SPEC.md` `Verification Surface` row says `No (T0)`, create `T0` first to build that harness before feature tickets.
+- Fill the `## Ticket Graph` table with `Ticket | Status | Blocked By | Owned Files (disjoint) | Shared Touchpoints | Covers | Required Proof` (`automated` or `runtime`).
+- Every `In Scope` `R` ID from `SPEC.md` must appear in at least one ticket's `Covers`.
+- Declare shared registration files (`lib.rs`, `mod.rs`, route/command registries) in `Shared Touchpoints` so builds never pause mid-ticket for permission.
+- Run `bash .agents/skills/case-d/scripts/check-traceability.sh <docs>/features/<slug>` and paste its output. Do not hand off while it fails.

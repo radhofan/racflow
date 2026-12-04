@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validates radhofan-ai-coding-workflow structure, skill frontmatter,
+# Validates racflow structure, skill frontmatter,
 # Split-Mode MARKDOWN_RULES.md compliance, plugin manifests, SVG assets, symlinks, and shell scripts.
 set -euo pipefail
 
@@ -44,6 +44,7 @@ REQUIRED_FILES=(
   "template/docs/ROADMAP.md"
   "template/docs/adr/README.md"
   "template/docs/features/README.md"
+  "template/docs/features/_template/ORIGIN.md"
   "template/docs/features/_template/SPEC.md"
   "template/docs/features/_template/PLAN.md"
   "template/docs/features/_template/TASKS.md"
@@ -65,7 +66,9 @@ REQUIRED_FILES=(
   "scripts/install-remote.sh"
   "scripts/sync-skills.sh"
   "scripts/security-scan.sh"
+  "scripts/test-traceability.sh"
   "scripts/validate.sh"
+  ".agents/skills/case-d/scripts/check-traceability.sh"
   ".agents/skills/security-sast-fix/scripts/security-scan.sh"
   "docs/ROADMAP.md"
   "docs/WORKFLOW.md"
@@ -227,10 +230,18 @@ done
 pass "validated JSON files & plugin manifests"
 
 # 7. Validate shell scripts syntax
-for sf in "$REPO_ROOT/scripts"/*.sh "$REPO_ROOT/.agents/skills/security-sast-fix/scripts/security-scan.sh" "$REPO_ROOT/enforcement/block-git-writes.sh" "$REPO_ROOT/enforcement/pre-commit"; do
+for sf in "$REPO_ROOT/scripts"/*.sh "$REPO_ROOT/.agents/skills/case-d/scripts/check-traceability.sh" "$REPO_ROOT/.agents/skills/security-sast-fix/scripts/security-scan.sh" "$REPO_ROOT/enforcement/block-git-writes.sh" "$REPO_ROOT/enforcement/pre-commit"; do
   bash -n "$sf" || fail "bash syntax error in $sf"
 done
 pass "validated shell scripts with bash -n"
+
+# 7b. Run Case D traceability gate tests & template smoke check
+if bash "$REPO_ROOT/scripts/test-traceability.sh" >/dev/null 2>&1 \
+  && bash "$REPO_ROOT/.agents/skills/case-d/scripts/check-traceability.sh" "$REPO_ROOT/template/docs/features/_template" >/dev/null 2>&1; then
+  pass "Case D traceability gate tests & _template check"
+else
+  fail "Case D traceability gate tests or _template check failed"
+fi
 
 # 8. Ensure no .env secrets accidentally exist
 if find "$REPO_ROOT" -name '.env' -o -name '.env.local' | grep -q .; then

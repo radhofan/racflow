@@ -60,9 +60,9 @@ bash .agents/skills/security-sast-fix/scripts/security-scan.sh .
 
 | Need | What it covers | Docs |
 |---|---|---|
-| Daily workflow | Case A / B / C / D playbook, `/fast-ship`, Poteto playbooks, and prompts | [WORKFLOW.md](docs/WORKFLOW.md) |
+| Daily workflow | Case A / B / C / D playbook (`/case-a`..`/case-d`), Poteto playbooks, and prompts | [WORKFLOW.md](docs/WORKFLOW.md) |
 | Roadmap | repo-wide phases and Active Features index | [ROADMAP.md](docs/ROADMAP.md) |
-| Feature workspaces | per-feature `SPEC.md`, `PLAN.md`, and `TASKS.md` folders | [features](docs/features/README.md) |
+| Feature workspaces | per-feature `ORIGIN.md`, `SPEC.md`, `PLAN.md`, and `TASKS.md` folders | [features](docs/features/README.md) |
 | Shared language | canonical domain terminology | [GLOSSARY.md](docs/GLOSSARY.md) |
 | Known gotchas | traps agents have hit in this repo (pruned via `/meditate`) | [GOTCHAS.md](docs/GOTCHAS.md) |
 | Decision log | architecture decision records | [ADRs](docs/adr/README.md) |
