@@ -536,6 +536,22 @@ elif [[ "$BUNDLE" == "core" ]]; then
   done
 fi
 
+# 3a. On upgrade, switch a thin CLAUDE.md pointer to an @AGENTS.md import so Claude Code
+# loads AGENTS.md (and the default-on rules in it) automatically. Custom CLAUDE.md files are left alone.
+if [[ "$UPGRADE_DEFAULTS" -eq 1 && -f "$TARGET/CLAUDE.md" && "$DRY_RUN" -ne 1 ]]; then
+  python3 - "$TARGET/CLAUDE.md" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+t = p.read_text(encoding="utf-8")
+old = "Read and follow `AGENTS.md` first before planning, reading other Markdown files, or changing this repository."
+new = ("`AGENTS.md` is imported below so Claude Code loads it automatically at session start. "
+       "Follow it before planning, reading other Markdown files, or changing this repository.\n\n@AGENTS.md")
+if "@AGENTS.md" not in t and old in t:
+    p.write_text(t.replace(old, new, 1), encoding="utf-8")
+    print(f"upgraded {p} (@AGENTS.md import)")
+PY
+fi
+
 # 3b. On upgrade, hide every other racflow-managed skill from the always-on catalog in place
 # (adds disable-model-invocation: true without overwriting local customizations).
 if [[ "$UPGRADE_DEFAULTS" -eq 1 && "$BUNDLE" != "none" && "$DRY_RUN" -ne 1 ]]; then
