@@ -1,6 +1,7 @@
 ---
 name: case-d
 description: Case D (Architectural) — the feature-scoped Idea-to-Ship flow (Step 0 Capture through Step 7 Close) for new subsystems, more than 3 files, unnamed files, schema/API/breaking changes. Captures the original request verbatim in ORIGIN.md, forbids silent scope cuts, enforces a traceability gate script at every handoff, plans runtime verification up front, and always moves tickets forward (Todo -> Built -> Verified). Formerly "Case C".
+disable-model-invocation: true
 ---
 
 # case-d (Architectural: Idea-to-Ship, Never Drop Scope)

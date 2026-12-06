@@ -1,6 +1,7 @@
 ---
 name: architect
 description: Design clean module boundaries, data shapes, illegal-state-preventing types, and state machines before writing implementation code — pushing correctness up to the top of the Trust Pyramid. Adapted from Lauren Tan (@poteto) pstack (MIT).
+disable-model-invocation: true
 ---
 
 # architect

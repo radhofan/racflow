@@ -1,6 +1,7 @@
 ---
 name: dynamic-verify
 description: Run local dynamic verification, API schema fuzzing (Schemathesis for FastAPI/OpenAPI/GraphQL), real UI end-to-end tests (Playwright / Flutter integration_test), and loopback-only DAST (Nuclei / OWASP ZAP baseline) against local dev instances — never probing deployed production endpoints.
+disable-model-invocation: true
 ---
 
 # dynamic-verify

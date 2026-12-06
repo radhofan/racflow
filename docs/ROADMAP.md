@@ -9,7 +9,7 @@ Complete capability ledger for `racflow`, verified against repository history (`
 ### 1. Core Architecture, Portability, and Repo Hygiene
 
 - [x] **Single source of truth (`AGENTS.md` + thin `CLAUDE.md`):** cross-harness rulebook readable by Claude Code, Codex, Antigravity, Gemini CLI, and Cursor (`c182858`).
-- [x] **Repo-local portable skill library (78 skills):** canonical `.agents/skills/` with relative symlink `.claude/skills -> ../.agents/skills` synced via `scripts/sync-skills.sh` (`c182858` -> current).
+- [x] **Repo-local portable skill library (84 skills, router-loaded, caveman voice on by default):** canonical `.agents/skills/` with relative symlink `.claude/skills -> ../.agents/skills` synced via `scripts/sync-skills.sh` (`c182858` -> current).
 - [x] **Automated project scaffolding and safe upgrades (`scripts/init-project.sh`):** `--preset`, `--bundle all|core|none`, `--with-prompts`, `--docs-dir`, `--upgrade-defaults` (updates only managed workflow block/docs/skills while preserving project-specific rules), `--dry-run`, and `--force`.
 - [x] **Deterministic repository validator (`scripts/validate.sh`):** checks required files, symlinks, all 74 `SKILL.md` frontmatters, Split-Mode `MARKDOWN_RULES.md`, XML-valid SVGs, JSON plugin manifests, bash syntax (`bash -n`), and absence of `.env` secrets.
 - [x] **Deprecated UI snapshot convention:** `deprecated/` (or `src/_unused/`) archive rule so replaced screens and assets are never deleted.

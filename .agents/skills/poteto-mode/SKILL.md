@@ -1,6 +1,7 @@
 ---
 name: poteto-mode
 description: Goal-driven engineering playbook router adapted from Lauren Tan (@poteto) pstack (MIT). Matches a high-level goal to a strict verification-first playbook (feature, bug-fix, perf-issue, investigation, eval) while honoring Radhofan's Case A/B/C/D sizing, CodeGraph-first navigation, and strict read-only git boundaries.
+disable-model-invocation: true
 ---
 
 # poteto-mode

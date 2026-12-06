@@ -7,6 +7,7 @@ metadata:
     author: Dex Horthy
     organisation: Humanlayer
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
+disable-model-invocation: true
 ---
 
 **PR Title & Commit Message Rule (Conventional Commits v1.0.0):** Always format PR titles and any suggested commit messages strictly per `https://www.conventionalcommits.org/en/v1.0.0/`: `<type>[optional scope][!]: <imperative lowercase description>` (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`).

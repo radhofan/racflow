@@ -12,8 +12,10 @@ Options:
   --preset <name>    Append a stack preset to AGENTS.md:
                      flutter-mvvm | nextjs-shadcn | python-kedro-ml | react-vite-ts
   --bundle <mode>    Which skills to copy into .agents/skills/ (default: all):
-                     all  = all 78 skills (Matt Pocock + Poteto + Superpowers + Verification + Security + UI/UX + Titstack + Radhofan)
-                     core = core daily workflow skills only (46 skills)
+                     all  = all 84 skills (Matt Pocock + Poteto + Superpowers + Verification + Security + UI/UX + Titstack + Radhofan + skill-router + caveman + humanizer + context7)
+                     core = core daily workflow skills only (56 skills)
+                     Only skill-router, humanizer, and context7 are model-invoked; every other skill is user-invoked
+                     (disable-model-invocation: true) and loaded on demand via the router.
                      none = do not copy skills
   --with-prompts     Also copy prompts/ into <target-dir>/<docs-dir>/prompts/
   --upgrade-defaults Append or refresh ONLY the Universal Workflow Defaults block
@@ -313,8 +315,10 @@ CORE_SKILLS=(
   case-b
   case-c
   case-d
+  caveman
   code-review
   codebase-design
+  context7
   diagnosing-bugs
   domain-modeling
   dynamic-verify
@@ -325,12 +329,14 @@ CORE_SKILLS=(
   grilling
   handoff
   how
+  humanizer
   im-lost
   impeccable
   implement
   improve-codebase-architecture
   interrogate
   markdown-rules
+  megacave
   meditate
   mutation-testing
   poteto-mode
@@ -340,12 +346,14 @@ CORE_SKILLS=(
   retro
   security-audit
   security-sast-fix
+  skill-router
   systematic-debugging
   tdd
   test-driven-development
   to-spec
   to-tickets
   ui-ux-pro-max
+  ultracave
   unslop
   using-superpowers
   verification-before-completion
@@ -502,7 +510,7 @@ copy_skill() {
   local dst="$TARGET/.agents/skills/$name"
   if [[ "$UPGRADE_DEFAULTS" -eq 1 ]]; then
     case "$name" in
-      case-a|case-b|case-c|case-d|im-lost|fast-ship|to-spec|to-tickets|code-review|production-readiness-review|pr-readiness|pr|markdown-rules|security-sast-fix|security-audit|ui-ux-pro-max|impeccable|property-based-testing|dynamic-verify|formal-spec-check|mutation-testing|how|why|unslop|blast-radius|interrogate|arena|architect|benchmark-checklist|poteto-mode|meditate)
+      case-a|case-b|case-c|case-d|im-lost|fast-ship|to-spec|to-tickets|code-review|production-readiness-review|pr-readiness|pr|markdown-rules|security-sast-fix|security-audit|ui-ux-pro-max|impeccable|property-based-testing|dynamic-verify|formal-spec-check|mutation-testing|how|why|unslop|blast-radius|interrogate|arena|architect|benchmark-checklist|poteto-mode|meditate|skill-router|using-superpowers|caveman|ultracave|megacave|humanizer|context7)
         local prev_force="$FORCE"
         FORCE=1
         copy_dir "$src" "$dst"
@@ -526,6 +534,30 @@ elif [[ "$BUNDLE" == "core" ]]; then
     [[ -d "$skill_dir" ]] || continue
     copy_skill "$skill_dir" "$name"
   done
+fi
+
+# 3b. On upgrade, hide every other racflow-managed skill from the always-on catalog in place
+# (adds disable-model-invocation: true without overwriting local customizations).
+if [[ "$UPGRADE_DEFAULTS" -eq 1 && "$BUNDLE" != "none" && "$DRY_RUN" -ne 1 ]]; then
+  python3 - "$REPO_ROOT/.agents/skills" "$TARGET/.agents/skills" <<'PY'
+import pathlib, sys
+src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+for d in sorted(src.iterdir()):
+    if not d.is_dir() or d.name in ("skill-router", "humanizer", "context7"):
+        continue
+    f = dst / d.name / "SKILL.md"
+    if not f.is_file() or f.is_symlink():
+        continue
+    lines = f.read_text(encoding="utf-8").split("\n")
+    if not lines or lines[0].strip() != "---":
+        continue
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    if end is None or any(l.replace(" ", "") == "disable-model-invocation:true" for l in lines[1:end]):
+        continue
+    fm = [l for l in lines[1:end] if not l.startswith("disable-model-invocation:")]
+    f.write_text("\n".join([lines[0]] + fm + ["disable-model-invocation: true"] + lines[end:]), encoding="utf-8")
+    print(f"hidden   {f} (user-invoked; loaded via skill-router)")
+PY
 fi
 
 # 4. Sync .claude/skills -> ../.agents/skills symlink

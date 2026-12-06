@@ -10,6 +10,9 @@ Original workflow templates, presets, scripts, custom SVG graphics, verification
 |---|---|---|---|
 | `cursor/plugins` (`plugins/pstack`), `poteto/how`, `poteto/brainmaxxing` | Lauren Tan (`@poteto`) | MIT | inverted Trust Pyramid philosophy (*All Code Is Slop (Except Mine)*) and adapted skills (`poteto-mode`, `how`, `why`, `architect`, `arena`, `unslop`, `blast-radius`, `interrogate`, `benchmark-checklist`, `meditate`) |
 | `mattpocock/skills` (`aihero.dev`) | Matt Pocock | MIT | all 39 engineering, productivity, in-progress, and misc skills plus the idea-to-ship main flow and phase-boundary tree |
+| `JuliusBrussee/caveman` | Julius Brussee | MIT | `caveman` (default chat voice), `ultracave`, `megacave` |
+| `blader/humanizer` | Siqi Chen | MIT | `humanizer` (vendored unchanged with its `LICENSE`) |
+| `upstash/context7` (`skills/find-docs`) | Upstash, Inc. | MIT | `context7` (renamed from `find-docs`, description shortened, with its `LICENSE`) |
 | `obra/superpowers` | Jesse Vincent | MIT | 11 core process skills (`using-superpowers`, `brainstorming`, `writing-plans`, `executing-plans`, `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `dispatching-parallel-agents`, `subagent-driven-development`) |
 | `ChrisTitusTech/titstack` | Chris Titus Tech | MIT | `ai-project-manager` skill, portable `.agents/skills/` convention, `SPEC`/`ROADMAP`/`TASKS` structure, `pr-readiness` concepts, and validation script patterns |
 | `vaibhav-space/my-ai-coding-workflow` | Vaibhav | MIT | lifecycle routing (`Spike`/`Bounded`/`Architectural`), three-stage fresh-context review prompts, `plan-template.html`, `GOTCHAS.md`, and optional hard gates |

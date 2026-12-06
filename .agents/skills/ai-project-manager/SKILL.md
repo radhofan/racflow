@@ -1,6 +1,7 @@
 ---
 name: ai-project-manager
 description: Create and maintain repository planning documents, phased implementation plans, approval checkpoints, task status, and validation evidence for AI-assisted development work.
+disable-model-invocation: true
 ---
 
 # ai-project-manager

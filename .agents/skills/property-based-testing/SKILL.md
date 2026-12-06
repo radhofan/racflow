@@ -1,6 +1,7 @@
 ---
 name: property-based-testing
 description: Write and run property-based tests (PBT) to break the AI test echo chamber using fast-check (TypeScript), Hypothesis + Pandera.strategy() (Python), and glados / property_testing (Dart/Flutter). Automatically shrinks failures to minimal counterexamples.
+disable-model-invocation: true
 ---
 
 # property-based-testing

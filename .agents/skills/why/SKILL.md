@@ -1,6 +1,7 @@
 ---
 name: why
 description: Trace the design intent, historical trade-offs, ADR context, or regression origin behind a piece of code using read-only git archaeology, ADRs, and GOTCHAS.md. Adapted from Lauren Tan (@poteto) pstack (MIT).
+disable-model-invocation: true
 ---
 
 # why

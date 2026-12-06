@@ -1,6 +1,7 @@
 ---
 name: case-a
 description: Case A (Quick) — merged Spike + Bounded. Use for a quick question, feasibility probe, or an isolated non-breaking fix/small change in 1 to 3 named files. Answer or apply the smallest surgical edit, verify with fresh output, no feature folder and no approval round-trip.
+disable-model-invocation: true
 ---
 
 # case-a (Quick: Probe or Surgical Fix)

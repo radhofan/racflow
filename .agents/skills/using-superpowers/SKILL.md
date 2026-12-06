@@ -1,7 +1,12 @@
 ---
 name: using-superpowers
 description: Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions
+disable-model-invocation: true
 ---
+
+<RACFLOW-OVERRIDE>
+In racflow repos this skill is superseded by `skill-router`. Do not force-invoke skills before every response: pick at most the one skill that fits via `.agents/skills/skill-router/SKILL.md` and read only that. The "1% chance / MUST invoke" rules below do not apply here.
+</RACFLOW-OVERRIDE>
 
 <SUBAGENT-STOP>
 If you were dispatched as a subagent to execute a specific task, ignore this skill.

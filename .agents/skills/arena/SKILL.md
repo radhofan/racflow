@@ -1,6 +1,7 @@
 ---
 name: arena
 description: Competitive bakeoff for hard design or implementation choices — spawns 2 to 3 isolated subagents to propose competing approaches on the same brief and runs a blind cross-judge to pick the cleanest shape. Adapted from Lauren Tan (@poteto) pstack (MIT).
+disable-model-invocation: true
 ---
 
 # arena

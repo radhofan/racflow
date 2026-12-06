@@ -1,6 +1,7 @@
 ---
 name: benchmark-checklist
 description: Vet performance numbers, latency claims, and ML evaluation metrics before reporting them — enforcing baseline comparisons, sample size, distribution/spread, warmups, and confound checks (Explain the Number). Adapted from Lauren Tan (@poteto) pstack (MIT).
+disable-model-invocation: true
 ---
 
 # benchmark-checklist

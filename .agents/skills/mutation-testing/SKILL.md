@@ -1,6 +1,7 @@
 ---
 name: mutation-testing
 description: Run diff-scoped mutation testing (StrykerJS for TypeScript, mutmut for Python, mutation_test for Dart) on changed domain files to verify that tests actually fail when code logic is mutated — catching weak or tautological AI-written tests.
+disable-model-invocation: true
 ---
 
 # mutation-testing

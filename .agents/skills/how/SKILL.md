@@ -1,6 +1,7 @@
 ---
 name: how
 description: Deep architectural explanation of how a subsystem, feature, or code path actually works — with an optional parallel Critique Mode that surfaces design flaws. Adapted from Lauren Tan (@poteto) poteto/how and pstack (MIT).
+disable-model-invocation: true
 ---
 
 # how

@@ -1,6 +1,7 @@
 ---
 name: production-readiness-review
 description: Run a diff-grounded production readiness audit in a fresh context or subagent before the user commits or deploys. Inspects read-only git status and diffs, checks blast radius, runs Tier 1-3 verification and security scans (Semgrep, CodeQL, OSV-Scanner, Gitleaks), pastes literal output, and ends with Could not verify plus a Conventional Commits v1.0.0 message.
+disable-model-invocation: true
 ---
 
 # production-readiness-review

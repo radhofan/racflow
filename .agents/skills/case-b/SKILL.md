@@ -1,6 +1,7 @@
 ---
 name: case-b
 description: Case B (Fast Ship) — Case D architectural/multi-file scope at blazing speed with ZERO back-and-forth grilling or plan-approval pauses. Silently harvests repo context, fills missing gaps, self-critiques internally, builds end-to-end, verifies with fresh output, and reports a Requirement Ledger plus Assumptions Made. Also invoked as /fast-ship.
+disable-model-invocation: true
 ---
 
 # case-b (Fast Ship — Autonomous, Zero Back-and-Forth)

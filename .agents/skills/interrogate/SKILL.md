@@ -1,6 +1,7 @@
 ---
 name: interrogate
 description: Adversarial, edge-case-focused review of a diff or implementation that hunts subtle logic flaws, race conditions, silent failures, and weak tests — complementing two-axis Standards/Spec code-review. Adapted from Lauren Tan (@poteto) pstack (MIT).
+disable-model-invocation: true
 ---
 
 # interrogate

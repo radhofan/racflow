@@ -1,6 +1,7 @@
 ---
 name: fast-ship
 description: Alias for /case-b (Fast Ship) — Case D architectural/multi-file scope delivered in one autonomous pass with zero back-and-forth. Read and follow .agents/skills/case-b/SKILL.md.
+disable-model-invocation: true
 ---
 
 # fast-ship (Alias of `/case-b`)

@@ -1,6 +1,7 @@
 ---
 name: unslop
 description: Strip AI-generated slop from a diff or target files — removing speculative wrappers, redundant comments, defensive dead code, duplicate helpers, and bloated prose while preserving behavior and verifying all checks still pass. Adapted from Lauren Tan (@poteto) pstack (MIT).
+disable-model-invocation: true
 ---
 
 # unslop

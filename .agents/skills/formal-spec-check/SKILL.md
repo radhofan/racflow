@@ -1,6 +1,7 @@
 ---
 name: formal-spec-check
 description: Apply lightweight formal verification to high-stakes state machines, financial invariants, auth/RBAC rules, and pure Python math using Quint (TLA+/Apalache model checker), CrossHair (Python Z3 symbolic execution), z3-solver, and exhaustive sealed types in Dart/TS.
+disable-model-invocation: true
 ---
 
 # formal-spec-check

@@ -1,6 +1,7 @@
 ---
 name: markdown-rules
 description: Enforce Radhofan's Split-Mode MARKDOWN_RULES.md whenever creating or editing Markdown files — Landing Page Mode for README.md (hero graphics, badges, collapsible drawers, alerts) and crisp structured engineering docs for docs/*.md, with sentinel headers, real code fence languages, and responsive native tables.
+disable-model-invocation: true
 ---
 
 # markdown-rules

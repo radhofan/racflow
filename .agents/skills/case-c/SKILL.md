@@ -1,6 +1,7 @@
 ---
 name: case-c
 description: Case C (Propose & Fix) — investigate first, post ONE in-chat proposal (root cause, files, approach, verification, scope delta), wait for a single "go", then implement and verify in the same chat. No feature folder. Use for bugs or changes whose cause or blast radius is not obvious yet, or that touch more than 3 files but do not need the full Case D feature flow.
+disable-model-invocation: true
 ---
 
 # case-c (Propose & Fix)

@@ -1,6 +1,7 @@
 ---
 name: pr-readiness
 description: Verify that local work is clean, validated, documented, and ready for the user to commit and open a pull request, using read-only git inspection, blast-radius checks, Tier 1 security gates, and Conventional Commits v1.0.0 messaging without running any git write commands.
+disable-model-invocation: true
 ---
 
 # pr-readiness

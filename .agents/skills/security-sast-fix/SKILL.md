@@ -1,6 +1,7 @@
 ---
 name: security-sast-fix
 description: Run local SAST (Semgrep + CodeQL), SCA dependency vulnerability scanning (OSV-Scanner), and secret scanning (Gitleaks) via security-scan.sh, triage findings against real trust boundaries with security-audit, fix confirmed issues surgically, and re-scan for literal clean proof.
+disable-model-invocation: true
 ---
 
 # security-sast-fix

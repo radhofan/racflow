@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="docs/THIRD_PARTY_NOTICES.md"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="License: MIT"></a>
-  <a href="docs/SKILLS.md"><img src="https://img.shields.io/badge/Skills-78%20Portable-0ea5e9?style=flat-square" alt="78 Portable Skills"></a>
+  <a href="docs/SKILLS.md"><img src="https://img.shields.io/badge/Skills-84%20Portable-0ea5e9?style=flat-square" alt="84 Portable Skills"></a>
   <a href="docs/SECURITY.md"><img src="https://img.shields.io/badge/Verify-SAST%20%C2%B7%20SCA%20%C2%B7%20PBT%20%C2%B7%20Formal-f59e0b?style=flat-square" alt="3-Tier Verification"></a>
   <a href="docs/REMOTE_USAGE.md"><img src="https://img.shields.io/badge/Harnesses-Claude%20%C2%B7%20Codex%20%C2%B7%20Antigravity%20%C2%B7%20Cursor-8b5cf6?style=flat-square" alt="Supported Harnesses"></a>
   <a href="https://www.conventionalcommits.org/en/v1.0.0/"><img src="https://img.shields.io/badge/Commits-Conventional%20v1.0.0-f43f5e?style=flat-square" alt="Conventional Commits v1.0.0"></a>
@@ -134,7 +134,7 @@ Personal Case D specs and plans for coworker repos stay completely outside their
 
 Verified against repository history and active implementation — full ledger in [docs/ROADMAP.md](docs/ROADMAP.md):
 
-- [x] **Portable Multi-Harness Core:** single-source `AGENTS.md`, thin `CLAUDE.md`, 78 repo-local skills (`.agents/skills/` <-> `.claude/skills`), Split-Mode `MARKDOWN_RULES.md`, and deterministic `scripts/validate.sh`.
+- [x] **Portable Multi-Harness Core:** single-source `AGENTS.md`, thin `CLAUDE.md`, 84 repo-local skills (router-loaded: only `skill-router`, `humanizer`, and `context7` are always in context; caveman voice on by default) (`.agents/skills/` <-> `.claude/skills`), Split-Mode `MARKDOWN_RULES.md`, and deterministic `scripts/validate.sh`.
 - [x] **Idea-to-Ship Flow & Multi-Feature Isolation:** `Quick` (`/case-a`), `Fast Ship` (`/case-b` / `/fast-ship`), `Propose & Fix` (`/case-c`), and `Architectural` (`/case-d`) routing, isolated `docs/features/<slug>/` workspaces with immutable `ORIGIN.md` + `check-traceability.sh` gate, disjoint subagent Owned Files + Shared Touchpoints, `/im-lost`, and 3 fresh-context review prompts.
 - [x] **Lauren Tan (`@poteto`) Integration:** inverted Trust Pyramid, `/poteto-mode`, `/how`, `/why`, `/architect`, `/arena`, `/unslop`, `/blast-radius`, `/interrogate`, `benchmark-checklist`, and `/meditate`.
 - [x] **3-Tier Verification & Security Stack:** `Semgrep`, `CodeQL`, `OSV-Scanner`, `Gitleaks`, Cloudflare `security-audit`, PBT (`fast-check`/`Hypothesis`/`glados`), Dynamic/API fuzzing (`Schemathesis`/`Playwright`/`Nuclei`), Lightweight Formal (`Quint`/`CrossHair`/Z3), and diff-scoped Mutation Testing.
@@ -149,7 +149,7 @@ Verified against repository history and active implementation — full ledger in
 |---|---|
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Complete implemented capability ledger and upcoming milestones |
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) | Trust Pyramid, Case A/B/C/D routing, revamped Case D flow, Poteto playbooks, and context hygiene |
-| [docs/SKILLS.md](docs/SKILLS.md) | Full catalog of all **78 portable skills** by category and invocation mode |
+| [docs/SKILLS.md](docs/SKILLS.md) | Full catalog of all **84 portable skills** by category and invocation mode |
 | [docs/SECURITY.md](docs/SECURITY.md) | Tier 1–3 verification & security install, scan commands, and remediation rules |
 | [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md) | Zero-Touch Plugin mode (`install-remote.sh`) and `--stealth` (`.git/info/exclude`) guide |
 | [docs/README_GUIDE.md](docs/README_GUIDE.md) | How to craft 30k-star Landing Page `README.md` files with custom Excalidraw SVGs |
@@ -165,7 +165,7 @@ Verified against repository history and active implementation — full ledger in
 |---|---|
 | `AGENTS.md`, `CLAUDE.md`, `MARKDOWN_RULES.md`, `README.md` | root rulebook, thin Claude Code pointer, Split-Mode Markdown rules, and landing page |
 | `docs/` & `docs/assets/` | all reference guides (`ROADMAP.md`, `WORKFLOW.md`, `SKILLS.md`, `SECURITY.md`, `REMOTE_USAGE.md`, etc.) and Excalidraw-style light/dark SVGs |
-| `.agents/skills/` & `.claude/skills` | canonical library of **78 skills** (relative symlink `.claude/skills -> ../.agents/skills`) |
+| `.agents/skills/` & `.claude/skills` | canonical library of **84 skills** (relative symlink `.claude/skills -> ../.agents/skills`) |
 | `.agents/plugin/` & `.claude-plugin/` | zero-touch native plugin manifests for Antigravity and Claude Code |
 | `template/` | starter files stamped into new repositories by `scripts/init-project.sh` |
 | `prompts/` | fresh-context planning, adversarial plan critique, and production-readiness prompts + `plan-template.html` |
@@ -182,13 +182,14 @@ Validate repository integrity, skill frontmatter, SVG XML, plugin JSON, Split-Mo
 </details>
 
 <details>
-<summary><strong>Skill Ecosystem Breakdown (78 Portable Skills)</strong></summary>
+<summary><strong>Skill Ecosystem Breakdown (84 Portable Skills)</strong></summary>
 
 - **Lauren Tan (`@poteto`) — 10 skills:** `poteto-mode`, `how`, `why`, `architect`, `arena`, `unslop`, `blast-radius`, `interrogate`, `benchmark-checklist`, `meditate`
 - **Multi-Layer Verification & Security — 6 skills:** `security-audit`, `security-sast-fix`, `property-based-testing`, `dynamic-verify`, `formal-spec-check`, `mutation-testing`
 - **Matt Pocock AI Hero — 39 skills:** `ask-matt`, `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `wayfinder`, `improve-codebase-architecture`, `triage`, `retro`, `setup-matt-pocock-skills`, `tdd`, `diagnosing-bugs`, `code-review`, `codebase-design`, `domain-modeling`, `prototype`, `research`, `pr`, `wizard`, plus 19 productivity/in-progress/misc skills (`grill-me`, `grilling`, `handoff`, `teach`, `to-questionnaire`, `wait-what`, `writing-for-agents`, `setup-ts-deep-modules`, `software-factory`, `setup-pre-commit`, `git-guardrails-claude-code`, etc.)
 - **Obra Superpowers — 11 skills:** `using-superpowers`, `brainstorming`, `writing-plans`, `executing-plans`, `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `dispatching-parallel-agents`, `subagent-driven-development`
-- **UI Craft, Titstack & Radhofan Core — 12 skills:** `case-a`, `case-b`, `case-c`, `case-d`, `im-lost`, `fast-ship`, `ui-ux-pro-max`, `impeccable`, `ai-project-manager`, `pr-readiness`, `production-readiness-review`, `markdown-rules`
+- **Default-On Helpers — 5 skills:** `caveman` (default chat voice), `ultracave`, `megacave` (JuliusBrussee/caveman), `humanizer` (blader/humanizer), `context7` (upstash/context7)
+- **UI Craft, Titstack & Radhofan Core — 13 skills:** `skill-router` (the only always-loaded skill), `case-a`, `case-b`, `case-c`, `case-d`, `im-lost`, `fast-ship`, `ui-ux-pro-max`, `impeccable`, `ai-project-manager`, `pr-readiness`, `production-readiness-review`, `markdown-rules`
 
 </details>
 

@@ -1,6 +1,7 @@
 ---
 name: blast-radius
 description: Analyze the full downstream impact and hidden breakage risk outside the immediate diff using CodeGraph callers, shared state tracing, and contract checks before shipping. Adapted from Lauren Tan (@poteto) pstack (MIT).
+disable-model-invocation: true
 ---
 
 # blast-radius

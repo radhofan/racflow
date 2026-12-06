@@ -2,7 +2,21 @@
 
 # Skills Inventory
 
-All 78 skills live locally inside `.agents/skills/` and are exposed to Claude Code through the relative symlink `.claude/skills -> ../.agents/skills` (and via `.agents/plugin/` for zero-touch remote/plugin sessions). Every skill is subordinate to `AGENTS.md` (especially read-only git, NEVER RESTORE, Conventional Commits v1.0.0, clean root, and Split-Mode `MARKDOWN_RULES.md`).
+All 84 skills live locally inside `.agents/skills/` and are exposed to Claude Code through the relative symlink `.claude/skills -> ../.agents/skills` (and via `.agents/plugin/` for zero-touch remote/plugin sessions). Every skill is subordinate to `AGENTS.md` (especially read-only git, NEVER RESTORE, Conventional Commits v1.0.0, clean root, and Split-Mode `MARKDOWN_RULES.md`).
+
+## Skill Loading (Context Budget)
+
+Only `skill-router`, `humanizer`, and `context7` are model-invoked, so theirs are the only skill descriptions in the agent's always-on context (about 1 KB together). Every other skill sets `disable-model-invocation: true`:
+
+- Users still run any skill by typing `/<name>`.
+- The agent reads `.agents/skills/skill-router/SKILL.md` (a compact index of all skills), picks the one that fits, and reads only that skill's `SKILL.md`. Hidden skills cannot be loaded through the Skill tool, so the router loads them with a plain file read.
+- Caveman voice is on by default through `AGENTS.md` (the agent reads `caveman/SKILL.md` once per session); `stop caveman` or `normal mode` turns it off, `/ultracave` and `/megacave` change intensity.
+- `humanizer` auto-runs on text humans read outside chat (docs, README, PR and commit bodies, UI copy); only its description is always loaded, the 33 KB body loads when it runs; `context7` auto-runs on library and framework API questions.
+- `using-superpowers` no longer forces a skill invocation before every response; its racflow override defers to the router.
+- The long `AGENTS.md` sections (Trust Pyramid, full Case D steps, Case B/C contracts) live verbatim in `.agents/skills/skill-router/reference/workflow-rules.md` and are read on demand.
+- `scripts/init-project.sh --upgrade-defaults` adds `disable-model-invocation: true` in place to already-installed racflow skills without overwriting local edits.
+
+The `Invocation` columns below record each upstream skill's original design.
 
 ## Lauren Tan (`@poteto`) Skills — `pstack`, `how`, and `brainmaxxing` (10)
 
@@ -117,6 +131,17 @@ Sourced from `obra/superpowers` (MIT License), curated as referenced by `vaibhav
 | `pr-readiness` | Radhofan (adapted from `titstack`) | read-only git readiness gate with blast radius, Tier 1 security, docs check, and Conventional Commits v1.0.0 message |
 | `production-readiness-review` | Radhofan (adapted from Vaibhav) | Stage 3 fresh-context diff & Tier 1–3 audit with literal output, `Could not verify`, and Conventional Commits v1.0.0 |
 | `markdown-rules` | Radhofan | enforces Split-Mode `MARKDOWN_RULES.md` (Landing Page `README.md` + crisp `docs/*.md`) |
+| `skill-router` | Radhofan | the only model-invoked skill: compact index of every skill; loads the single fitting `SKILL.md` on demand and holds the full workflow-rules reference |
+
+## Default-On Helpers (5)
+
+| Skill | Source | What it does |
+|---|---|---|
+| `caveman` | `JuliusBrussee/caveman` (MIT) | default terse chat voice: answer first, no filler, payload verbatim; normal prose for anything persisted |
+| `ultracave` | `JuliusBrussee/caveman` (MIT) | maximum-compression caveman variant (`/ultracave`, `/caveman ultra`) |
+| `megacave` | `JuliusBrussee/caveman` (MIT) | Classical Chinese caveman variant (`/megacave`, `/caveman wenyan`) |
+| `humanizer` | `blader/humanizer` (MIT) | rewrites AI-sounding prose; auto-loads for docs, PR and commit bodies, and UI copy (labels, empty states, errors, onboarding) |
+| `context7` | `upstash/context7` `find-docs` (MIT) | current library docs via `npx ctx7@latest library` then `docs`; auto-loads on library questions |
 
 ## Adding Stack-Specific Skills to a Project
 

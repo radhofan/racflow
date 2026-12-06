@@ -2,4 +2,6 @@
 
 # CLAUDE.md
 
-Read and follow `AGENTS.md` first before planning, reading other Markdown files, or changing this repository.
+`AGENTS.md` is imported below so Claude Code loads it automatically at session start. Follow it before planning, reading other Markdown files, or changing this repository.
+
+@AGENTS.md

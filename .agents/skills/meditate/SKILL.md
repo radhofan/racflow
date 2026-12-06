@@ -1,6 +1,7 @@
 ---
 name: meditate
 description: Audit and prune repo memory (GOTCHAS.md, AGENTS.md, skills) by promoting repeated prose rules UP the Trust Pyramid into deterministic types, linters, tests, or scripts — and deleting stale or redundant prose. Adapted from Lauren Tan (@poteto) poteto/brainmaxxing (MIT).
+disable-model-invocation: true
 ---
 
 # meditate
