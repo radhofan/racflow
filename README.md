@@ -34,21 +34,29 @@
 
 ## Quick Start
 
-Pick the mode that fits who owns the repository:
+Install `racflow` once as a Linux package and use every capability across any repository (your own, a team repo, or an OSS fork) with **0 files** inside the target repo:
 
 ```bash
-# 1. Stamp into your own new or existing project (with an optional stack preset)
-./scripts/init-project.sh --preset nextjs-shadcn /path/to/your-project
-# Presets: flutter-mvvm | nextjs-shadcn | python-kedro-ml | react-vite-ts
+# 1. Install once on Linux (inert by default — zero bleed into unattached repos)
+sudo make install PREFIX=/usr
+# Rootless: make install PREFIX="$HOME/.local"
+# Arch Linux: (cd packaging && makepkg -si)
+# Tarball / .deb / .rpm: make dist
 
-# 2. Safely upgrade an existing repo's workflow defaults, prompts, & skills (keeps project rules untouched)
-./scripts/init-project.sh --upgrade-defaults --with-prompts /path/to/existing-project
+# 2. Attach only to repos where you want racflow (hidden in .git/info/exclude, 0 git status noise)
+cd /path/to/any-repo
+racflow attach                      # Default: repo-first (current codebase style always wins)
+racflow status                      # Check attached/detached state, mode, workspace
 
-# 3. Coworker-safe Stealth Mode (symlinks + CodeGraph hidden in .git/info/exclude — 0 git status noise)
-./scripts/init-project.sh --stealth /path/to/coworker-repo
+# 3. Switch mode or use external tools (0 files tracked in target repo)
+racflow mode repo-first             # Repo style > racflow (default; OSS forks & teams)
+racflow mode racflow-first          # Racflow conventions > repo (personal repos)
+racflow workspace init my-feature   # External Case D workspace in ~/.local/state/racflow/
+racflow scan .                      # Tier 1 security scan (Semgrep/CodeQL/OSV/Gitleaks)
+racflow check my-feature            # Case D traceability gate
 
-# 4. Zero-Touch Remote Plugin Mode (0 files in target repo — Antigravity, Claude Code, Codex, Cursor)
-./scripts/install-remote.sh --all
+# 4. Detach cleanly anytime (0 leftover files)
+racflow detach
 ```
 
 > [!TIP]
@@ -120,15 +128,15 @@ bash .agents/skills/security-sast-fix/scripts/security-scan.sh .
 
 ## Coworker-Safe Remote & Stealth Mode
 
-Use your entire workflow on a teammate's repository without committing `AGENTS.md`, `.agents/`, or `docs/features/` into their git history:
+`racflow` installs as a standard Linux package (`/usr/bin/racflow` + `/usr/share/racflow/` or `~/.local/`) so you never have to commit `AGENTS.md`, `.agents/`, or `docs/features/` into a team or open-source repository:
 
 | Mode | Command | Target Repo Footprint | Best For |
 |---|---|---|---|
-| **Stamped** | `./scripts/init-project.sh --preset <p> <repo>` | Full template + 73 local skills | Your own repos |
-| **Zero-Touch Plugin** | `./scripts/install-remote.sh --all` | **0 files** inside target repo (`claude-rw`, `~/.gemini/config/skills.json`, `~/.agents/skills/`) | Coworker repos, quick PRs, OSS |
-| **Stealth Overlay** | `./scripts/init-project.sh --stealth <repo>` | Live symlinks + `CLAUDE.local.md` + `.codegraph/` hidden in **`.git/info/exclude`** (`--unstealth` removes cleanly) | Daily work on a coworker's clone where you still want local CodeGraph |
+| **Linux Package (Default)** | `make install && racflow install --all` | **0 files** inside target repo (XDG workspaces in `~/.local/state/racflow/workspaces/`) | OSS forks, team repos, daily work across all repos |
+| **Stealth Overlay** | `racflow init --stealth <repo>` | Live symlinks + `CLAUDE.local.md` + `.codegraph/` hidden in **`.git/info/exclude`** | Legacy clone-local overlay |
+| **Stamped (Optional)** | `racflow init --preset <p> <repo>` | Full template + local skills | Personal repos where you want committed rules |
 
-Personal Case D specs and plans for coworker repos stay completely outside their tree at `~/.local/share/radhofan-workflow/workspaces/<repo>/features/<slug>/`. See [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md).
+Personal Case D specs, plans, tickets, and stack preset bindings stay completely outside target repos at `~/.local/state/racflow/workspaces/<repo-id>/`. See [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md).
 
 ## Roadmap
 
@@ -151,6 +159,7 @@ Verified against repository history and active implementation — full ledger in
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) | Trust Pyramid, Case A/B/C/D routing, revamped Case D flow, Poteto playbooks, and context hygiene |
 | [docs/SKILLS.md](docs/SKILLS.md) | Full catalog of all **84 portable skills** by category and invocation mode |
 | [docs/SECURITY.md](docs/SECURITY.md) | Tier 1–3 verification & security install, scan commands, and remediation rules |
+| [docs/TUTORIAL.md](docs/TUTORIAL.md) | Step-by-step global Linux install, repo usage, and `racflow mode` precedence tutorial |
 | [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md) | Zero-Touch Plugin mode (`install-remote.sh`) and `--stealth` (`.git/info/exclude`) guide |
 | [docs/README_GUIDE.md](docs/README_GUIDE.md) | How to craft 30k-star Landing Page `README.md` files with custom Excalidraw SVGs |
 | [docs/ENFORCEMENT.md](docs/ENFORCEMENT.md) | Optional mechanical guardrails (Claude Code hooks, Codex rules, pre-commit hook) |
@@ -163,7 +172,8 @@ Verified against repository history and active implementation — full ledger in
 
 | Path | What goes in |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `MARKDOWN_RULES.md`, `README.md` | root rulebook, thin Claude Code pointer, Split-Mode Markdown rules, and landing page |
+| `AGENTS.md`, `CLAUDE.md`, `MARKDOWN_RULES.md`, `README.md`, `Makefile` | root rulebook, thin Claude Code pointer, Split-Mode Markdown rules, landing page, and Linux package build |
+| `bin/racflow`, `rules/`, `packaging/` | zero-touch Linux CLI, standalone universal workflow rules, Arch `PKGBUILD`, `nfpm.yaml`, and package builder |
 | `docs/` & `docs/assets/` | all reference guides (`ROADMAP.md`, `WORKFLOW.md`, `SKILLS.md`, `SECURITY.md`, `REMOTE_USAGE.md`, etc.) and Excalidraw-style light/dark SVGs |
 | `.agents/skills/` & `.claude/skills` | canonical library of **84 skills** (relative symlink `.claude/skills -> ../.agents/skills`) |
 | `.agents/plugin/` & `.claude-plugin/` | zero-touch native plugin manifests for Antigravity and Claude Code |

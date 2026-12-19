@@ -1,0 +1,1134 @@
+#!/usr/bin/env bash
+# racflow - Zero-touch AI coding workflow CLI (Linux package & repo checkout)
+# Runs all workflow capabilities externally with 0 tracked or untracked files in target repos.
+set -euo pipefail
+
+RACFLOW_VERSION="2.1.0"
+
+resolve_home() {
+  if [[ -n "${RACFLOW_HOME:-}" && -d "${RACFLOW_HOME}" ]]; then
+    printf '%s\n' "$RACFLOW_HOME"
+    return 0
+  fi
+
+  local script_path script_dir candidate
+  script_path="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")"
+  script_dir="$(cd "$(dirname "$script_path")" && pwd)"
+
+  # 1. Installed package layout: <prefix>/bin/racflow -> <prefix>/share/racflow
+  candidate="$(cd "$script_dir/.." && pwd)/share/racflow"
+  if [[ -d "$candidate/skills" ]]; then
+    printf '%s\n' "$candidate"
+    return 0
+  fi
+
+  # 2. Repo checkout layout: <repo>/bin/racflow -> <repo>
+  candidate="$(cd "$script_dir/.." && pwd)"
+  if [[ -d "$candidate/.agents/skills" ]]; then
+    printf '%s\n' "$candidate"
+    return 0
+  fi
+
+  # 3. Standard FHS / XDG fallbacks
+  for candidate in "/usr/share/racflow" "/usr/local/share/racflow" "${XDG_DATA_HOME:-$HOME/.local/share}/racflow"; do
+    if [[ -d "$candidate/skills" ]]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+
+  echo "error: could not locate racflow data directory (set RACFLOW_HOME or reinstall package)" >&2
+  exit 1
+}
+
+RACFLOW_HOME="$(resolve_home)"
+export RACFLOW_HOME
+
+# Resolve layout differences between installed package (/usr/share/racflow) and repo checkout
+if [[ -d "$RACFLOW_HOME/skills" ]]; then
+  SKILLS_DIR="$RACFLOW_HOME/skills"
+  PLUGIN_DIR="$RACFLOW_HOME/plugin"
+else
+  SKILLS_DIR="$RACFLOW_HOME/.agents/skills"
+  PLUGIN_DIR="$RACFLOW_HOME/.agents/plugin"
+fi
+
+RULES_FILE="$RACFLOW_HOME/rules/workflow-defaults.md"
+PRESETS_DIR="$RACFLOW_HOME/presets"
+PROMPTS_DIR="$RACFLOW_HOME/prompts"
+ENFORCEMENT_DIR="$RACFLOW_HOME/enforcement"
+TEMPLATE_DIR="$RACFLOW_HOME/template"
+SCRIPTS_DIR="$RACFLOW_HOME/scripts"
+
+XDG_STATE="${XDG_STATE_HOME:-$HOME/.local/state}"
+XDG_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+WORKSPACES_ROOT="$XDG_STATE/racflow/workspaces"
+CONFIG_DIR="$XDG_CONFIG/racflow"
+
+usage() {
+  cat <<EOF
+racflow $RACFLOW_VERSION — Zero-touch Trust-Pyramid AI coding workflow CLI
+
+Usage: racflow <command> [options]
+
+Commands:
+  attach        Attach racflow to current repo (zero git noise via .git/info/exclude)
+  detach        Detach racflow cleanly from current repo (0 leftover files)
+  status        Show attach/detach state, active mode, and workspace (--all lists all)
+  mode          Get or set style precedence mode: repo-first (default) or racflow-first
+  workspace     Manage external XDG per-repo workspaces (features/, specs, plans, tickets)
+  preset        Bind or inspect stack presets per repo without touching target AGENTS.md
+  index         Init/sync CodeGraph and hide .codegraph/ in .git/info/exclude
+  scan          Run 3-tier security scanners (Semgrep, CodeQL, OSV-Scanner, Gitleaks)
+  check         Run Case D traceability gate against an external or repo feature folder
+  claude        Launch Claude Code with racflow mounted externally (0 files in target repo)
+  prompt        Print path or content of packaged review/planning prompts
+  doctor        Verify package installation, harnesses, and verification tools
+  install       Optional: register racflow globally across all repos at user scope
+  uninstall     Remove global user-scope registrations
+  init          Optional: stamp template files into your own repository
+  version       Print racflow version
+
+Run 'racflow <command> --help' for command options.
+EOF
+}
+
+resolve_repo_root() {
+  local target="${1:-.}"
+  local abs_dir
+  abs_dir="$(cd "$target" && pwd)"
+  if command -v git >/dev/null 2>&1; then
+    local git_top
+    if git_top="$(git -C "$abs_dir" rev-parse --show-toplevel 2>/dev/null)"; then
+      printf '%s\n' "$git_top"
+      return 0
+    fi
+  fi
+  printf '%s\n' "$abs_dir"
+}
+
+repo_workspace_dir() {
+  local target="${1:-.}"
+  local root base hash
+  root="$(resolve_repo_root "$target")"
+  base="$(basename "$root" | tr -cs 'A-Za-z0-9._-' '-')"
+  hash="$(printf '%s' "$root" | sha1sum | cut -c1-8)"
+  printf '%s/%s-%s\n' "$WORKSPACES_ROOT" "$base" "$hash"
+}
+
+write_attached_local_md() {
+  local root="$1" mode="$2" preset="$3" ws="$4"
+  local target="$root/CLAUDE.local.md"
+  if [[ -f "$target" ]] && ! grep -q "<!-- racflow-attached -->" "$target"; then
+    return 1
+  fi
+  local mode_note preset_line=""
+  if [[ "$mode" == "repo-first" ]]; then
+    mode_note="The current repository's existing codebase style, architecture, naming, formatting, linter/typechecker configs, folder layout, and docs ALWAYS take precedence over racflow conventions. Match the repo's style; never impose racflow's repo layout or markdown conventions onto this codebase."
+  else
+    mode_note="Full racflow conventions (docs layout, MARKDOWN_RULES.md, deprecated/ snapshots, Trust Pyramid defaults) apply unless explicitly overridden by the user."
+  fi
+  if [[ -n "$preset" && -f "$PRESETS_DIR/$preset.md" ]]; then
+    preset_line="- Stack preset: \`$PRESETS_DIR/$preset.md\`"
+  fi
+  cat > "$target" <<EOF
+<!-- racflow-attached -->
+# Local Racflow Attachment (Private — Hidden via .git/info/exclude)
+
+- **ACTIVE RACFLOW MODE:** \`$mode\` — $mode_note
+- Universal workflow defaults: \`$RULES_FILE\`
+- External Case D workspace (0 files in this repo): \`$ws\`
+${preset_line}
+EOF
+  return 0
+}
+
+update_git_exclude() {
+  local root="$1"
+  shift
+  [[ -d "$root/.git" ]] || return 0
+  local exclude_file="$root/.git/info/exclude"
+  mkdir -p "$root/.git/info"
+  touch "$exclude_file"
+  python3 - "$exclude_file" "$@" <<'PY'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+entries = [e for e in sys.argv[2:] if e]
+text = p.read_text(encoding="utf-8")
+if not entries:
+    cleaned = re.sub(r"\n?# BEGIN racflow-exclude\n.*?# END racflow-exclude\n?", "\n", text, flags=re.S)
+    p.write_text(cleaned.lstrip("\n"), encoding="utf-8")
+else:
+    uniq = list(dict.fromkeys(entries))
+    block = "# BEGIN racflow-exclude\n" + "\n".join(uniq) + "\n# END racflow-exclude\n"
+    if "# BEGIN racflow-exclude" in text:
+        updated = re.sub(r"# BEGIN racflow-exclude\n.*?# END racflow-exclude\n?", block, text, flags=re.S)
+    else:
+        sep = "" if (not text or text.endswith("\n")) else "\n"
+        updated = text + sep + block
+    p.write_text(updated, encoding="utf-8")
+PY
+}
+
+cmd_attach() {
+  local mode_arg="" preset_arg="" skip_codegraph=0 dry_run=0 target="."
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --mode) mode_arg="${2:-}"; shift 2 ;;
+      --preset) preset_arg="${2:-}"; shift 2 ;;
+      --skip-codegraph) skip_codegraph=1; shift ;;
+      --dry-run) dry_run=1; shift ;;
+      -h|--help)
+        cat <<'EOF'
+Usage: racflow attach [options] [repo-dir]
+
+Attaches racflow to a single repository without bleeding into other repos and
+with ZERO git status noise (all injected paths are hidden in .git/info/exclude).
+
+Options:
+  --mode <mode>     repo-first (default) or racflow-first
+  --preset <name>   Bind stack preset (flutter-mvvm, nextjs-shadcn, python-kedro-ml, react-vite-ts)
+  --skip-codegraph  Skip CodeGraph init/sync
+  --dry-run         Preview actions without modifying files
+  -h, --help        Show this help message
+EOF
+        return 0
+        ;;
+      *) target="$1"; shift ;;
+    esac
+  done
+
+  if [[ -n "$mode_arg" && "$mode_arg" != "repo-first" && "$mode_arg" != "racflow-first" ]]; then
+    echo "error: --mode must be 'repo-first' or 'racflow-first'" >&2
+    exit 2
+  fi
+  if [[ -n "$preset_arg" && ! -f "$PRESETS_DIR/$preset_arg.md" ]]; then
+    echo "error: unknown preset '$preset_arg'. Run 'racflow preset list'." >&2
+    exit 2
+  fi
+
+  local root ws profile mode preset
+  root="$(resolve_repo_root "$target")"
+  ws="$(repo_workspace_dir "$root")"
+  profile="$ws/profile.json"
+  mode="${mode_arg:-$(resolve_mode "$root")}"
+  preset="$preset_arg"
+  if [[ -z "$preset" && -f "$profile" ]]; then
+    preset="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("preset",""))' "$profile" 2>/dev/null || true)"
+  fi
+
+  if [[ "$dry_run" -eq 1 ]]; then
+    echo "dry-run  attach $root (mode: $mode${preset:+, preset: $preset})"
+    echo "dry-run  link .agents/skills + .claude/skills, write CLAUDE.local.md, hide in .git/info/exclude"
+    return 0
+  fi
+
+  mkdir -p "$ws"
+  local managed=()
+
+  # 1. Mount .agents/skills (never overwrite repo's own real skills)
+  if [[ -L "$root/.agents/skills" || ! -e "$root/.agents/skills" ]]; then
+    mkdir -p "$root/.agents"
+    ln -sfn "$SKILLS_DIR" "$root/.agents/skills"
+    managed+=(".agents/skills")
+  elif [[ -d "$root/.agents/skills" ]]; then
+    for skill_dir in "$SKILLS_DIR"/*; do
+      [[ -d "$skill_dir" ]] || continue
+      local sname dst
+      sname="$(basename "$skill_dir")"
+      dst="$root/.agents/skills/$sname"
+      if [[ -L "$dst" || ! -e "$dst" ]]; then
+        ln -sfn "$skill_dir" "$dst"
+        managed+=(".agents/skills/$sname")
+      fi
+    done
+  fi
+
+  # 2. Mount .claude/skills
+  if [[ -L "$root/.claude/skills" || ! -e "$root/.claude/skills" ]]; then
+    mkdir -p "$root/.claude"
+    ln -sfn "../.agents/skills" "$root/.claude/skills"
+    managed+=(".claude/skills")
+  fi
+
+  # 3. Write managed CLAUDE.local.md
+  if write_attached_local_md "$root" "$mode" "$preset" "$ws"; then
+    managed+=("CLAUDE.local.md")
+  fi
+
+  # 4. Hide all managed paths + .codegraph/ in .git/info/exclude
+  update_git_exclude "$root" "${managed[@]}" ".codegraph/"
+
+  # 5. Persist attachment metadata in external XDG profile.json
+  python3 - "$profile" "$root" "$mode" "$preset" "${managed[@]}" <<'PY'
+import json, pathlib, sys
+p = pathlib.Path(sys.argv[1])
+data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+data["repo_root"] = sys.argv[2]
+data["attached"] = True
+data["mode"] = sys.argv[3]
+if sys.argv[4]:
+    data["preset"] = sys.argv[4]
+data["managed_paths"] = sys.argv[5:]
+p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+PY
+
+  # 6. Optional CodeGraph init/sync
+  if [[ "$skip_codegraph" -eq 0 ]] && command -v codegraph >/dev/null 2>&1; then
+    if [[ -d "$root/.codegraph" ]]; then
+      codegraph sync "$root" >/dev/null 2>&1 || true
+    else
+      codegraph init --yes --local-only "$root" >/dev/null 2>&1 || true
+    fi
+  fi
+
+  echo "attached   $root (mode: $mode${preset:+, preset: $preset}, hidden in .git/info/exclude)"
+}
+
+cmd_detach() {
+  local purge=0 dry_run=0 target="."
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --purge) purge=1; shift ;;
+      --dry-run) dry_run=1; shift ;;
+      -h|--help)
+        cat <<'EOF'
+Usage: racflow detach [options] [repo-dir]
+
+Cleanly detaches racflow from a repository, removing all injected symlinks,
+managed CLAUDE.local.md, and the .git/info/exclude block (0 leftover files).
+
+Options:
+  --purge     Also delete the repo's external XDG workspace (~/.local/state/racflow/workspaces/...)
+  --dry-run   Preview actions without modifying files
+  -h, --help  Show this help message
+EOF
+        return 0
+        ;;
+      *) target="$1"; shift ;;
+    esac
+  done
+
+  local root ws profile
+  root="$(resolve_repo_root "$target")"
+  ws="$(repo_workspace_dir "$root")"
+  profile="$ws/profile.json"
+
+  if [[ "$dry_run" -eq 1 ]]; then
+    echo "dry-run  detach $root (remove managed symlinks, CLAUDE.local.md, .git/info/exclude block)"
+    return 0
+  fi
+
+  local paths=()
+  if [[ -f "$profile" ]]; then
+    while IFS= read -r rel; do
+      [[ -n "$rel" ]] && paths+=("$rel")
+    done < <(python3 -c 'import json,sys; [print(x) for x in json.load(open(sys.argv[1])).get("managed_paths",[])]' "$profile" 2>/dev/null || true)
+  fi
+  # Always check standard managed targets as fallback
+  paths+=(".agents/skills" ".claude/skills" "CLAUDE.local.md")
+
+  local seen=" "
+  for rel in "${paths[@]}"; do
+    [[ "$seen" == *"|$rel|"* ]] && continue
+    seen="${seen}|$rel|"
+    local full="$root/$rel"
+    if [[ "$rel" == "CLAUDE.local.md" ]]; then
+      if [[ -f "$full" ]] && grep -q "<!-- racflow-attached -->" "$full"; then
+        rm -f "$full"
+      fi
+    elif [[ -L "$full" ]]; then
+      local ltarget
+      ltarget="$(readlink "$full")"
+      if [[ "$ltarget" == "$SKILLS_DIR" || "$ltarget" == "$SKILLS_DIR/"* || "$ltarget" == "../.agents/skills" ]]; then
+        rm -f "$full"
+      fi
+    fi
+  done
+
+  rmdir "$root/.agents" 2>/dev/null || true
+  rmdir "$root/.claude" 2>/dev/null || true
+
+  update_git_exclude "$root"
+
+  if [[ "$purge" -eq 1 ]]; then
+    rm -rf "$ws"
+    echo "detached   $root (purged external workspace $ws)"
+  else
+    if [[ -f "$profile" ]]; then
+      python3 - "$profile" <<'PY'
+import json, pathlib, sys
+p = pathlib.Path(sys.argv[1])
+data = json.loads(p.read_text(encoding="utf-8"))
+data["attached"] = False
+data["managed_paths"] = []
+p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+PY
+    fi
+    echo "detached   $root (0 leftover files)"
+  fi
+}
+
+cmd_status() {
+  local show_all=0 target="."
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --all|-a) show_all=1; shift ;;
+      -h|--help)
+        cat <<'EOF'
+Usage: racflow status [--all] [repo-dir]
+
+Shows whether the repository is attached or detached, its active precedence
+mode, bound preset, and external workspace path.
+EOF
+        return 0
+        ;;
+      *) target="$1"; shift ;;
+    esac
+  done
+
+  if [[ "$show_all" -eq 1 ]]; then
+    local found=0
+    if [[ -d "$WORKSPACES_ROOT" ]]; then
+      for prof in "$WORKSPACES_ROOT"/*/profile.json; do
+        [[ -f "$prof" ]] || continue
+        local line
+        line="$(python3 - "$prof" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+if d.get("attached"):
+    print(f"attached\t{d.get('mode','repo-first')}\t{d.get('repo_root','?')}")
+PY
+)"
+        if [[ -n "$line" ]]; then
+          printf '%s\n' "$line"
+          found=1
+        fi
+      done
+    fi
+    [[ "$found" -eq 1 ]] || echo "no attached repositories"
+    return 0
+  fi
+
+  local root ws profile attached="detached" mode preset=""
+  root="$(resolve_repo_root "$target")"
+  ws="$(repo_workspace_dir "$root")"
+  profile="$ws/profile.json"
+  mode="$(resolve_mode "$root")"
+
+  if [[ -f "$profile" ]]; then
+    if python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("attached") else 1)' "$profile" 2>/dev/null; then
+      attached="attached"
+    fi
+    preset="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("preset",""))' "$profile" 2>/dev/null || true)"
+  fi
+
+  printf 'state:     %s\n' "$attached"
+  printf 'repo:      %s\n' "$root"
+  printf 'mode:      %s\n' "$mode"
+  [[ -n "$preset" ]] && printf 'preset:    %s\n' "$preset"
+  printf 'workspace: %s\n' "$ws"
+}
+
+cmd_install() {
+  local do_antigravity=0 do_claude=0 do_agents_global=0 uninstall=0 dry_run=0
+  local mode="${1:-}"
+  if [[ "$mode" == "__uninstall__" ]]; then
+    uninstall=1
+    shift
+  fi
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --antigravity) do_antigravity=1; shift ;;
+      --claude) do_claude=1; shift ;;
+      --agents-global) do_agents_global=1; shift ;;
+      --all) do_antigravity=1; do_claude=1; do_agents_global=1; shift ;;
+      --uninstall) uninstall=1; shift ;;
+      --dry-run) dry_run=1; shift ;;
+      -h|--help)
+        cat <<'EOF'
+Usage: racflow install [options]
+       racflow uninstall [options]
+
+Registers racflow at user scope so every skill, rule, and guardrail works on any
+repository with ZERO files added inside the target repository.
+
+Options:
+  --antigravity     Register skills in ~/.gemini/config/skills.json (Workspace > Global)
+  --claude          Install ~/.local/bin/claude-rw wrapper using --plugin-dir + rules
+  --agents-global   Symlink packaged skills into ~/.agents/skills/ (Codex, Gemini CLI, Cursor)
+  --all             Enable all harness targets (default when no target flag is passed)
+  --dry-run         Print planned operations without modifying the filesystem
+  -h, --help        Show this help message
+EOF
+        return 0
+        ;;
+      *) echo "error: unknown option: $1" >&2; exit 2 ;;
+    esac
+  done
+
+  if [[ "$do_antigravity" -eq 0 && "$do_claude" -eq 0 && "$do_agents_global" -eq 0 ]]; then
+    do_antigravity=1
+    do_claude=1
+    do_agents_global=1
+  fi
+
+  if [[ "$dry_run" -eq 0 && "$uninstall" -eq 0 ]]; then
+    mkdir -p "$WORKSPACES_ROOT" "$CONFIG_DIR"
+  fi
+
+  # 1. Antigravity (~/.gemini/config/skills.json)
+  if [[ "$do_antigravity" -eq 1 ]]; then
+    local agy_json="$HOME/.gemini/config/skills.json"
+    if [[ "$dry_run" -eq 1 ]]; then
+      if [[ "$uninstall" -eq 1 ]]; then
+        echo "dry-run  remove $SKILLS_DIR from $agy_json"
+      else
+        echo "dry-run  register $SKILLS_DIR in $agy_json"
+      fi
+    else
+      python3 - "$agy_json" "$SKILLS_DIR" "$uninstall" <<'PY'
+import json, pathlib, sys
+
+cfg_path = pathlib.Path(sys.argv[1])
+skills_src = sys.argv[2]
+uninstall = sys.argv[3] == "1"
+
+cfg_path.parent.mkdir(parents=True, exist_ok=True)
+if cfg_path.exists():
+    data = json.loads(cfg_path.read_text(encoding="utf-8"))
+else:
+    data = {}
+
+entries = data.get("entries")
+if not isinstance(entries, list):
+    entries = []
+
+entries = [e for e in entries if not (isinstance(e, dict) and e.get("path") == skills_src)]
+if not uninstall:
+    entries.append({"path": skills_src})
+
+data["entries"] = entries
+cfg_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+action = "removed" if uninstall else "registered"
+print(f"{action:10s} {skills_src} in {cfg_path}")
+PY
+    fi
+  fi
+
+  # 2. Claude Code launcher (~/.local/bin/claude-rw -> racflow claude)
+  if [[ "$do_claude" -eq 1 ]]; then
+    local launcher="$HOME/.local/bin/claude-rw"
+    if [[ "$uninstall" -eq 1 ]]; then
+      if [[ "$dry_run" -eq 1 ]]; then
+        echo "dry-run  rm -f $launcher"
+      else
+        rm -f "$launcher"
+        echo "removed    $launcher"
+      fi
+    else
+      if [[ "$dry_run" -eq 1 ]]; then
+        echo "dry-run  write executable launcher $launcher -> racflow claude"
+      else
+        mkdir -p "$(dirname "$launcher")"
+        cat > "$launcher" <<EOF
+#!/usr/bin/env bash
+# Launches Claude Code with racflow mounted externally (0 files in target repo).
+set -euo pipefail
+export RACFLOW_HOME="$RACFLOW_HOME"
+exec "$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")" claude "\$@"
+EOF
+        chmod +x "$launcher"
+        echo "wrote      $launcher (ensure ~/.local/bin is in your PATH)"
+      fi
+    fi
+  fi
+
+  # 3. Cross-harness global skills (~/.agents/skills/ symlinks for Codex, Gemini CLI, Cursor)
+  if [[ "$do_agents_global" -eq 1 ]]; then
+    local global_skills="$HOME/.agents/skills"
+    if [[ "$uninstall" -eq 1 ]]; then
+      if [[ -d "$global_skills" ]]; then
+        local removed=0
+        for link in "$global_skills"/*; do
+          [[ -L "$link" ]] || continue
+          local target
+          target="$(readlink "$link")"
+          if [[ "$target" == "$SKILLS_DIR/"* ]]; then
+            if [[ "$dry_run" -eq 1 ]]; then
+              echo "dry-run  rm $link"
+            else
+              rm "$link"
+              removed=$((removed + 1))
+            fi
+          fi
+        done
+        if [[ "$dry_run" -eq 0 ]]; then
+          echo "removed    $removed racflow skill symlink(s) from $global_skills"
+        fi
+      fi
+    else
+      if [[ "$dry_run" -eq 0 ]]; then
+        mkdir -p "$global_skills"
+      fi
+      local linked=0
+      for skill_dir in "$SKILLS_DIR"/*; do
+        [[ -d "$skill_dir" ]] || continue
+        local name dst
+        name="$(basename "$skill_dir")"
+        dst="$global_skills/$name"
+        if [[ "$dry_run" -eq 1 ]]; then
+          echo "dry-link   $dst -> $skill_dir"
+        else
+          if [[ -L "$dst" || ! -e "$dst" ]]; then
+            ln -sfn "$skill_dir" "$dst"
+            linked=$((linked + 1))
+          else
+            echo "skip       $dst (non-symlink already exists)"
+          fi
+        fi
+      done
+      if [[ "$dry_run" -eq 0 ]]; then
+        echo "linked     $linked skill(s) into $global_skills"
+      fi
+    fi
+  fi
+
+  if [[ "$dry_run" -eq 0 && "$uninstall" -eq 0 ]]; then
+    echo "workspaces $WORKSPACES_ROOT"
+  fi
+}
+
+cmd_doctor() {
+  local skill_count=0
+  for d in "$SKILLS_DIR"/*; do
+    [[ -d "$d" ]] && skill_count=$((skill_count + 1))
+  done
+
+  printf 'racflow %s\n' "$RACFLOW_VERSION"
+  printf '  RACFLOW_HOME:    %s\n' "$RACFLOW_HOME"
+  printf '  Skills:          %d (%s)\n' "$skill_count" "$SKILLS_DIR"
+  printf '  Plugin:          %s\n' "$PLUGIN_DIR"
+  printf '  Rules:           %s\n' "$RULES_FILE"
+  printf '  Workspaces root: %s\n' "$WORKSPACES_ROOT"
+  printf '  Active mode:     %s\n' "$(resolve_mode ".")"
+
+  local ok=0
+  [[ -f "$RULES_FILE" ]] || { echo "  WARN: missing rules file: $RULES_FILE"; ok=1; }
+  [[ -d "$PLUGIN_DIR" ]] || { echo "  WARN: missing plugin dir: $PLUGIN_DIR"; ok=1; }
+  [[ "$skill_count" -gt 0 ]] || { echo "  WARN: no skills found in $SKILLS_DIR"; ok=1; }
+
+  printf '  Tools:\n'
+  for tool in git python3 codegraph claude semgrep codeql osv-scanner gitleaks; do
+    if command -v "$tool" >/dev/null 2>&1; then
+      printf '    [ok]      %s (%s)\n' "$tool" "$(command -v "$tool")"
+    else
+      printf '    [missing] %s\n' "$tool"
+    fi
+  done
+  return "$ok"
+}
+
+cmd_workspace() {
+  local sub="${1:-path}"
+  case "$sub" in
+    -h|--help)
+      cat <<'EOF'
+Usage: racflow workspace [path|init <slug>|list] [repo-dir]
+
+Manages external XDG workspaces (~/.local/state/racflow/workspaces/<repo-id>/)
+so Case D specs, plans, tickets, and personal notes never pollute target repos.
+
+Subcommands:
+  path [repo-dir]           Print external workspace path for the repo (default)
+  init <slug> [repo-dir]    Scaffold features/<slug>/ from _template inside external workspace
+  list [repo-dir]           List feature slugs in the external workspace
+EOF
+      return 0
+      ;;
+    path)
+      shift || true
+      repo_workspace_dir "${1:-.}"
+      ;;
+    init)
+      shift
+      local slug="${1:-}"
+      if [[ -z "$slug" ]]; then
+        echo "error: feature slug is required (e.g. racflow workspace init auth-refresh)" >&2
+        exit 2
+      fi
+      local ws target_dir
+      ws="$(repo_workspace_dir "${2:-.}")"
+      target_dir="$ws/features/$slug"
+      mkdir -p "$target_dir"
+      if [[ -d "$TEMPLATE_DIR/docs/features/_template" ]]; then
+        cp -rn "$TEMPLATE_DIR/docs/features/_template/." "$target_dir/"
+      fi
+      printf '%s\n' "$target_dir"
+      ;;
+    list)
+      shift || true
+      local ws
+      ws="$(repo_workspace_dir "${1:-.}")"
+      if [[ -d "$ws/features" ]]; then
+        find "$ws/features" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort
+      fi
+      ;;
+    *)
+      # Treat single arg as repo-dir for `racflow workspace /path/to/repo`
+      if [[ -d "$sub" ]]; then
+        repo_workspace_dir "$sub"
+      else
+        echo "error: unknown workspace subcommand or directory: $sub" >&2
+        exit 2
+      fi
+      ;;
+  esac
+}
+
+resolve_mode() {
+  local target="${1:-.}"
+  local ws profile global_cfg
+  ws="$(repo_workspace_dir "$target")"
+  profile="$ws/profile.json"
+  global_cfg="$CONFIG_DIR/config.json"
+  python3 - "$profile" "$global_cfg" <<'PY'
+import json, pathlib, sys
+for path_str in sys.argv[1:]:
+    p = pathlib.Path(path_str)
+    if p.exists():
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            mode = data.get("mode")
+            if mode in ("repo-first", "racflow-first"):
+                print(mode)
+                sys.exit(0)
+        except Exception:
+            pass
+print("repo-first")
+PY
+}
+
+cmd_mode() {
+  local scope="repo" action="" value="" target="."
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --global|-g) scope="global"; shift ;;
+      --repo|-r) scope="repo"; shift ;;
+      -h|--help)
+        cat <<'EOF'
+Usage: racflow mode [repo-first|racflow-first|get|clear] [--global] [repo-dir]
+
+Controls whether the current repository's codebase style precedes racflow defaults.
+
+Modes:
+  repo-first      (DEFAULT) Current repo's code style, conventions, formatting,
+                  folder layout, and docs always precede racflow.
+  racflow-first   Full racflow conventions take precedence (for personal repos).
+
+Examples:
+  racflow mode                        # Show active mode for current repo
+  racflow mode repo-first             # Repo style always wins (current repo)
+  racflow mode racflow-first          # Racflow conventions win (current repo)
+  racflow mode repo-first --global    # Set global default across all repos
+  racflow mode clear                  # Remove per-repo override (use global/default)
+EOF
+        return 0
+        ;;
+      repo-first|racflow-first)
+        action="set"
+        value="$1"
+        shift
+        ;;
+      get|clear)
+        action="$1"
+        shift
+        ;;
+      *)
+        target="$1"
+        shift
+        ;;
+    esac
+  done
+
+  if [[ -z "$action" || "$action" == "get" ]]; then
+    resolve_mode "$target"
+    return 0
+  fi
+
+  local cfg_file
+  if [[ "$scope" == "global" ]]; then
+    mkdir -p "$CONFIG_DIR"
+    cfg_file="$CONFIG_DIR/config.json"
+  else
+    local ws
+    ws="$(repo_workspace_dir "$target")"
+    mkdir -p "$ws"
+    cfg_file="$ws/profile.json"
+  fi
+
+  if [[ "$action" == "clear" ]]; then
+    if [[ -f "$cfg_file" ]]; then
+      python3 - "$cfg_file" <<'PY'
+import json, pathlib, sys
+p = pathlib.Path(sys.argv[1])
+data = json.loads(p.read_text(encoding="utf-8"))
+data.pop("mode", None)
+p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+PY
+      echo "cleared mode override in $cfg_file (active: $(resolve_mode "$target"))"
+    else
+      echo "no mode override set (active: $(resolve_mode "$target"))"
+    fi
+    return 0
+  fi
+
+  python3 - "$cfg_file" "$value" <<'PY'
+import json, pathlib, sys
+p = pathlib.Path(sys.argv[1])
+data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+data["mode"] = sys.argv[2]
+p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+PY
+  if [[ "$scope" == "repo" ]]; then
+    local root ws preset=""
+    root="$(resolve_repo_root "$target")"
+    ws="$(repo_workspace_dir "$root")"
+    if [[ -f "$root/CLAUDE.local.md" ]] && grep -q "<!-- racflow-attached -->" "$root/CLAUDE.local.md"; then
+      preset="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("preset",""))' "$cfg_file" 2>/dev/null || true)"
+      write_attached_local_md "$root" "$value" "$preset" "$ws" || true
+    fi
+  fi
+  echo "mode set to '$value' ($scope) -> $cfg_file"
+}
+
+cmd_preset() {
+  local sub="${1:-list}"
+  case "$sub" in
+    -h|--help)
+      cat <<'EOF'
+Usage: racflow preset <list|get|set <name>|clear|show [name]> [repo-dir]
+
+Binds a stack preset to a repository in its external XDG workspace without
+modifying the repository's AGENTS.md.
+EOF
+      return 0
+      ;;
+    list)
+      for f in "$PRESETS_DIR"/*.md; do
+        [[ -f "$f" ]] || continue
+        basename "$f" .md
+      done | sort
+      ;;
+    set)
+      shift
+      local name="${1:-}"
+      if [[ -z "$name" || ! -f "$PRESETS_DIR/$name.md" ]]; then
+        echo "error: unknown preset '$name'. Run 'racflow preset list'." >&2
+        exit 2
+      fi
+      local ws profile
+      ws="$(repo_workspace_dir "${2:-.}")"
+      mkdir -p "$ws"
+      profile="$ws/profile.json"
+      python3 - "$profile" "$name" <<'PY'
+import json, pathlib, sys
+p = pathlib.Path(sys.argv[1])
+data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+data["preset"] = sys.argv[2]
+p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+PY
+      echo "bound preset '$name' -> $profile"
+      ;;
+    get)
+      shift || true
+      local ws profile
+      ws="$(repo_workspace_dir "${1:-.}")"
+      profile="$ws/profile.json"
+      if [[ -f "$profile" ]]; then
+        python3 - "$profile" <<'PY'
+import json, pathlib, sys
+data = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+if data.get("preset"):
+    print(data["preset"])
+PY
+      fi
+      ;;
+    clear)
+      shift || true
+      local ws profile
+      ws="$(repo_workspace_dir "${1:-.}")"
+      profile="$ws/profile.json"
+      if [[ -f "$profile" ]]; then
+        python3 - "$profile" <<'PY'
+import json, pathlib, sys
+p = pathlib.Path(sys.argv[1])
+data = json.loads(p.read_text(encoding="utf-8"))
+data.pop("preset", None)
+p.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+PY
+        echo "cleared preset in $profile"
+      fi
+      ;;
+    show)
+      shift || true
+      local name="${1:-}"
+      if [[ -z "$name" ]]; then
+        name="$(cmd_preset get .)"
+      fi
+      if [[ -z "$name" || ! -f "$PRESETS_DIR/$name.md" ]]; then
+        echo "error: no preset selected or unknown preset '$name'" >&2
+        exit 2
+      fi
+      cat "$PRESETS_DIR/$name.md"
+      ;;
+    *)
+      echo "error: unknown preset subcommand: $sub" >&2
+      exit 2
+      ;;
+  esac
+}
+
+cmd_index() {
+  local unindex=0 skip_codegraph=0 target="."
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --unindex) unindex=1; shift ;;
+      --skip-codegraph) skip_codegraph=1; shift ;;
+      -h|--help)
+        cat <<'EOF'
+Usage: racflow index [options] [repo-dir]
+
+Initializes or syncs local CodeGraph (.codegraph/) and hides it in
+.git/info/exclude so git status and .gitignore stay completely clean.
+
+Options:
+  --unindex         Remove racflow's .git/info/exclude block
+  --skip-codegraph  Update .git/info/exclude without running codegraph
+  -h, --help        Show this help message
+EOF
+        return 0
+        ;;
+      *) target="$1"; shift ;;
+    esac
+  done
+
+  local root exclude_file
+  root="$(resolve_repo_root "$target")"
+  exclude_file="$root/.git/info/exclude"
+
+  if [[ "$unindex" -eq 1 ]]; then
+    if [[ -f "$exclude_file" ]]; then
+      python3 - "$exclude_file" <<'PY'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+text = p.read_text(encoding="utf-8")
+cleaned = re.sub(r"\n?# BEGIN racflow-exclude\n.*?# END racflow-exclude\n?", "\n", text, flags=re.S)
+p.write_text(cleaned.lstrip("\n"), encoding="utf-8")
+PY
+      echo "removed racflow exclude block from $exclude_file"
+    fi
+    return 0
+  fi
+
+  if [[ -d "$root/.git" ]]; then
+    mkdir -p "$root/.git/info"
+    touch "$exclude_file"
+    python3 - "$exclude_file" <<'PY'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+text = p.read_text(encoding="utf-8")
+block = "# BEGIN racflow-exclude\n.codegraph/\n# END racflow-exclude\n"
+if "# BEGIN racflow-exclude" in text:
+    updated = re.sub(r"# BEGIN racflow-exclude\n.*?# END racflow-exclude\n?", block, text, flags=re.S)
+else:
+    sep = "" if (not text or text.endswith("\n")) else "\n"
+    updated = text + sep + block
+p.write_text(updated, encoding="utf-8")
+PY
+    echo "excluded .codegraph/ in $exclude_file"
+  fi
+
+  if [[ "$skip_codegraph" -eq 0 ]]; then
+    if ! command -v codegraph >/dev/null 2>&1; then
+      echo "warn: codegraph CLI not found (install with: npm install -g @colbymchenry/codegraph)" >&2
+      return 1
+    fi
+    if [[ -d "$root/.codegraph" ]]; then
+      codegraph sync "$root"
+    else
+      codegraph init --yes --local-only "$root"
+    fi
+  fi
+}
+
+cmd_scan() {
+  local scan_script="$SKILLS_DIR/security-sast-fix/scripts/security-scan.sh"
+  if [[ ! -f "$scan_script" ]]; then
+    echo "error: security-scan.sh not found at $scan_script" >&2
+    exit 1
+  fi
+  exec bash "$scan_script" "$@"
+}
+
+cmd_check() {
+  if [[ $# -lt 1 || "$1" == "-h" || "$1" == "--help" ]]; then
+    cat <<'EOF'
+Usage: racflow check <slug-or-dir> [--stage spec|tasks|audit]
+
+Runs the Case D traceability gate. Resolves <slug> automatically in:
+  1. Direct directory path
+  2. External XDG workspace (<workspace>/features/<slug>)
+  3. Repo-local docs/features/<slug> or docs/docs/features/<slug>
+EOF
+    [[ $# -ge 1 ]] && return 0 || exit 2
+  fi
+
+  local arg="$1"
+  shift
+  local gate="$SKILLS_DIR/case-d/scripts/check-traceability.sh"
+  local feature_dir=""
+
+  if [[ -d "$arg" ]]; then
+    feature_dir="$arg"
+  else
+    local ws
+    ws="$(repo_workspace_dir ".")"
+    for cand in "$ws/features/$arg" "./docs/features/$arg" "./docs/docs/features/$arg"; do
+      if [[ -d "$cand" ]]; then
+        feature_dir="$cand"
+        break
+      fi
+    done
+  fi
+
+  if [[ -z "$feature_dir" ]]; then
+    echo "error: feature folder not found for '$arg' (checked external workspace and docs/features/)" >&2
+    exit 1
+  fi
+
+  exec bash "$gate" "$feature_dir" "$@"
+}
+
+cmd_claude() {
+  local mode_override=""
+  local pass_args=()
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --mode)
+        mode_override="${2:-}"
+        if [[ "$mode_override" != "repo-first" && "$mode_override" != "racflow-first" ]]; then
+          echo "error: --mode must be 'repo-first' or 'racflow-first'" >&2
+          exit 2
+        fi
+        shift 2
+        ;;
+      *)
+        pass_args+=("$1")
+        shift
+        ;;
+    esac
+  done
+
+  if ! command -v claude >/dev/null 2>&1; then
+    echo "error: 'claude' CLI not found in PATH" >&2
+    exit 1
+  fi
+  local ws active_mode mode_prompt
+  ws="$(repo_workspace_dir ".")"
+  mkdir -p "$ws"
+  active_mode="${mode_override:-$(resolve_mode ".")}"
+  export RACFLOW_WORKSPACE="$ws"
+  export RACFLOW_MODE="$active_mode"
+  export CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1
+
+  if [[ "$active_mode" == "repo-first" ]]; then
+    mode_prompt="ACTIVE RACFLOW MODE: repo-first. The current repository's existing codebase style, architecture, naming, formatting, linter/typechecker configs, folder layout, and docs ALWAYS take precedence over racflow conventions. Match the repo's style; never impose racflow's repo layout or markdown conventions onto this codebase."
+  else
+    mode_prompt="ACTIVE RACFLOW MODE: racflow-first. Full racflow conventions (docs layout, MARKDOWN_RULES.md, deprecated/ snapshots, Trust Pyramid defaults) apply unless explicitly overridden by the user."
+  fi
+
+  exec claude \
+    --plugin-dir "$PLUGIN_DIR" \
+    --append-system-prompt-file "$RULES_FILE" \
+    --append-system-prompt "$mode_prompt" \
+    "${pass_args[@]}"
+}
+
+cmd_prompt() {
+  local cat_mode=0 name=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --cat) cat_mode=1; shift ;;
+      -h|--help)
+        cat <<'EOF'
+Usage: racflow prompt [--cat] <planning|critical-plan-review|production-readiness-review|plan-template>
+EOF
+        return 0
+        ;;
+      *) name="$1"; shift ;;
+    esac
+  done
+
+  if [[ -z "$name" ]]; then
+    ls -1 "$PROMPTS_DIR"
+    return 0
+  fi
+
+  local file=""
+  for cand in "$PROMPTS_DIR/$name" "$PROMPTS_DIR/$name.md" "$PROMPTS_DIR/$name.html"; do
+    if [[ -f "$cand" ]]; then
+      file="$cand"
+      break
+    fi
+  done
+
+  if [[ -z "$file" ]]; then
+    echo "error: unknown prompt '$name'" >&2
+    exit 2
+  fi
+
+  if [[ "$cat_mode" -eq 1 ]]; then
+    cat "$file"
+  else
+    printf '%s\n' "$file"
+  fi
+}
+
+cmd_init() {
+  local init_script="$SCRIPTS_DIR/init-project.sh"
+  if [[ ! -f "$init_script" ]]; then
+    echo "error: init-project.sh not found at $init_script" >&2
+    exit 1
+  fi
+  exec bash "$init_script" "$@"
+}
+
+if [[ $# -lt 1 ]]; then
+  usage
+  exit 0
+fi
+
+cmd="$1"
+shift
+case "$cmd" in
+  attach) cmd_attach "$@" ;;
+  detach) cmd_detach "$@" ;;
+  status) cmd_status "$@" ;;
+  install) cmd_install "$@" ;;
+  uninstall) cmd_install "__uninstall__" "$@" ;;
+  doctor) cmd_doctor "$@" ;;
+  workspace) cmd_workspace "$@" ;;
+  mode) cmd_mode "$@" ;;
+  preset) cmd_preset "$@" ;;
+  index) cmd_index "$@" ;;
+  scan) cmd_scan "$@" ;;
+  check) cmd_check "$@" ;;
+  claude) cmd_claude "$@" ;;
+  prompt) cmd_prompt "$@" ;;
+  init) cmd_init "$@" ;;
+  version|--version|-v) printf 'racflow %s\n' "$RACFLOW_VERSION" ;;
+  -h|--help|help) usage ;;
+  *) echo "error: unknown command: $cmd" >&2; usage >&2; exit 2 ;;
+esac

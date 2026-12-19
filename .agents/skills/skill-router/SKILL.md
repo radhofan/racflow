@@ -10,7 +10,7 @@ racflow ships 84 skills. Only this router, `humanizer`, and `context7` sit in th
 ## 1. How to Load a Skill
 
 1. Pick the **single** best match from the index below. Add a second skill only when the task clearly needs both (e.g. a case skill plus one verification skill).
-2. Load it by reading its file with the Read tool: `<this skill's base directory>/../<name>/SKILL.md` (in a repo: `.agents/skills/<name>/SKILL.md`). The Skill tool refuses hidden skills, so do not call it for them.
+2. Load it by reading its file with the Read tool: `<this skill's base directory>/../<name>/SKILL.md` (packaged: `${RACFLOW_HOME:-/usr/share/racflow}/skills/<name>/SKILL.md`; stamped repo: `.agents/skills/<name>/SKILL.md`). The Skill tool refuses hidden skills, so do not call it for them.
 3. Inside a skill, read its `reference/`, `scripts/`, or `data/` files only when the SKILL.md tells you to for the current step. Never read `data/*.json` wholesale; the skill's scripts query them.
 4. If the file does not exist, that skill was not installed in this repo's bundle (`--bundle core`); carry on without it.
 5. Full text of the long workflow rules (Trust Pyramid, Case D steps, Case B/C contracts) is in `reference/workflow-rules.md`; read only the section you need.

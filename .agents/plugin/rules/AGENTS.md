@@ -1,1 +1,1 @@
-../../../template/AGENTS.md
+../../../rules/workflow-defaults.md

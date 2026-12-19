@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Use `/case-d` for architectural work: a new subsystem, more than 3 files, unnamed files, a schema migration, or a breaking contract change, where the user wants interactive alignment and approval gates. Prompts that say **"Case C Step N"** were written before the rename and mean **Case D Step N**.
 
-Each feature lives in `<docs>/features/<slug>/` (`docs`, or `docs/docs` in Kedro repos, or `~/.local/share/radhofan-workflow/workspaces/<repo>/features/<slug>/` in stealth mode). Copy the files from `<docs>/features/_template/`.
+Each feature lives in an external XDG workspace created by `racflow workspace init <slug>` (`~/.local/state/racflow/workspaces/<repo-id>/features/<slug>/`, leaving **0 files** in the target repo), or `<docs>/features/<slug>/` if the repo already tracks `docs/features/`. Copy templates from `_template/` (handled automatically by `racflow workspace init <slug>`).
 
 ## Non-Negotiable Rules
 
@@ -17,8 +17,9 @@ Each feature lives in `<docs>/features/<slug>/` (`docs`, or `docs/docs` in Kedro
 3. **The gate is the judge.** Run the traceability gate at the end of Steps 2, 3b, 4, every Step 5 ticket, and Step 6. A step **cannot hand off while the gate fails**:
 
    ```bash
-   bash .agents/skills/case-d/scripts/check-traceability.sh <docs>/features/<slug>               # auto: spec or tasks
-   bash .agents/skills/case-d/scripts/check-traceability.sh <docs>/features/<slug> --stage audit # Step 6
+   racflow check <slug>               # auto: spec or tasks (resolves external workspace or docs/features/)
+   racflow check <slug> --stage audit # Step 6
+   # Fallback without CLI: bash .agents/skills/case-d/scripts/check-traceability.sh <feature-dir>
    ```
 
    Paste its literal output in the step's reply.

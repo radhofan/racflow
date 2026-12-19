@@ -1,0 +1,23 @@
+# Maintainer: Radhofan
+pkgname=racflow
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Zero-touch Trust-Pyramid AI coding workflow CLI, skills, rules, and 3-tier verification toolkit"
+arch=('any')
+url="https://github.com/radhofan/racflow"
+license=('MIT')
+depends=('bash' 'python' 'git')
+optdepends=(
+  'semgrep: Tier 1 SAST scanner'
+  'osv-scanner: Tier 1 SCA dependency scanner'
+  'gitleaks: Tier 1 secret scanner'
+  'nodejs: required for @colbymchenry/codegraph CLI'
+)
+source=()
+sha256sums=()
+
+package() {
+  cd "${startdir}/.."
+  make install DESTDIR="${pkgdir}" PREFIX="/usr"
+  install -Dm644 docs/THIRD_PARTY_NOTICES.md "${pkgdir}/usr/share/licenses/${pkgname}/THIRD_PARTY_NOTICES.md"
+}

@@ -21,6 +21,12 @@ REQUIRED_FILES=(
   "CLAUDE.md"
   "MARKDOWN_RULES.md"
   "README.md"
+  "Makefile"
+  "bin/racflow"
+  "rules/workflow-defaults.md"
+  "packaging/PKGBUILD"
+  "packaging/nfpm.yaml"
+  "packaging/build-packages.sh"
   ".claude-plugin/plugin.json"
   ".agents/plugin/plugin.json"
   ".agents/plugin/.claude-plugin/plugin.json"
@@ -75,6 +81,7 @@ REQUIRED_FILES=(
   "docs/SKILLS.md"
   "docs/SECURITY.md"
   "docs/REMOTE_USAGE.md"
+  "docs/TUTORIAL.md"
   "docs/README_GUIDE.md"
   "docs/ENFORCEMENT.md"
   "docs/THIRD_PARTY_NOTICES.md"
@@ -106,7 +113,7 @@ check_symlink() {
 
 check_symlink ".claude/skills" "../.agents/skills"
 check_symlink ".agents/plugin/skills" "../skills"
-check_symlink ".agents/plugin/rules/AGENTS.md" "../../../template/AGENTS.md"
+check_symlink ".agents/plugin/rules/AGENTS.md" "../../../rules/workflow-defaults.md"
 
 # 3. Validate every SKILL.md frontmatter (name + description)
 skill_count=0
@@ -147,7 +154,7 @@ while IFS= read -r -d '' f; do
 done < <(find "$REPO_ROOT" -maxdepth 1 -name '*.md' -print0)
 while IFS= read -r -d '' f; do
   MD_FILES+=("$f")
-done < <(find "$REPO_ROOT/docs" "$REPO_ROOT/presets" "$REPO_ROOT/prompts" "$REPO_ROOT/template" -name '*.md' -print0)
+done < <(find "$REPO_ROOT/docs" "$REPO_ROOT/presets" "$REPO_ROOT/prompts" "$REPO_ROOT/rules" "$REPO_ROOT/template" -name '*.md' -print0)
 
 md_checked=0
 for f in "${MD_FILES[@]}"; do
@@ -230,7 +237,7 @@ done
 pass "validated JSON files & plugin manifests"
 
 # 7. Validate shell scripts syntax
-for sf in "$REPO_ROOT/scripts"/*.sh "$REPO_ROOT/.agents/skills/case-d/scripts/check-traceability.sh" "$REPO_ROOT/.agents/skills/security-sast-fix/scripts/security-scan.sh" "$REPO_ROOT/enforcement/block-git-writes.sh" "$REPO_ROOT/enforcement/pre-commit"; do
+for sf in "$REPO_ROOT/bin/racflow" "$REPO_ROOT/packaging/build-packages.sh" "$REPO_ROOT/scripts"/*.sh "$REPO_ROOT/.agents/skills/case-d/scripts/check-traceability.sh" "$REPO_ROOT/.agents/skills/security-sast-fix/scripts/security-scan.sh" "$REPO_ROOT/enforcement/block-git-writes.sh" "$REPO_ROOT/enforcement/pre-commit"; do
   bash -n "$sf" || fail "bash syntax error in $sf"
 done
 pass "validated shell scripts with bash -n"
@@ -241,6 +248,43 @@ if bash "$REPO_ROOT/scripts/test-traceability.sh" >/dev/null 2>&1 \
   pass "Case D traceability gate tests & _template check"
 else
   fail "Case D traceability gate tests or _template check failed"
+fi
+
+# 7c. Staged Linux package install + zero-repo-footprint CLI smoke test
+PKG_TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/racflow-pkg.XXXXXX")"
+trap 'rm -rf "$PKG_TEST_DIR"' EXIT
+SAMPLE_REPO="$PKG_TEST_DIR/oss-fork"
+FAKE_HOME="$PKG_TEST_DIR/home"
+STAGE_ROOT="$PKG_TEST_DIR/stage"
+mkdir -p "$SAMPLE_REPO/.git/info" "$FAKE_HOME"
+if make -C "$REPO_ROOT" install DESTDIR="$STAGE_ROOT" PREFIX="/usr" >/dev/null 2>&1; then
+  RACFLOW_BIN="$STAGE_ROOT/usr/bin/racflow"
+  if HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" doctor >/dev/null 2>&1 \
+    && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" status "$SAMPLE_REPO" | grep -q '^state:.*detached$' \
+    && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" attach --skip-codegraph "$SAMPLE_REPO" >/dev/null 2>&1 \
+    && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" status "$SAMPLE_REPO" | grep -q '^state:.*attached$' \
+    && [[ -L "$SAMPLE_REPO/.agents/skills" && -L "$SAMPLE_REPO/.claude/skills" && -f "$SAMPLE_REPO/CLAUDE.local.md" ]] \
+    && grep -q 'ACTIVE RACFLOW MODE.*repo-first' "$SAMPLE_REPO/CLAUDE.local.md" \
+    && grep -q '^\.agents/skills$' "$SAMPLE_REPO/.git/info/exclude" \
+    && grep -q '^\.codegraph/$' "$SAMPLE_REPO/.git/info/exclude" \
+    && [[ "$(HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" mode "$SAMPLE_REPO")" == "repo-first" ]] \
+    && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" mode racflow-first "$SAMPLE_REPO" >/dev/null 2>&1 \
+    && grep -q 'ACTIVE RACFLOW MODE.*racflow-first' "$SAMPLE_REPO/CLAUDE.local.md" \
+    && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" mode clear "$SAMPLE_REPO" >/dev/null 2>&1 \
+    && [[ "$(HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" mode "$SAMPLE_REPO")" == "repo-first" ]] \
+    && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" workspace init demo-feature "$SAMPLE_REPO" >/dev/null 2>&1 \
+    && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" preset set nextjs-shadcn "$SAMPLE_REPO" >/dev/null 2>&1 \
+    && (cd "$SAMPLE_REPO" && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" check demo-feature >/dev/null 2>&1) \
+    && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" detach "$SAMPLE_REPO" >/dev/null 2>&1 \
+    && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" status "$SAMPLE_REPO" | grep -q '^state:.*detached$' \
+    && ! grep -q '# BEGIN racflow-exclude' "$SAMPLE_REPO/.git/info/exclude" \
+    && [[ -z "$(find "$SAMPLE_REPO" -mindepth 1 -maxdepth 2 ! -path "$SAMPLE_REPO/.git" ! -path "$SAMPLE_REPO/.git/*")" ]]; then
+    pass "staged Linux package install & attach/detach zero-footprint lifecycle test"
+  else
+    fail "staged Linux package attach/detach lifecycle test failed"
+  fi
+else
+  fail "make install DESTDIR staging failed"
 fi
 
 # 8. Ensure no .env secrets accidentally exist
