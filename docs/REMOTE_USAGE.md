@@ -52,24 +52,25 @@ After installing the package, activate `racflow` only inside the repositories yo
 
 | Command | What it does |
 |---|---|
-| `racflow attach [--mode repo-first\|racflow-first] [--preset <p>]` | Attaches `racflow` to this repo only (live symlinks + `CLAUDE.local.md` hidden in `.git/info/exclude`, 0 git noise) |
+| `racflow --help` | Lists and explains all commands (run `racflow <command> --help` for flags) |
+| `racflow attach [--mode remote-first\|racflow-first] [--preset <p>]` | Attaches `racflow` to this repo only (live symlinks + `CLAUDE.local.md` hidden in `.git/info/exclude`, 0 git noise) |
 | `racflow detach [--purge]` | Cleanly removes all injected links, `CLAUDE.local.md`, and `.git/info/exclude` block (0 leftover files) |
 | `racflow status [--all]` | Shows attached/detached state, active mode, preset, and workspace (`--all` lists all attached repos) |
 | `racflow doctor` | Verifies `RACFLOW_HOME`, skill count, plugin, rules, and installed verification tools |
-| `racflow workspace [path\|init <slug>\|list]` | Resolves or scaffolds Case D feature folders in `~/.local/state/racflow/workspaces/<repo-id>/features/<slug>/` |
-| `racflow mode [repo-first\|racflow-first\|get\|clear] [--global]` | Controls style precedence (`repo-first` default: current codebase style always precedes `racflow`) |
+| `racflow mode [remote-first\|racflow-first\|get\|clear] [--global]` | Controls style precedence (`remote-first` default: current codebase style always precedes `racflow`) |
 | `racflow preset [list\|set <name>\|get\|show\|clear]` | Binds a stack preset (`nextjs-shadcn`, `flutter-mvvm`, `python-kedro-ml`, `react-vite-ts`) externally in `profile.json` |
-| `racflow index [--unindex] [repo]` | Initializes/syncs CodeGraph (`.codegraph/`) and hides it in `.git/info/exclude` (`.gitignore` untouched) |
-| `racflow scan [path] [--tool ...]` | Runs Tier 1 security scanners (`Semgrep`, `CodeQL` in `/tmp/`, `OSV-Scanner`, `Gitleaks`) |
-| `racflow check <slug> [--stage spec\|tasks\|audit]` | Runs the Case D traceability gate against the external workspace or repo `docs/features/<slug>` |
 | `racflow claude [args...]` | Launches Claude Code with `--plugin-dir` and `--append-system-prompt-file` mounted externally |
-| `racflow prompt [--cat] <name>` | Prints path or contents of packaged review/planning prompts |
+| `racflow workspace [path\|init <slug>\|list]` | *Agent-automated:* resolves or scaffolds Case D feature folders in `~/.local/state/racflow/workspaces/<repo-id>/features/<slug>/` |
+| `racflow index [--unindex] [repo]` | *Agent-automated:* initializes/syncs CodeGraph (`.codegraph/`) and hides it in `.git/info/exclude` (`.gitignore` untouched) |
+| `racflow scan [path] [--tool ...]` | *Agent-automated:* runs Tier 1 security scanners (`Semgrep`, `CodeQL` in `/tmp/`, `OSV-Scanner`, `Gitleaks`) |
+| `racflow check <slug> [--stage spec\|tasks\|audit]` | *Agent-automated:* runs the Case D traceability gate against the external workspace or repo `docs/features/<slug>` |
+| `racflow prompt [--cat] <name>` | *Agent-automated:* prints path or contents of packaged review/planning prompts |
 
 ## Harness Discovery and Precedence
 
 ### 1. Antigravity, Codex CLI, Gemini CLI, and Cursor
 
-`racflow attach` symlinks packaged skills into `.agents/skills` (without overwriting existing repo skills) and hides the links in `.git/info/exclude`. In `repo-first` mode (default), the target repository's own rules and conventions always take precedence on conflicts.
+`racflow attach` symlinks packaged skills into `.agents/skills` (without overwriting existing repo skills) and hides the links in `.git/info/exclude`. In `remote-first` mode (default), the target repository's own rules and conventions always take precedence on conflicts.
 
 ### 2. Claude Code
 

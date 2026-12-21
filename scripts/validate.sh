@@ -151,7 +151,7 @@ SENTINEL='<!-- *Note for AI Agents: Read AGENTS.md first before reading this or 
 MD_FILES=()
 while IFS= read -r -d '' f; do
   MD_FILES+=("$f")
-done < <(find "$REPO_ROOT" -maxdepth 1 -name '*.md' -print0)
+done < <(find "$REPO_ROOT" -maxdepth 1 -name '*.md' ! -name 'CLAUDE.local.md' -print0)
 while IFS= read -r -d '' f; do
   MD_FILES+=("$f")
 done < <(find "$REPO_ROOT/docs" "$REPO_ROOT/presets" "$REPO_ROOT/prompts" "$REPO_ROOT/rules" "$REPO_ROOT/template" -name '*.md' -print0)
@@ -264,14 +264,14 @@ if make -C "$REPO_ROOT" install DESTDIR="$STAGE_ROOT" PREFIX="/usr" >/dev/null 2
     && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" attach --skip-codegraph "$SAMPLE_REPO" >/dev/null 2>&1 \
     && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" status "$SAMPLE_REPO" | grep -q '^state:.*attached$' \
     && [[ -L "$SAMPLE_REPO/.agents/skills" && -L "$SAMPLE_REPO/.claude/skills" && -f "$SAMPLE_REPO/CLAUDE.local.md" ]] \
-    && grep -q 'ACTIVE RACFLOW MODE.*repo-first' "$SAMPLE_REPO/CLAUDE.local.md" \
+    && grep -q 'ACTIVE RACFLOW MODE.*remote-first' "$SAMPLE_REPO/CLAUDE.local.md" \
     && grep -q '^\.agents/skills$' "$SAMPLE_REPO/.git/info/exclude" \
     && grep -q '^\.codegraph/$' "$SAMPLE_REPO/.git/info/exclude" \
-    && [[ "$(HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" mode "$SAMPLE_REPO")" == "repo-first" ]] \
+    && [[ "$(HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" mode "$SAMPLE_REPO")" == "remote-first" ]] \
     && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" mode racflow-first "$SAMPLE_REPO" >/dev/null 2>&1 \
     && grep -q 'ACTIVE RACFLOW MODE.*racflow-first' "$SAMPLE_REPO/CLAUDE.local.md" \
     && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" mode clear "$SAMPLE_REPO" >/dev/null 2>&1 \
-    && [[ "$(HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" mode "$SAMPLE_REPO")" == "repo-first" ]] \
+    && [[ "$(HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" mode "$SAMPLE_REPO")" == "remote-first" ]] \
     && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" workspace init demo-feature "$SAMPLE_REPO" >/dev/null 2>&1 \
     && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" preset set nextjs-shadcn "$SAMPLE_REPO" >/dev/null 2>&1 \
     && (cd "$SAMPLE_REPO" && HOME="$FAKE_HOME" XDG_STATE_HOME="$FAKE_HOME/.local/state" XDG_CONFIG_HOME="$FAKE_HOME/.config" "$RACFLOW_BIN" check demo-feature >/dev/null 2>&1) \

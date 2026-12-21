@@ -31,7 +31,7 @@ Read only the documents needed for the task. Do not assume files under `docs/` a
 - `docs/WORKFLOW.md` for the unified Trust-Pyramid engineering flow (lifecycle routing, Matt Pocock's flow, Poteto playbooks, three-stage review, and context hygiene).
 - `docs/SKILLS.md` for the full 84-skill catalog, invocation rules, and skill authoring guidelines.
 - `docs/SECURITY.md` for the 3-tier verification & security stack (Semgrep, CodeQL, OSV-Scanner, Gitleaks, PBT, Schemathesis/Playwright/Nuclei, Quint/CrossHair/Z3, Mutation testing).
-- `docs/TUTORIAL.md` for the step-by-step global Linux install, repo usage, and `racflow mode` (`repo-first` / `racflow-first`) tutorial.
+- `docs/TUTORIAL.md` for the step-by-step global Linux install, repo usage, and `racflow mode` (`remote-first` / `racflow-first`) tutorial.
 - `docs/REMOTE_USAGE.md` for global Linux package layout, `racflow attach` / `racflow detach`, and CLI reference.
 - `docs/README_GUIDE.md` for how to build 30k-star Landing Page `README.md` files with custom graphics.
 - `docs/ENFORCEMENT.md` for optional tool deny rules, hooks, and read-only git enforcement.

@@ -54,7 +54,7 @@ racflow attach
 
 What `racflow attach` does:
 
-1. Activates **`repo-first`** mode by default — the target repository's existing codebase style, architecture, naming, formatting, linter/typechecker configs, folder layout, and docs **always precede `racflow`**.
+1. Activates **`remote-first`** mode by default — the target repository's existing codebase style, architecture, naming, formatting, linter/typechecker configs, folder layout, and docs **always precede `racflow`**.
 2. Symlinks packaged skills into `.agents/skills` and `.claude/skills` (never overwriting existing repo skills) and writes a private `CLAUDE.local.md` so Antigravity, Claude Code, Codex, Gemini CLI, and Cursor discover `racflow` **only in this repo**.
 3. Hides every injected path + `.codegraph/` inside **`.git/info/exclude`** (Git's private per-clone ignore file — `.gitignore` is untouched and `git status` stays 100% clean).
 4. Initializes local CodeGraph (pass `--skip-codegraph` to skip).
@@ -62,7 +62,7 @@ What `racflow attach` does:
 Attach with explicit mode or stack preset:
 
 ```bash
-racflow attach --mode repo-first
+racflow attach --mode remote-first
 racflow attach --mode racflow-first --preset nextjs-shadcn
 ```
 
@@ -78,28 +78,16 @@ racflow status --all    # List every currently attached repo on this machine
 ### 2. Switch Style Precedence Mode Anytime
 
 ```bash
-racflow mode                        # Show active mode (default: repo-first)
-racflow mode repo-first             # Current codebase style always precedes racflow
+racflow mode                        # Show active mode (default: remote-first)
+racflow mode remote-first           # Current codebase style always precedes racflow
 racflow mode racflow-first          # Full racflow conventions precede (personal repos)
-racflow mode repo-first --global    # Set global default across all repos
+racflow mode remote-first --global  # Set global default across all repos
 racflow mode clear                  # Remove per-repo override
 ```
 
-## Step 4: Daily Capabilities (0 Tracked Files in Repo)
+## Step 4: Detach Cleanly (`racflow detach`)
 
-```bash
-# External Case D feature workspace (in ~/.local/state/racflow/workspaces/<repo-id>/)
-racflow workspace init fix-oauth-pkce
-racflow check fix-oauth-pkce
-
-# Tier 1 security scan (Semgrep, CodeQL in /tmp/, OSV-Scanner, Gitleaks)
-racflow scan .
-
-# Launch Claude Code with explicit mode override
-racflow claude --mode repo-first
-```
-
-## Step 5: Detach Cleanly (`racflow detach`)
+Once attached, AI agents automatically run external workspaces (`racflow workspace`), CodeGraph indexing (`racflow index`), Tier 1 security scans (`racflow scan`), and Case D traceability gates (`racflow check`) as needed. Run `racflow --help` anytime to list and explain every command.
 
 When you finish working on a repo (or want to turn `racflow` off for it):
 

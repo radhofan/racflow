@@ -43,21 +43,19 @@ sudo make install PREFIX=/usr
 # Arch Linux: (cd packaging && makepkg -si)
 # Tarball / .deb / .rpm: make dist
 
-# 2. Attach only to repos where you want racflow (hidden in .git/info/exclude, 0 git status noise)
+# 2. Attach to any repo where you want racflow (hidden in .git/info/exclude, 0 git status noise)
 cd /path/to/any-repo
-racflow attach                      # Default: repo-first (current codebase style always wins)
+racflow attach                      # Default: remote-first (current codebase style always wins)
 racflow status                      # Check attached/detached state, mode, workspace
 
-# 3. Switch mode or use external tools (0 files tracked in target repo)
-racflow mode repo-first             # Repo style > racflow (default; OSS forks & teams)
-racflow mode racflow-first          # Racflow conventions > repo (personal repos)
-racflow workspace init my-feature   # External Case D workspace in ~/.local/state/racflow/
-racflow scan .                      # Tier 1 security scan (Semgrep/CodeQL/OSV/Gitleaks)
-racflow check my-feature            # Case D traceability gate
-
-# 4. Detach cleanly anytime (0 leftover files)
+# 3. Detach cleanly anytime (0 leftover files)
 racflow detach
+
+# See all commands and explanations
+racflow --help
 ```
+
+Once attached, AI agents handle workspaces (`racflow workspace`), CodeGraph indexing (`racflow index`), Tier 1 security scans (`racflow scan`), and Case D traceability gates (`racflow check`) automatically.
 
 > [!TIP]
 > Inside any repo, pick your flow with **`/case-a`** (Quick), **`/case-b`** (Fast Ship, alias `/fast-ship`), **`/case-c`** (Propose & Fix), or **`/case-d`** (Architectural, Step 0–7) — or type **`/im-lost`** anytime to auto-detect your exact next step and get a copy-paste prompt.
@@ -133,8 +131,9 @@ Install `racflow` once as a Linux package (`/usr/bin/racflow` + `/usr/share/racf
 | Step | Command | Effect |
 |---|---|---|
 | **1. Install** | `sudo make install PREFIX=/usr` *(or `make install PREFIX="$HOME/.local"`)* | Installs `racflow` globally; stays inactive in unattached repos |
-| **2. Attach** | `racflow attach [--mode repo-first\|racflow-first] [--preset <p>]` | Links skills, `CLAUDE.local.md`, and `.codegraph/` hidden in `.git/info/exclude` |
+| **2. Attach** | `racflow attach [--mode remote-first\|racflow-first] [--preset <p>]` | Links skills, `CLAUDE.local.md`, and `.codegraph/` hidden in `.git/info/exclude` |
 | **3. Detach** | `racflow detach` | Removes injected links and `.git/info/exclude` entries |
+| **Help** | `racflow --help` | Lists and explains every CLI command |
 
 Case D specs, plans, tickets, and stack preset bindings live outside target repositories at `~/.local/state/racflow/workspaces/<repo-id>/`. See [docs/TUTORIAL.md](docs/TUTORIAL.md) and [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md).
 
@@ -147,7 +146,7 @@ Verified against repository history and active implementation — full ledger in
 - [x] **Lauren Tan (`@poteto`) Integration:** inverted Trust Pyramid, `/poteto-mode`, `/how`, `/why`, `/architect`, `/arena`, `/unslop`, `/blast-radius`, `/interrogate`, `benchmark-checklist`, and `/meditate`.
 - [x] **3-Tier Verification & Security Stack:** `Semgrep`, `CodeQL`, `OSV-Scanner`, `Gitleaks`, Cloudflare `security-audit`, PBT (`fast-check`/`Hypothesis`/`glados`), Dynamic/API fuzzing (`Schemathesis`/`Playwright`/`Nuclei`), Lightweight Formal (`Quint`/`CrossHair`/Z3), and diff-scoped Mutation Testing.
 - [x] **Navigation, Presets, Guardrails & Standards:** auto-synced CodeGraph (`.codegraph/`), 4 stack presets (`flutter-mvvm`, `nextjs-shadcn`, `python-kedro-ml`, `react-vite-ts`), `ui-ux-pro-max` + `impeccable`, read-only git enforcement hooks, and mandatory **Conventional Commits v1.0.0**.
-- [x] **Global Linux Install & Attach/Detach:** Linux package (`/usr/bin/racflow` + `/usr/share/racflow/`), inert-by-default global install, `racflow attach` / `racflow detach` via `.git/info/exclude`, `repo-first` / `racflow-first` precedence modes, and external XDG workspaces.
+- [x] **Global Linux Install & Attach/Detach:** Linux package (`/usr/bin/racflow` + `/usr/share/racflow/`), inert-by-default global install, `racflow attach` / `racflow detach` via `.git/info/exclude`, `remote-first` / `racflow-first` precedence modes, and external XDG workspaces.
 - [ ] **Agent Orchestration:** autonomous multi-agent task scheduling, model-to-role routing, isolated parallel execution lanes, live event queues, and a supervision UI (e.g. `poteto/noodle` / Paperclip-style orchestrator respecting Radhofan safety gates).
 - [ ] **Software Factory:** end-to-end automated ticket-to-PR pipelines connecting issue trackers, unattended build + Tier 1–3 verification runners, continuous code-gardening loops, and factory observability/cost telemetry.
 

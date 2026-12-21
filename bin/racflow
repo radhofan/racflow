@@ -71,23 +71,22 @@ racflow $RACFLOW_VERSION — Zero-touch Trust-Pyramid AI coding workflow CLI
 
 Usage: racflow <command> [options]
 
-Commands:
+User Commands:
   attach        Attach racflow to current repo (zero git noise via .git/info/exclude)
   detach        Detach racflow cleanly from current repo (0 leftover files)
   status        Show attach/detach state, active mode, and workspace (--all lists all)
-  mode          Get or set style precedence mode: repo-first (default) or racflow-first
-  workspace     Manage external XDG per-repo workspaces (features/, specs, plans, tickets)
+  mode          Get or set style precedence mode: remote-first (default) or racflow-first
   preset        Bind or inspect stack presets per repo without touching target AGENTS.md
+  claude        Launch Claude Code with racflow mounted externally (0 files in target repo)
+  doctor        Verify package installation, harnesses, and verification tools
+  version       Print racflow version
+
+Agent-Automated Commands (agents run these automatically; you do not need to run them manually):
+  workspace     Manage external XDG per-repo workspaces (features/, specs, plans, tickets)
   index         Init/sync CodeGraph and hide .codegraph/ in .git/info/exclude
   scan          Run 3-tier security scanners (Semgrep, CodeQL, OSV-Scanner, Gitleaks)
   check         Run Case D traceability gate against an external or repo feature folder
-  claude        Launch Claude Code with racflow mounted externally (0 files in target repo)
   prompt        Print path or content of packaged review/planning prompts
-  doctor        Verify package installation, harnesses, and verification tools
-  install       Optional: register racflow globally across all repos at user scope
-  uninstall     Remove global user-scope registrations
-  init          Optional: stamp template files into your own repository
-  version       Print racflow version
 
 Run 'racflow <command> --help' for command options.
 EOF
@@ -123,7 +122,7 @@ write_attached_local_md() {
     return 1
   fi
   local mode_note preset_line=""
-  if [[ "$mode" == "repo-first" ]]; then
+  if [[ "$mode" == "remote-first" ]]; then
     mode_note="The current repository's existing codebase style, architecture, naming, formatting, linter/typechecker configs, folder layout, and docs ALWAYS take precedence over racflow conventions. Match the repo's style; never impose racflow's repo layout or markdown conventions onto this codebase."
   else
     mode_note="Full racflow conventions (docs layout, MARKDOWN_RULES.md, deprecated/ snapshots, Trust Pyramid defaults) apply unless explicitly overridden by the user."
@@ -138,6 +137,7 @@ write_attached_local_md() {
 - **ACTIVE RACFLOW MODE:** \`$mode\` — $mode_note
 - Universal workflow defaults: \`$RULES_FILE\`
 - External Case D workspace (0 files in this repo): \`$ws\`
+- Automation: run \`racflow workspace init <slug>\`, \`racflow scan .\`, \`racflow check <slug>\`, and \`racflow index\` automatically yourself when needed — never ask the user to run them manually.
 ${preset_line}
 EOF
   return 0
@@ -186,7 +186,7 @@ Attaches racflow to a single repository without bleeding into other repos and
 with ZERO git status noise (all injected paths are hidden in .git/info/exclude).
 
 Options:
-  --mode <mode>     repo-first (default) or racflow-first
+  --mode <mode>     remote-first (default) or racflow-first
   --preset <name>   Bind stack preset (flutter-mvvm, nextjs-shadcn, python-kedro-ml, react-vite-ts)
   --skip-codegraph  Skip CodeGraph init/sync
   --dry-run         Preview actions without modifying files
@@ -198,8 +198,8 @@ EOF
     esac
   done
 
-  if [[ -n "$mode_arg" && "$mode_arg" != "repo-first" && "$mode_arg" != "racflow-first" ]]; then
-    echo "error: --mode must be 'repo-first' or 'racflow-first'" >&2
+  if [[ -n "$mode_arg" && "$mode_arg" != "remote-first" && "$mode_arg" != "racflow-first" ]]; then
+    echo "error: --mode must be 'remote-first' or 'racflow-first'" >&2
     exit 2
   fi
   if [[ -n "$preset_arg" && ! -f "$PRESETS_DIR/$preset_arg.md" ]]; then
@@ -397,7 +397,7 @@ EOF
 import json, sys
 d = json.load(open(sys.argv[1], encoding="utf-8"))
 if d.get("attached"):
-    print(f"attached\t{d.get('mode','repo-first')}\t{d.get('repo_root','?')}")
+    print(f"attached\t{d.get('mode','remote-first')}\t{d.get('repo_root','?')}")
 PY
 )"
         if [[ -n "$line" ]]; then
@@ -701,12 +701,12 @@ for path_str in sys.argv[1:]:
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
             mode = data.get("mode")
-            if mode in ("repo-first", "racflow-first"):
+            if mode in ("remote-first", "racflow-first"):
                 print(mode)
                 sys.exit(0)
         except Exception:
             pass
-print("repo-first")
+print("remote-first")
 PY
 }
 
@@ -718,25 +718,25 @@ cmd_mode() {
       --repo|-r) scope="repo"; shift ;;
       -h|--help)
         cat <<'EOF'
-Usage: racflow mode [repo-first|racflow-first|get|clear] [--global] [repo-dir]
+Usage: racflow mode [remote-first|racflow-first|get|clear] [--global] [repo-dir]
 
 Controls whether the current repository's codebase style precedes racflow defaults.
 
 Modes:
-  repo-first      (DEFAULT) Current repo's code style, conventions, formatting,
+  remote-first    (DEFAULT) Current repo's code style, conventions, formatting,
                   folder layout, and docs always precede racflow.
   racflow-first   Full racflow conventions take precedence (for personal repos).
 
 Examples:
   racflow mode                        # Show active mode for current repo
-  racflow mode repo-first             # Repo style always wins (current repo)
+  racflow mode remote-first           # Repo style always wins (current repo)
   racflow mode racflow-first          # Racflow conventions win (current repo)
-  racflow mode repo-first --global    # Set global default across all repos
+  racflow mode remote-first --global  # Set global default across all repos
   racflow mode clear                  # Remove per-repo override (use global/default)
 EOF
         return 0
         ;;
-      repo-first|racflow-first)
+      remote-first|racflow-first)
         action="set"
         value="$1"
         shift
@@ -1018,8 +1018,8 @@ cmd_claude() {
     case "$1" in
       --mode)
         mode_override="${2:-}"
-        if [[ "$mode_override" != "repo-first" && "$mode_override" != "racflow-first" ]]; then
-          echo "error: --mode must be 'repo-first' or 'racflow-first'" >&2
+        if [[ "$mode_override" != "remote-first" && "$mode_override" != "racflow-first" ]]; then
+          echo "error: --mode must be 'remote-first' or 'racflow-first'" >&2
           exit 2
         fi
         shift 2
@@ -1043,8 +1043,8 @@ cmd_claude() {
   export RACFLOW_MODE="$active_mode"
   export CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1
 
-  if [[ "$active_mode" == "repo-first" ]]; then
-    mode_prompt="ACTIVE RACFLOW MODE: repo-first. The current repository's existing codebase style, architecture, naming, formatting, linter/typechecker configs, folder layout, and docs ALWAYS take precedence over racflow conventions. Match the repo's style; never impose racflow's repo layout or markdown conventions onto this codebase."
+  if [[ "$active_mode" == "remote-first" ]]; then
+    mode_prompt="ACTIVE RACFLOW MODE: remote-first. The current repository's existing codebase style, architecture, naming, formatting, linter/typechecker configs, folder layout, and docs ALWAYS take precedence over racflow conventions. Match the repo's style; never impose racflow's repo layout or markdown conventions onto this codebase."
   else
     mode_prompt="ACTIVE RACFLOW MODE: racflow-first. Full racflow conventions (docs layout, MARKDOWN_RULES.md, deprecated/ snapshots, Trust Pyramid defaults) apply unless explicitly overridden by the user."
   fi

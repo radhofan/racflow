@@ -4,9 +4,9 @@
 
 Packaged zero-touch workflow rules for any repository.
 
-### 1. Precedence Mode (`repo-first` Default)
+### 1. Precedence Mode (`remote-first` Default)
 
-- **Default (`repo-first`):** The current repository's existing codebase style, architecture, naming, formatting, linters, folder layout, commit/PR guidelines, `CONTRIBUTING.md`, `AGENTS.md`, and `CLAUDE.md` **ALWAYS take precedence over `racflow`**. Mirror the existing codebase; never impose `racflow`'s own repo conventions (`docs/` layout, `MARKDOWN_RULES.md`, `deprecated/` snapshots) onto an existing team or open-source repository.
+- **Default (`remote-first`):** The current repository's existing codebase style, architecture, naming, formatting, linters, folder layout, commit/PR guidelines, `CONTRIBUTING.md`, `AGENTS.md`, and `CLAUDE.md` **ALWAYS take precedence over `racflow`**. Mirror the existing codebase; never impose `racflow`'s own repo conventions (`docs/` layout, `MARKDOWN_RULES.md`, `deprecated/` snapshots) onto an existing team or open-source repository.
 - **Override (`racflow-first`):** Only apply `racflow`'s full repo layout and doc conventions when the user explicitly sets `racflow mode racflow-first` (for personal/greenfield repos).
 - Check active mode via `racflow mode` (stored in `${XDG_STATE_HOME:-$HOME/.local/state}/racflow/workspaces/<repo-id>/profile.json` or `${XDG_CONFIG_HOME:-$HOME/.config}/racflow/config.json`).
 - Non-negotiable safety floor in every mode: read-only git, NEVER RESTORE, never print or commit secrets.
@@ -23,7 +23,8 @@ Full detail of the long rules (Trust Pyramid, Case D steps, Case B/C contracts):
 
 ### 3. Zero-Touch Repo Discipline
 
-- Do NOT create `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, or `docs/features/` inside a coworker, team, or open-source repository unless the user explicitly asks to commit them.
+- Do NOT create `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, or `docs/features/` inside a team or open-source repository unless the user explicitly asks to commit them.
+- Run `racflow workspace init <slug>`, `racflow scan .`, `racflow check <slug>`, and `racflow index` automatically yourself whenever Case D, CodeGraph indexing, or Tier 1 security verification applies — never ask the user to run these commands manually.
 - Store personal Case D workspaces, feature specs, plans, tickets, and stack preset bindings in the external XDG workspace resolved by `racflow workspace` (`${XDG_STATE_HOME:-$HOME/.local/state}/racflow/workspaces/<repo-id>/`).
 - If a repository already has a tracked `docs/features/` directory, use it; otherwise default to `racflow workspace init <slug>`.
 
