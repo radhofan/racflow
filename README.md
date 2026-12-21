@@ -22,7 +22,7 @@
   <a href="#idea-to-ship-workflow">Workflow</a> &nbsp;·&nbsp;
   <a href="#whats-inside-the-box">What's Inside</a> &nbsp;·&nbsp;
   <a href="#3-tier-verification-stack">Verification</a> &nbsp;·&nbsp;
-  <a href="#coworker-safe-mode">Coworker-Safe Mode</a> &nbsp;·&nbsp;
+  <a href="#global-install--attach">Install &amp; Attach</a> &nbsp;·&nbsp;
   <a href="#roadmap">Roadmap</a>
 </p>
 
@@ -126,17 +126,17 @@ bash .agents/skills/security-sast-fix/scripts/security-scan.sh .
 # Or target one category: --tool sast | sca | secrets | semgrep | codeql | osv | gitleaks
 ```
 
-## Coworker-Safe Mode
+## Global Install & Attach
 
-There is **one** way to install and use `racflow`: install it once globally as a Linux package (`/usr/bin/racflow` + `/usr/share/racflow/` or `~/.local/`), then attach or detach per repository with **0 tracked files** and **0 `git status` noise**:
+Install `racflow` once as a Linux package (`/usr/bin/racflow` + `/usr/share/racflow/` or `~/.local/`), then attach or detach it per repository without adding tracked files or `git status` noise:
 
 | Step | Command | Effect |
 |---|---|---|
-| **1. Install Globally** | `sudo make install PREFIX=/usr` *(or `make install PREFIX="$HOME/.local"`)* | Installs `racflow` inertly — zero bleed into unattached repos |
-| **2. Attach to Repo** | `racflow attach [--mode repo-first\|racflow-first] [--preset <p>]` | Links skills, `CLAUDE.local.md`, and `.codegraph/` hidden in `.git/info/exclude` |
-| **3. Detach Cleanly** | `racflow detach` | Removes all injected links and `.git/info/exclude` entries (0 leftover files) |
+| **1. Install** | `sudo make install PREFIX=/usr` *(or `make install PREFIX="$HOME/.local"`)* | Installs `racflow` globally; stays inactive in unattached repos |
+| **2. Attach** | `racflow attach [--mode repo-first\|racflow-first] [--preset <p>]` | Links skills, `CLAUDE.local.md`, and `.codegraph/` hidden in `.git/info/exclude` |
+| **3. Detach** | `racflow detach` | Removes injected links and `.git/info/exclude` entries |
 
-Personal Case D specs, plans, tickets, and stack preset bindings stay completely outside target repos at `~/.local/state/racflow/workspaces/<repo-id>/`. See [docs/TUTORIAL.md](docs/TUTORIAL.md) and [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md).
+Case D specs, plans, tickets, and stack preset bindings live outside target repositories at `~/.local/state/racflow/workspaces/<repo-id>/`. See [docs/TUTORIAL.md](docs/TUTORIAL.md) and [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md).
 
 ## Roadmap
 
@@ -147,7 +147,7 @@ Verified against repository history and active implementation — full ledger in
 - [x] **Lauren Tan (`@poteto`) Integration:** inverted Trust Pyramid, `/poteto-mode`, `/how`, `/why`, `/architect`, `/arena`, `/unslop`, `/blast-radius`, `/interrogate`, `benchmark-checklist`, and `/meditate`.
 - [x] **3-Tier Verification & Security Stack:** `Semgrep`, `CodeQL`, `OSV-Scanner`, `Gitleaks`, Cloudflare `security-audit`, PBT (`fast-check`/`Hypothesis`/`glados`), Dynamic/API fuzzing (`Schemathesis`/`Playwright`/`Nuclei`), Lightweight Formal (`Quint`/`CrossHair`/Z3), and diff-scoped Mutation Testing.
 - [x] **Navigation, Presets, Guardrails & Standards:** auto-synced CodeGraph (`.codegraph/`), 4 stack presets (`flutter-mvvm`, `nextjs-shadcn`, `python-kedro-ml`, `react-vite-ts`), `ui-ux-pro-max` + `impeccable`, read-only git enforcement hooks, and mandatory **Conventional Commits v1.0.0**.
-- [x] **Coworker-Safe Global Install & Attach/Detach:** Linux package (`/usr/bin/racflow` + `/usr/share/racflow/`), inert-by-default global install, `racflow attach` / `racflow detach` via `.git/info/exclude`, `repo-first` / `racflow-first` precedence modes, and external XDG workspaces.
+- [x] **Global Linux Install & Attach/Detach:** Linux package (`/usr/bin/racflow` + `/usr/share/racflow/`), inert-by-default global install, `racflow attach` / `racflow detach` via `.git/info/exclude`, `repo-first` / `racflow-first` precedence modes, and external XDG workspaces.
 - [ ] **Agent Orchestration:** autonomous multi-agent task scheduling, model-to-role routing, isolated parallel execution lanes, live event queues, and a supervision UI (e.g. `poteto/noodle` / Paperclip-style orchestrator respecting Radhofan safety gates).
 - [ ] **Software Factory:** end-to-end automated ticket-to-PR pipelines connecting issue trackers, unattended build + Tier 1–3 verification runners, continuous code-gardening loops, and factory observability/cost telemetry.
 

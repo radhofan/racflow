@@ -50,7 +50,7 @@ Complete capability ledger for `racflow`, verified against repository history (`
 - [x] **Hard mechanical guardrails (`enforcement/`):** Claude Code deny rules, `block-git-writes.sh` PreToolUse hook, Codex rules, and optional git `pre-commit` verification hook.
 - [x] **Strict Conventional Commits v1.0.0 standard:** mandatory `<type>[optional scope][!]: <description>` across `AGENTS.md`, `WORKFLOW.md`, `pr-readiness`, `pr`, and `production-readiness-review` whenever commits/pushes or PR titles are drafted or authorized.
 
-### 6. Remote and Coworker-Safe Usage
+### 6. Global Linux Package and Attach/Detach
 
 - [x] **Zero-Touch Remote Plugin Mode (`.claude-plugin/plugin.json`, `.agents/plugin/`, `scripts/install-remote.sh`):** mount all 73 skills and rules across Antigravity (`~/.gemini/config/skills.json`), Claude Code (`claude-rw`), and Codex/Gemini/Cursor (`~/.agents/skills/`) with **0 files** inside target repos.
 - [x] **Stealth Local Overlay (`scripts/init-project.sh --stealth` / `--unstealth`):** symlinks skills, writes `CLAUDE.local.md`, indexes `.codegraph/`, routes Case D docs to `~/.local/share/radhofan-workflow/workspaces/`, and hides everything in `.git/info/exclude` (0 `.gitignore` edits, 0 `git status` noise).
