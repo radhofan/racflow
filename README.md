@@ -22,7 +22,7 @@
   <a href="#idea-to-ship-workflow">Workflow</a> &nbsp;·&nbsp;
   <a href="#whats-inside-the-box">What's Inside</a> &nbsp;·&nbsp;
   <a href="#3-tier-verification-stack">Verification</a> &nbsp;·&nbsp;
-  <a href="#coworker-safe-remote--stealth-mode">Coworker-Safe Mode</a> &nbsp;·&nbsp;
+  <a href="#coworker-safe-mode">Coworker-Safe Mode</a> &nbsp;·&nbsp;
   <a href="#roadmap">Roadmap</a>
 </p>
 
@@ -30,7 +30,7 @@
 
 **AI coding agents make generating code almost free — the real bottleneck is trusting, navigating, and verifying it.**
 
-`racflow` is a complete, battle-tested AI engineering system that stamps into your own repositories — or mounts **zero-touch** onto a coworker's repository without leaving a single tracked file behind. It unifies **Lauren Tan's (`@poteto`) Trust Pyramid, `pstack`, `how`, and `brainmaxxing`**, **Matt Pocock's AI Hero Idea-to-Ship flow (39 skills)**, **Obra Superpowers (11 skills)**, **Vaibhav's 3-stage fresh-context review prompts**, **Cloudflare's `security-audit`**, **CodeGraph-first navigation**, **Conventional Commits v1.0.0**, and a **3-tier verification stack** tailored for **Dart/Flutter, Python, and TypeScript**.
+`racflow` is a complete, battle-tested AI engineering system that installs once globally on Linux and attaches **zero-touch** to any repository without leaving a single tracked file behind. It unifies **Lauren Tan's (`@poteto`) Trust Pyramid, `pstack`, `how`, and `brainmaxxing`**, **Matt Pocock's AI Hero Idea-to-Ship flow (39 skills)**, **Obra Superpowers (11 skills)**, **Vaibhav's 3-stage fresh-context review prompts**, **Cloudflare's `security-audit`**, **CodeGraph-first navigation**, **Conventional Commits v1.0.0**, and a **3-tier verification stack** tailored for **Dart/Flutter, Python, and TypeScript**.
 
 ## Quick Start
 
@@ -104,7 +104,7 @@ This isn't a bare `AGENTS.md` prompt file — it is a full local engineering too
 - **Smart-zone context hygiene (~150k tokens):** explicit phase-boundary decision order (`Continue -> /clear -> /handoff -> Subagent -> /compact`) so reasoning never decays mid-build.
 
 ### 3. CodeGraph Navigation, Guardrails, Stack Presets & Standards
-- **CodeGraph first:** `init-project.sh` auto-installs and syncs `@colbymchenry/codegraph` into local-only `.codegraph/` so agents reach for `codegraph_explore` / `codegraph callers` before `grep`/`find`.
+- **CodeGraph first:** `racflow attach` auto-installs and syncs `@colbymchenry/codegraph` into local-only `.codegraph/` (hidden in `.git/info/exclude`) so agents reach for `codegraph_explore` / `codegraph callers` before `grep`/`find`.
 - **Hard mechanical guardrails (`enforcement/`):** Claude Code deny rules, [`block-git-writes.sh`](enforcement/block-git-writes.sh) PreToolUse hook (blocks all git writes & `git restore`), Codex rules, and an optional git [`pre-commit`](enforcement/pre-commit) check hook.
 - **Conventional Commits v1.0.0 (mandatory):** whenever you explicitly instruct an agent to commit/push (or ask for a commit/PR title), it strictly obeys [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) (`feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`) — never sloppy ad-hoc messages.
 - **4 real-world stack presets (`presets/`):** drop-in architecture & verification rules for [`flutter-mvvm`](presets/flutter-mvvm.md), [`nextjs-shadcn`](presets/nextjs-shadcn.md), [`python-kedro-ml`](presets/python-kedro-ml.md), and [`react-vite-ts`](presets/react-vite-ts.md), plus frontend craft via `ui-ux-pro-max` and `impeccable` and safe `deprecated/` UI snapshots.
@@ -126,17 +126,17 @@ bash .agents/skills/security-sast-fix/scripts/security-scan.sh .
 # Or target one category: --tool sast | sca | secrets | semgrep | codeql | osv | gitleaks
 ```
 
-## Coworker-Safe Remote & Stealth Mode
+## Coworker-Safe Mode
 
-`racflow` installs as a standard Linux package (`/usr/bin/racflow` + `/usr/share/racflow/` or `~/.local/`) so you never have to commit `AGENTS.md`, `.agents/`, or `docs/features/` into a team or open-source repository:
+There is **one** way to install and use `racflow`: install it once globally as a Linux package (`/usr/bin/racflow` + `/usr/share/racflow/` or `~/.local/`), then attach or detach per repository with **0 tracked files** and **0 `git status` noise**:
 
-| Mode | Command | Target Repo Footprint | Best For |
-|---|---|---|---|
-| **Linux Package (Default)** | `make install && racflow install --all` | **0 files** inside target repo (XDG workspaces in `~/.local/state/racflow/workspaces/`) | OSS forks, team repos, daily work across all repos |
-| **Stealth Overlay** | `racflow init --stealth <repo>` | Live symlinks + `CLAUDE.local.md` + `.codegraph/` hidden in **`.git/info/exclude`** | Legacy clone-local overlay |
-| **Stamped (Optional)** | `racflow init --preset <p> <repo>` | Full template + local skills | Personal repos where you want committed rules |
+| Step | Command | Effect |
+|---|---|---|
+| **1. Install Globally** | `sudo make install PREFIX=/usr` *(or `make install PREFIX="$HOME/.local"`)* | Installs `racflow` inertly — zero bleed into unattached repos |
+| **2. Attach to Repo** | `racflow attach [--mode repo-first\|racflow-first] [--preset <p>]` | Links skills, `CLAUDE.local.md`, and `.codegraph/` hidden in `.git/info/exclude` |
+| **3. Detach Cleanly** | `racflow detach` | Removes all injected links and `.git/info/exclude` entries (0 leftover files) |
 
-Personal Case D specs, plans, tickets, and stack preset bindings stay completely outside target repos at `~/.local/state/racflow/workspaces/<repo-id>/`. See [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md).
+Personal Case D specs, plans, tickets, and stack preset bindings stay completely outside target repos at `~/.local/state/racflow/workspaces/<repo-id>/`. See [docs/TUTORIAL.md](docs/TUTORIAL.md) and [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md).
 
 ## Roadmap
 
@@ -147,7 +147,7 @@ Verified against repository history and active implementation — full ledger in
 - [x] **Lauren Tan (`@poteto`) Integration:** inverted Trust Pyramid, `/poteto-mode`, `/how`, `/why`, `/architect`, `/arena`, `/unslop`, `/blast-radius`, `/interrogate`, `benchmark-checklist`, and `/meditate`.
 - [x] **3-Tier Verification & Security Stack:** `Semgrep`, `CodeQL`, `OSV-Scanner`, `Gitleaks`, Cloudflare `security-audit`, PBT (`fast-check`/`Hypothesis`/`glados`), Dynamic/API fuzzing (`Schemathesis`/`Playwright`/`Nuclei`), Lightweight Formal (`Quint`/`CrossHair`/Z3), and diff-scoped Mutation Testing.
 - [x] **Navigation, Presets, Guardrails & Standards:** auto-synced CodeGraph (`.codegraph/`), 4 stack presets (`flutter-mvvm`, `nextjs-shadcn`, `python-kedro-ml`, `react-vite-ts`), `ui-ux-pro-max` + `impeccable`, read-only git enforcement hooks, and mandatory **Conventional Commits v1.0.0**.
-- [x] **Coworker-Safe Remote & Stealth Modes:** native Claude Code + Antigravity plugin manifests, `scripts/install-remote.sh` (`claude-rw`), and `--stealth` / `--unstealth` via `.git/info/exclude`.
+- [x] **Coworker-Safe Global Install & Attach/Detach:** Linux package (`/usr/bin/racflow` + `/usr/share/racflow/`), inert-by-default global install, `racflow attach` / `racflow detach` via `.git/info/exclude`, `repo-first` / `racflow-first` precedence modes, and external XDG workspaces.
 - [ ] **Agent Orchestration:** autonomous multi-agent task scheduling, model-to-role routing, isolated parallel execution lanes, live event queues, and a supervision UI (e.g. `poteto/noodle` / Paperclip-style orchestrator respecting Radhofan safety gates).
 - [ ] **Software Factory:** end-to-end automated ticket-to-PR pipelines connecting issue trackers, unattended build + Tier 1–3 verification runners, continuous code-gardening loops, and factory observability/cost telemetry.
 
@@ -160,7 +160,7 @@ Verified against repository history and active implementation — full ledger in
 | [docs/SKILLS.md](docs/SKILLS.md) | Full catalog of all **84 portable skills** by category and invocation mode |
 | [docs/SECURITY.md](docs/SECURITY.md) | Tier 1–3 verification & security install, scan commands, and remediation rules |
 | [docs/TUTORIAL.md](docs/TUTORIAL.md) | Step-by-step global Linux install, repo usage, and `racflow mode` precedence tutorial |
-| [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md) | Zero-Touch Plugin mode (`install-remote.sh`) and `--stealth` (`.git/info/exclude`) guide |
+| [docs/REMOTE_USAGE.md](docs/REMOTE_USAGE.md) | Global Linux package layout, attach/detach CLI reference, and harness behavior |
 | [docs/README_GUIDE.md](docs/README_GUIDE.md) | How to craft 30k-star Landing Page `README.md` files with custom Excalidraw SVGs |
 | [docs/ENFORCEMENT.md](docs/ENFORCEMENT.md) | Optional mechanical guardrails (Claude Code hooks, Codex rules, pre-commit hook) |
 | [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) | Upstream MIT / Apache-2.0 licenses and attributions |

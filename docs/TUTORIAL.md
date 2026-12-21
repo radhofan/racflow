@@ -108,6 +108,3 @@ racflow detach
 ```
 
 `racflow detach` removes every injected symlink, the managed `CLAUDE.local.md`, and the `.git/info/exclude` block, leaving **0 leftover files** in the repository. Add `--purge` to also delete its external XDG workspace (`~/.local/state/racflow/workspaces/<repo-id>/`).
-
-> [!NOTE]
-> If you explicitly want `racflow` active globally across *every* repo without running `racflow attach`, opt in with `racflow install --all` (and undo with `racflow uninstall --all`).

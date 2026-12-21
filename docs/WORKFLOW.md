@@ -113,10 +113,10 @@ At the end of each phase (never mid-phase), decide how to transition using Matt 
 
 ## Strict Repository Boundaries
 
-- **CodeGraph first:** every project initialized or upgraded via `scripts/init-project.sh` installs `@colbymchenry/codegraph` (if missing) and initializes or syncs `.codegraph/` (`--local-only`, kept out of git). Agents reach for `codegraph_explore` (MCP) or `codegraph explore "<query>"` before `grep`/`find`.
+- **CodeGraph first:** `racflow attach` (or `racflow index`) installs `@colbymchenry/codegraph` (if missing) and initializes or syncs `.codegraph/` (`--local-only`, hidden in `.git/info/exclude`). Agents reach for `codegraph_explore` (MCP) or `codegraph explore "<query>"` before `grep`/`find`.
 - **Read-only git only:** (`git status`, `git diff`, `git diff --cached`, `git log`, `git show`, `git blame`, `git branch --show-current`). NEVER run git write commands on your own and NEVER run `git restore`.
 - **Conventional Commits v1.0.0 (mandatory):** whenever the user explicitly instructs an agent to commit/push, or when drafting commit messages/PR titles, strictly obey `https://www.conventionalcommits.org/en/v1.0.0/`: `<type>[optional scope][!]: <description>` (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`).
-- **Coworker-safe remote mode:** use `scripts/install-remote.sh` (Zero-Touch Plugin) or `scripts/init-project.sh --stealth` (`.git/info/exclude`) when working on repos you do not own — see `docs/REMOTE_USAGE.md`.
+- **Coworker-safe global install:** install `racflow` once globally on Linux and run `racflow attach` / `racflow detach` per repo (hidden in `.git/info/exclude`, 0 git status noise) — see `docs/TUTORIAL.md` and `docs/REMOTE_USAGE.md`.
 - **Replace major UI safely:** move old files to `deprecated/` (or `src/_unused/`) first; never delete replaced UI code.
 - **Doc sync:** update `README.md` and affected `docs/` files in the same task obeying Split-Mode `MARKDOWN_RULES.md`.
 - **`AGENTS.md` always wins:** `AGENTS.md` overrides every skill whenever an upstream skill suggests global installs, git mutations, or non-conventional commits.
