@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="544" viewBox="0 0 1120 544" role="img" aria-labelledby="title desc">
+  <title id="title">Racrail Trust Pyramid</title>
+  <desc id="desc">The layers, highest to lowest leverage, are codebase, static analysis, verification, prose, and human review.</desc>
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1" fill="#53617d" opacity=".43"/>
+    </pattern>
+    <pattern id="hatch-0" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#85daa4" stroke-width="1" opacity=".27"/>
+    </pattern>
+    <pattern id="hatch-1" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#8bcaff" stroke-width="1" opacity=".27"/>
+    </pattern>
+    <pattern id="hatch-2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#f6c775" stroke-width="1" opacity=".27"/>
+    </pattern>
+    <pattern id="hatch-3" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#c9a5ff" stroke-width="1" opacity=".27"/>
+    </pattern>
+    <pattern id="hatch-4" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#ff9cae" stroke-width="1" opacity=".27"/>
+    </pattern>
+  </defs>
+  <rect x="9" y="8" width="1102" height="528" rx="24" fill="#161823"/>
+  <rect x="10" y="9" width="1100" height="526" rx="23" fill="url(#dots)"/>
+  <path d="M 24 9 Q 560 6 1096 8 Q 1112 7 1111 23 L 1110 521 Q 1112 537 1096 536 Q 560 538 24 535 Q 8 537 9 521 L 10 23 Q 8 8 24 9 Z" fill="none" stroke="#727a96" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 15 23 Q 11 11 33 12 L 1084 11 M 1106 509 Q 1110 533 1085 532 L 39 533" fill="none" stroke="#727a96" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="48" y="51" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="19" font-weight="800" fill="#85daa4">Racrail</text>
+  <text x="48" y="96" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="40" font-weight="800" fill="#f4effb" letter-spacing="-0.8">The Trust Pyramid</text>
+  <text x="49" y="127" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="21" font-weight="500" fill="#b9bed2">Move recurring fixes into the highest layer that can enforce them.</text>
+  <path d="M 129 154 L 991 153 L 959 211 L 161 212 Z" fill="#20392d" stroke="#85daa4" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 129 154 L 991 153 L 959 211 L 161 212 Z" fill="url(#hatch-0)" stroke="none" stroke-width="0" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="560" y="179" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="23" font-weight="800" fill="#f4effb">Codebase</text>
+  <text x="560" y="201" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#b9bed2">Module boundaries, interfaces, and types</text>
+  <path d="M 167 220 L 953 219 L 921 277 L 199 278 Z" fill="#203447" stroke="#8bcaff" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 167 220 L 953 219 L 921 277 L 199 278 Z" fill="url(#hatch-1)" stroke="none" stroke-width="0" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="560" y="245" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="23" font-weight="800" fill="#f4effb">Static analysis</text>
+  <text x="560" y="267" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#b9bed2">Compilers, linters, and security scans</text>
+  <path d="M 205 286 L 915 285 L 883 343 L 237 344 Z" fill="#3a3022" stroke="#f6c775" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 205 286 L 915 285 L 883 343 L 237 344 Z" fill="url(#hatch-2)" stroke="none" stroke-width="0" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="560" y="311" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="23" font-weight="800" fill="#f4effb">Verification</text>
+  <text x="560" y="333" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#b9bed2">Tests, API checks, and formal specs</text>
+  <path d="M 243 352 L 877 351 L 845 409 L 275 410 Z" fill="#352749" stroke="#c9a5ff" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 243 352 L 877 351 L 845 409 L 275 410 Z" fill="url(#hatch-3)" stroke="none" stroke-width="0" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="560" y="377" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="23" font-weight="800" fill="#f4effb">Prose</text>
+  <text x="560" y="399" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#b9bed2">Rules, skills, and documented gotchas</text>
+  <path d="M 281 418 L 839 417 L 807 475 L 313 476 Z" fill="#422936" stroke="#ff9cae" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 281 418 L 839 417 L 807 475 L 313 476 Z" fill="url(#hatch-4)" stroke="none" stroke-width="0" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="560" y="443" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="23" font-weight="800" fill="#f4effb">Human review</text>
+  <text x="560" y="465" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#b9bed2">Fresh review and sign-off</text>
+  <path d="M 952 451 Q 1047 345 1041 176 m -7 10 l 7 -10 7 10" fill="none" stroke="#85daa4" stroke-width="2.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="560" y="513" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="17" font-weight="500" fill="#b9bed2">Adapted from Lauren Tan’s inverted Trust Pyramid</text>
+</svg>

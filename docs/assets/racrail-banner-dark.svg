@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="325" viewBox="0 0 1120 325" role="img" aria-labelledby="title desc">
+  <title id="title">Racrail</title>
+  <desc id="desc">An engineering workflow for AI coding agents. Attach to a repo, choose a workflow, and verify the result.</desc>
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1" fill="#53617d" opacity=".43"/>
+    </pattern>
+    <pattern id="hatch-0" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#85daa4" stroke-width="1" opacity=".27"/>
+    </pattern>
+    <pattern id="hatch-1" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#8bcaff" stroke-width="1" opacity=".27"/>
+    </pattern>
+    <pattern id="hatch-2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#f6c775" stroke-width="1" opacity=".27"/>
+    </pattern>
+    <pattern id="hatch-3" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#c9a5ff" stroke-width="1" opacity=".27"/>
+    </pattern>
+    <pattern id="hatch-4" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#ff9cae" stroke-width="1" opacity=".27"/>
+    </pattern>
+  </defs>
+  <rect x="9" y="8" width="1102" height="309" rx="24" fill="#161823"/>
+  <rect x="10" y="9" width="1100" height="307" rx="23" fill="url(#dots)"/>
+  <path d="M 24 9 Q 560 6 1096 8 Q 1112 7 1111 23 L 1110 302 Q 1112 318 1096 317 Q 560 319 24 316 Q 8 318 9 302 L 10 23 Q 8 8 24 9 Z" fill="none" stroke="#727a96" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 15 23 Q 11 11 33 12 L 1084 11 M 1106 290 Q 1110 314 1085 313 L 39 314" fill="none" stroke="#727a96" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="45" y="42" width="252" height="241" rx="17" fill="#202332"/>
+  <path d="M 60 43 Q 171 40 282 42 Q 298 41 297 57 L 296 268 Q 298 284 282 283 Q 171 285 60 282 Q 44 284 45 268 L 46 57 Q 44 42 60 43 Z" fill="none" stroke="#727a96" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 51 57 Q 47 45 69 46 L 270 45 M 292 256 Q 296 280 271 279 L 75 280" fill="none" stroke="#727a96" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 77 83 L 264 82 L 250 109 L 91 109 Z" fill="#20392d" stroke="#85daa4" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 77 83 L 264 82 L 250 109 L 91 109 Z" fill="url(#hatch-0)" stroke="none" stroke-width="0" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 95 115 L 246 114 L 232 141 L 109 141 Z" fill="#203447" stroke="#8bcaff" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 95 115 L 246 114 L 232 141 L 109 141 Z" fill="url(#hatch-1)" stroke="none" stroke-width="0" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 113 147 L 228 146 L 214 173 L 127 173 Z" fill="#3a3022" stroke="#f6c775" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 113 147 L 228 146 L 214 173 L 127 173 Z" fill="url(#hatch-2)" stroke="none" stroke-width="0" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 131 179 L 210 178 L 196 205 L 145 205 Z" fill="#352749" stroke="#c9a5ff" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 131 179 L 210 178 L 196 205 L 145 205 Z" fill="url(#hatch-3)" stroke="none" stroke-width="0" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 149 211 L 192 210 L 178 237 L 163 237 Z" fill="#422936" stroke="#ff9cae" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 149 211 L 192 210 L 178 237 L 163 237 Z" fill="url(#hatch-4)" stroke="none" stroke-width="0" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="171" y="261" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="13" font-weight="800" fill="#f4effb" letter-spacing="1.5">THE TRUST PYRAMID</text>
+  <text x="342" y="128" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="77" font-weight="900" fill="#f4effb" font-style="italic" letter-spacing="-1.5">Racrail</text>
+  <path d="M 344 144 Q 480 139 617 146" fill="none" stroke="#85daa4" stroke-width="4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 348 148 Q 480 143 608 149" fill="none" stroke="#85daa4" stroke-width="1.3" opacity="0.67" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="343" y="192" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="30" font-weight="700" fill="#f4effb">An engineering workflow for AI coding agents</text>
+  <text x="344" y="230" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="21" font-weight="500" fill="#b9bed2">Attach to a repo, choose a workflow, and verify the result.</text>
+  <rect x="345" y="250" width="157" height="36" rx="15" fill="#20392d"/>
+  <rect x="345" y="250" width="157" height="36" rx="15" fill="url(#hatch-0)"/>
+  <path d="M 360 251 Q 423 248 487 250 Q 503 249 502 265 L 501 271 Q 503 287 487 286 Q 423 288 360 285 Q 344 287 345 271 L 346 265 Q 344 250 360 251 Z" fill="none" stroke="#85daa4" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 351 265 Q 347 253 369 254 L 475 253 M 497 259 Q 501 283 476 282 L 375 283" fill="none" stroke="#85daa4" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="423.5" y="274" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="17" font-weight="750" fill="#85daa4">Trust Pyramid</text>
+  <rect x="515" y="250" width="173" height="36" rx="15" fill="#203447"/>
+  <rect x="515" y="250" width="173" height="36" rx="15" fill="url(#hatch-1)"/>
+  <path d="M 530 251 Q 601 248 673 250 Q 689 249 688 265 L 687 271 Q 689 287 673 286 Q 601 288 530 285 Q 514 287 515 271 L 516 265 Q 514 250 530 251 Z" fill="none" stroke="#8bcaff" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 521 265 Q 517 253 539 254 L 661 253 M 683 259 Q 687 283 662 282 L 545 283" fill="none" stroke="#8bcaff" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="601.5" y="274" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="17" font-weight="750" fill="#8bcaff">84 portable skills</text>
+  <rect x="701" y="250" width="186" height="36" rx="15" fill="#3a3022"/>
+  <rect x="701" y="250" width="186" height="36" rx="15" fill="url(#hatch-2)"/>
+  <path d="M 716 251 Q 794 248 872 250 Q 888 249 887 265 L 886 271 Q 888 287 872 286 Q 794 288 716 285 Q 700 287 701 271 L 702 265 Q 700 250 716 251 Z" fill="none" stroke="#f6c775" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 707 265 Q 703 253 725 254 L 860 253 M 882 259 Q 886 283 861 282 L 731 283" fill="none" stroke="#f6c775" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="794.0" y="274" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="17" font-weight="750" fill="#f6c775">3-tier verification</text>
+  <rect x="900" y="250" width="114" height="36" rx="15" fill="#352749"/>
+  <rect x="900" y="250" width="114" height="36" rx="15" fill="url(#hatch-3)"/>
+  <path d="M 915 251 Q 957 248 999 250 Q 1015 249 1014 265 L 1013 271 Q 1015 287 999 286 Q 957 288 915 285 Q 899 287 900 271 L 901 265 Q 899 250 915 251 Z" fill="none" stroke="#c9a5ff" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 906 265 Q 902 253 924 254 L 987 253 M 1009 259 Q 1013 283 988 282 L 930 283" fill="none" stroke="#c9a5ff" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="957.0" y="274" text-anchor="middle" font-family="Lato, system-ui, sans-serif" font-size="17" font-weight="750" fill="#c9a5ff">Linux CLI</text>
+</svg>

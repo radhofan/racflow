@@ -2,9 +2,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-banner-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-banner-light.svg">
-    <img src="docs/assets/hero-banner-light.svg" alt="racrail Excalidraw hero banner" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/racrail-banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/racrail-banner-light.svg">
+    <img src="docs/assets/racrail-banner-light.svg" alt="Racrail engineering workflow and Trust Pyramid" width="100%">
   </picture>
 </p>
 
@@ -66,9 +66,9 @@ Adapted from Lauren Tan's (*"All Code Is Slop (Except Mine)"*) inverted **Poteto
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/trust-pyramid-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/trust-pyramid-light.svg">
-    <img src="docs/assets/trust-pyramid-light.svg" alt="The Trust Pyramid Excalidraw diagram" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/racrail-trust-pyramid-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/racrail-trust-pyramid-light.svg">
+    <img src="docs/assets/racrail-trust-pyramid-light.svg" alt="Racrail Trust Pyramid from codebase and static analysis through verification, prose, and human review" width="100%">
   </picture>
 </p>
 
@@ -78,9 +78,9 @@ Every task starts by sizing the real diff and speed preference: **`Quick` (Case 
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workflow-pipeline-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/workflow-pipeline-light.svg">
-    <img src="docs/assets/workflow-pipeline-light.svg" alt="Idea-to-Ship Workflow Excalidraw diagram" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/racrail-workflow-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/racrail-workflow-light.svg">
+    <img src="docs/assets/racrail-workflow-light.svg" alt="Racrail workflow from cases A–D to the eight steps of Case D" width="100%">
   </picture>
 </p>
 

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="576" viewBox="0 0 1120 576" role="img" aria-labelledby="title desc">
+  <title id="title">Racrail idea-to-ship workflow</title>
+  <desc id="desc">Choose one of four cases by scope. The Architectural case uses a full eight-step process from capturing the origin through retrospective.</desc>
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1" fill="#b9aebf" opacity=".43"/>
+    </pattern>
+    <pattern id="hatch-0" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#237a4e" stroke-width="1" opacity=".27"/>
+    </pattern>
+    <pattern id="hatch-1" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#1c67a2" stroke-width="1" opacity=".27"/>
+    </pattern>
+    <pattern id="hatch-2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#955708" stroke-width="1" opacity=".27"/>
+    </pattern>
+    <pattern id="hatch-3" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#7040a5" stroke-width="1" opacity=".27"/>
+    </pattern>
+    <pattern id="hatch-4" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M 2 0 v 9" stroke="#ab455d" stroke-width="1" opacity=".27"/>
+    </pattern>
+  </defs>
+  <rect x="9" y="8" width="1102" height="560" rx="24" fill="#fffdf7"/>
+  <rect x="10" y="9" width="1100" height="558" rx="23" fill="url(#dots)"/>
+  <path d="M 24 9 Q 560 6 1096 8 Q 1112 7 1111 23 L 1110 553 Q 1112 569 1096 568 Q 560 570 24 567 Q 8 569 9 553 L 10 23 Q 8 8 24 9 Z" fill="none" stroke="#8d8999" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 15 23 Q 11 11 33 12 L 1084 11 M 1106 541 Q 1110 565 1085 564 L 39 565" fill="none" stroke="#8d8999" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="48" y="51" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="19" font-weight="800" fill="#237a4e">Racrail</text>
+  <text x="48" y="96" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="40" font-weight="800" fill="#242539" letter-spacing="-0.8">Idea-to-ship workflow</text>
+  <text x="49" y="127" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="21" font-weight="500" fill="#52586b">Choose a case based on the scope and risk of the change.</text>
+  <rect x="49" y="152" width="244" height="99" rx="15" fill="#e7f7e9"/>
+  <rect x="49" y="152" width="244" height="99" rx="15" fill="url(#hatch-0)"/>
+  <path d="M 64 153 Q 171 150 278 152 Q 294 151 293 167 L 292 236 Q 294 252 278 251 Q 171 253 64 250 Q 48 252 49 236 L 50 167 Q 48 152 64 153 Z" fill="none" stroke="#237a4e" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 55 167 Q 51 155 73 156 L 266 155 M 288 224 Q 292 248 267 247 L 79 248" fill="none" stroke="#237a4e" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="180" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="22" font-weight="800" fill="#242539">A · Quick</text>
+  <text x="64" y="206" text-anchor="start" font-family="monospace" font-size="16" font-weight="500" fill="#237a4e">/case-a</text>
+  <text x="64" y="231" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#52586b">Probe or small fix</text>
+  <rect x="307" y="152" width="244" height="99" rx="15" fill="#e5f2fd"/>
+  <rect x="307" y="152" width="244" height="99" rx="15" fill="url(#hatch-1)"/>
+  <path d="M 322 153 Q 429 150 536 152 Q 552 151 551 167 L 550 236 Q 552 252 536 251 Q 429 253 322 250 Q 306 252 307 236 L 308 167 Q 306 152 322 153 Z" fill="none" stroke="#1c67a2" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 313 167 Q 309 155 331 156 L 524 155 M 546 224 Q 550 248 525 247 L 337 248" fill="none" stroke="#1c67a2" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="322" y="180" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="22" font-weight="800" fill="#242539">B · Fast Ship</text>
+  <text x="322" y="206" text-anchor="start" font-family="monospace" font-size="16" font-weight="500" fill="#1c67a2">/case-b</text>
+  <text x="322" y="231" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#52586b">One-pass delivery</text>
+  <rect x="565" y="152" width="244" height="99" rx="15" fill="#fff1d3"/>
+  <rect x="565" y="152" width="244" height="99" rx="15" fill="url(#hatch-2)"/>
+  <path d="M 580 153 Q 687 150 794 152 Q 810 151 809 167 L 808 236 Q 810 252 794 251 Q 687 253 580 250 Q 564 252 565 236 L 566 167 Q 564 152 580 153 Z" fill="none" stroke="#955708" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 571 167 Q 567 155 589 156 L 782 155 M 804 224 Q 808 248 783 247 L 595 248" fill="none" stroke="#955708" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="580" y="180" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="22" font-weight="800" fill="#242539">C · Propose &amp; Fix</text>
+  <text x="580" y="206" text-anchor="start" font-family="monospace" font-size="16" font-weight="500" fill="#955708">/case-c</text>
+  <text x="580" y="231" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#52586b">Investigate and agree on a fix</text>
+  <rect x="823" y="152" width="244" height="99" rx="15" fill="#f1e8fc"/>
+  <rect x="823" y="152" width="244" height="99" rx="15" fill="url(#hatch-3)"/>
+  <path d="M 838 153 Q 945 150 1052 152 Q 1068 151 1067 167 L 1066 236 Q 1068 252 1052 251 Q 945 253 838 250 Q 822 252 823 236 L 824 167 Q 822 152 838 153 Z" fill="none" stroke="#7040a5" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 829 167 Q 825 155 847 156 L 1040 155 M 1062 224 Q 1066 248 1041 247 L 853 248" fill="none" stroke="#7040a5" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="838" y="180" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="22" font-weight="800" fill="#242539">D · Architectural</text>
+  <text x="838" y="206" text-anchor="start" font-family="monospace" font-size="16" font-weight="500" fill="#7040a5">/case-d</text>
+  <text x="838" y="231" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#52586b">Full gated workflow</text>
+  <text x="49" y="298" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="25" font-weight="800" fill="#242539">Case D · Architectural workflow</text>
+  <rect x="49" y="319" width="244" height="88" rx="15" fill="#e7f7e9"/>
+  <path d="M 64 320 Q 171 317 278 319 Q 294 318 293 334 L 292 392 Q 294 408 278 407 Q 171 409 64 406 Q 48 408 49 392 L 50 334 Q 48 319 64 320 Z" fill="none" stroke="#237a4e" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 55 334 Q 51 322 73 323 L 266 322 M 288 380 Q 292 404 267 403 L 79 404" fill="none" stroke="#237a4e" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="63" y="351" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="20" font-weight="800" fill="#242539">0  Capture the origin</text>
+  <text x="63" y="378" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#52586b">Record the requirements</text>
+  <path d="M 64 396 h 28" fill="none" stroke="#237a4e" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="307" y="319" width="244" height="88" rx="15" fill="#e7f7e9"/>
+  <path d="M 322 320 Q 429 317 536 319 Q 552 318 551 334 L 550 392 Q 552 408 536 407 Q 429 409 322 406 Q 306 408 307 392 L 308 334 Q 306 319 322 320 Z" fill="none" stroke="#237a4e" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 313 334 Q 309 322 331 323 L 524 322 M 546 380 Q 550 404 525 403 L 337 404" fill="none" stroke="#237a4e" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="321" y="351" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="20" font-weight="800" fill="#242539">1  Align and shape</text>
+  <text x="321" y="378" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#52586b">Define the boundaries</text>
+  <path d="M 322 396 h 28" fill="none" stroke="#237a4e" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="565" y="319" width="244" height="88" rx="15" fill="#e5f2fd"/>
+  <path d="M 580 320 Q 687 317 794 319 Q 810 318 809 334 L 808 392 Q 810 408 794 407 Q 687 409 580 406 Q 564 408 565 392 L 566 334 Q 564 319 580 320 Z" fill="none" stroke="#1c67a2" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 571 334 Q 567 322 589 323 L 782 322 M 804 380 Q 808 404 783 403 L 595 404" fill="none" stroke="#1c67a2" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="579" y="351" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="20" font-weight="800" fill="#242539">2  Specify and plan</text>
+  <text x="579" y="378" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#52586b">Agree on proof and scope</text>
+  <path d="M 580 396 h 28" fill="none" stroke="#1c67a2" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="823" y="319" width="244" height="88" rx="15" fill="#e5f2fd"/>
+  <path d="M 838 320 Q 945 317 1052 319 Q 1068 318 1067 334 L 1066 392 Q 1068 408 1052 407 Q 945 409 838 406 Q 822 408 823 392 L 824 334 Q 822 319 838 320 Z" fill="none" stroke="#1c67a2" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 829 334 Q 825 322 847 323 L 1040 322 M 1062 380 Q 1066 404 1041 403 L 853 404" fill="none" stroke="#1c67a2" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="837" y="351" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="20" font-weight="800" fill="#242539">3  Review the plan</text>
+  <text x="837" y="378" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#52586b">Check it in fresh context</text>
+  <path d="M 838 396 h 28" fill="none" stroke="#1c67a2" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="49" y="424" width="244" height="88" rx="15" fill="#fff1d3"/>
+  <path d="M 64 425 Q 171 422 278 424 Q 294 423 293 439 L 292 497 Q 294 513 278 512 Q 171 514 64 511 Q 48 513 49 497 L 50 439 Q 48 424 64 425 Z" fill="none" stroke="#955708" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 55 439 Q 51 427 73 428 L 266 427 M 288 485 Q 292 509 267 508 L 79 509" fill="none" stroke="#955708" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="63" y="456" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="20" font-weight="800" fill="#242539">4  Slice into tickets</text>
+  <text x="63" y="483" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#52586b">Assign owned files</text>
+  <path d="M 64 501 h 28" fill="none" stroke="#955708" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="307" y="424" width="244" height="88" rx="15" fill="#fff1d3"/>
+  <path d="M 322 425 Q 429 422 536 424 Q 552 423 551 439 L 550 497 Q 552 513 536 512 Q 429 514 322 511 Q 306 513 307 497 L 308 439 Q 306 424 322 425 Z" fill="none" stroke="#955708" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 313 439 Q 309 427 331 428 L 524 427 M 546 485 Q 550 509 525 508 L 337 509" fill="none" stroke="#955708" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="321" y="456" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="20" font-weight="800" fill="#242539">5  Build and test</text>
+  <text x="321" y="483" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#52586b">Implement vertical slices</text>
+  <path d="M 322 501 h 28" fill="none" stroke="#955708" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="565" y="424" width="244" height="88" rx="15" fill="#f1e8fc"/>
+  <path d="M 580 425 Q 687 422 794 424 Q 810 423 809 439 L 808 497 Q 810 513 794 512 Q 687 514 580 511 Q 564 513 565 497 L 566 439 Q 564 424 580 425 Z" fill="none" stroke="#7040a5" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 571 439 Q 567 427 589 428 L 782 427 M 804 485 Q 808 509 783 508 L 595 509" fill="none" stroke="#7040a5" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="579" y="456" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="20" font-weight="800" fill="#242539">6  Audit and verify</text>
+  <text x="579" y="483" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#52586b">Check the diff and evidence</text>
+  <path d="M 580 501 h 28" fill="none" stroke="#7040a5" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="823" y="424" width="244" height="88" rx="15" fill="#f1e8fc"/>
+  <path d="M 838 425 Q 945 422 1052 424 Q 1068 423 1067 439 L 1066 497 Q 1068 513 1052 512 Q 945 514 838 511 Q 822 513 823 497 L 824 439 Q 822 424 838 425 Z" fill="none" stroke="#7040a5" stroke-width="1.6" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 829 439 Q 825 427 847 428 L 1040 427 M 1062 485 Q 1066 509 1041 508 L 853 509" fill="none" stroke="#7040a5" stroke-width="1" opacity="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="837" y="456" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="20" font-weight="800" fill="#242539">7  Retrospect</text>
+  <text x="837" y="483" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="16" font-weight="500" fill="#52586b">Promote recurring fixes</text>
+  <path d="M 838 501 h 28" fill="none" stroke="#7040a5" stroke-width="2" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="49" y="548" text-anchor="start" font-family="Lato, system-ui, sans-serif" font-size="17" font-weight="500" fill="#52586b">Install once on Linux. Attach or detach with racrail.</text>
+</svg>
