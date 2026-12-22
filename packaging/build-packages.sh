@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Stages racflow via `make install` and builds portable Linux packages in dist/.
+# Stages racrail via `make install` and builds portable Linux packages in dist/.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="$(grep '^RACFLOW_VERSION=' "$REPO_ROOT/bin/racflow" | cut -d'"' -f2)"
+VERSION="$(grep '^RACRAIL_VERSION=' "$REPO_ROOT/bin/racrail" | cut -d'"' -f2)"
 DIST_DIR="$REPO_ROOT/dist"
 STAGE_DIR="$DIST_DIR/stage"
 
@@ -13,7 +13,7 @@ mkdir -p "$DIST_DIR"
 make -C "$REPO_ROOT" install DESTDIR="$STAGE_DIR" PREFIX="/usr"
 
 # 1. Portable Linux tarball (always built)
-TARBALL="$DIST_DIR/racflow-${VERSION}-linux-any.tar.gz"
+TARBALL="$DIST_DIR/racrail-${VERSION}-linux-any.tar.gz"
 tar -C "$STAGE_DIR" -czf "$TARBALL" usr
 echo "built    $TARBALL"
 
@@ -28,7 +28,7 @@ elif command -v dpkg-deb >/dev/null 2>&1; then
   mkdir -p "$DEB_ROOT/DEBIAN"
   cp -a "$STAGE_DIR/usr" "$DEB_ROOT/usr"
   cat > "$DEB_ROOT/DEBIAN/control" <<EOF
-Package: racflow
+Package: racrail
 Version: ${VERSION}
 Section: devel
 Priority: optional
@@ -39,7 +39,7 @@ Description: Zero-touch Trust-Pyramid AI coding workflow CLI and skill bundle
  Runs all workflow skills, rules, workspaces, and security scanners externally
  with zero tracked or untracked files in target repositories.
 EOF
-  DEB_OUT="$DIST_DIR/racflow_${VERSION}_all.deb"
+  DEB_OUT="$DIST_DIR/racrail_${VERSION}_all.deb"
   dpkg-deb --build --root-owner-group "$DEB_ROOT" "$DEB_OUT" >/dev/null
   rm -rf "$DEB_ROOT"
   echo "built    $DEB_OUT"

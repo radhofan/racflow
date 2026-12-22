@@ -2,7 +2,7 @@
 
 # Roadmap and Implemented Capabilities
 
-Complete capability ledger for `racflow`, verified against repository history (`c182858` -> current `main`) and active scripts, skills, presets, and guardrails.
+Complete capability ledger for `racrail`, verified against repository history (`c182858` -> current `main`) and active scripts, skills, presets, and guardrails.
 
 ## Implemented Capabilities
 
@@ -59,7 +59,7 @@ Complete capability ledger for `racflow`, verified against repository history (`
 
 ## Upcoming / Not Yet Implemented
 
-These two major platform capabilities are planned next and are **not yet built** into `racflow`:
+These two major platform capabilities are planned next and are **not yet built** into `racrail`:
 
 - [ ] **Agent Orchestration:** autonomous multi-agent task scheduling, model-to-role routing, isolated parallel execution lanes, live event streaming, and a local supervision dashboard (similar to `poteto/noodle` or Paperclip-style multi-agent orchestrators) — harmonized with Radhofan's safety and approval boundaries.
 - [ ] **Software Factory:** end-to-end automated ticket-to-PR runner pipelines connecting issue trackers, unattended background build/verify loops (Tier 1–3 verification + SAST + mutation gates), continuous code-gardening bots, and run-level observability/cost telemetry (beyond the starter reference patterns in the `software-factory` skill).

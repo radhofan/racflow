@@ -12,9 +12,9 @@ Only `skill-router`, `humanizer`, and `context7` are model-invoked, so theirs ar
 - The agent reads `.agents/skills/skill-router/SKILL.md` (a compact index of all skills), picks the one that fits, and reads only that skill's `SKILL.md`. Hidden skills cannot be loaded through the Skill tool, so the router loads them with a plain file read.
 - Caveman voice is on by default through `AGENTS.md` (the agent reads `caveman/SKILL.md` once per session); `stop caveman` or `normal mode` turns it off, `/ultracave` and `/megacave` change intensity.
 - `humanizer` auto-runs on text humans read outside chat (docs, README, PR and commit bodies, UI copy); only its description is always loaded, the 33 KB body loads when it runs; `context7` auto-runs on library and framework API questions.
-- `using-superpowers` no longer forces a skill invocation before every response; its racflow override defers to the router.
+- `using-superpowers` no longer forces a skill invocation before every response; its racrail override defers to the router.
 - The long `AGENTS.md` sections (Trust Pyramid, full Case D steps, Case B/C contracts) live verbatim in `.agents/skills/skill-router/reference/workflow-rules.md` and are read on demand.
-- `scripts/init-project.sh --upgrade-defaults` adds `disable-model-invocation: true` in place to already-installed racflow skills without overwriting local edits.
+- `scripts/init-project.sh --upgrade-defaults` adds `disable-model-invocation: true` in place to already-installed racrail skills without overwriting local edits.
 
 The `Invocation` columns below record each upstream skill's original design.
 

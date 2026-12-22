@@ -43,13 +43,13 @@ Add any stack-specific or repo-only skill triggers here (tracked in `skills-lock
 <!-- END:project-specific-rules -->
 
 <!-- BEGIN:radhofan-workflow-defaults -->
-## Universal Workflow Defaults (racflow)
+## Universal Workflow Defaults (racrail)
 
 Project-specific rules above win on stack, architecture, UI, and domain. Nothing (defaults or skills) overrides read-only git, NEVER RESTORE, or Conventional Commits. Full detail of the long rules (Trust Pyramid, Case D steps, Case B/C contracts): `.agents/skills/skill-router/reference/workflow-rules.md`, read only the section you need.
 
 ### 1. Git, Commits, CodeGraph, and Safety (non-negotiable)
 
-- CodeGraph (required in every racflow repo): always use `codegraph_explore` (MCP) or `codegraph explore "<symbols or question>"` / `codegraph callers <symbol>` BEFORE grep, find, or raw reads to locate or understand code. If `.codegraph/` does not exist yet, set it up first without asking: install the CLI only if `codegraph` is missing (`npm install -g @colbymchenry/codegraph`, pre-approved), then `codegraph init --yes --local-only`. After code changes, `codegraph sync`. The index self-ignores (`.codegraph/.gitignore`), so it is never committed.
+- CodeGraph (required in every racrail repo): always use `codegraph_explore` (MCP) or `codegraph explore "<symbols or question>"` / `codegraph callers <symbol>` BEFORE grep, find, or raw reads to locate or understand code. If `.codegraph/` does not exist yet, set it up first without asking: install the CLI only if `codegraph` is missing (`npm install -g @colbymchenry/codegraph`, pre-approved), then `codegraph init --yes --local-only`. After code changes, `codegraph sync`. The index self-ignores (`.codegraph/.gitignore`), so it is never committed.
 - Git read-only only: `status`, `diff`, `diff --cached`, `log`, `show`, `blame`, `branch --show-current`. NEVER run `add`, `commit`, `push`, `pull`, `checkout`, `restore`, `reset`, `stash`, `clean`, `merge`, `rebase`, `cherry-pick`, `revert`, `switch`, `tag`, `init` unless the user instructs that single action. NEVER RESTORE.
 - Conventional Commits v1.0.0 for every commit message or PR title: `<type>[scope][!]: <description>` with `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`, imperative lowercase description, optional why-body and `BREAKING CHANGE:` footer.
 - Security and verification skills may run freely (`bash .agents/skills/security-sast-fix/scripts/security-scan.sh .`, CodeQL DBs only in `/tmp/`). Dynamic/DAST targets loopback only.

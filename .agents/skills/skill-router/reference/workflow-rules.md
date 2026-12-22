@@ -1,4 +1,4 @@
-# racflow Workflow Rules (Full Reference)
+# racrail Workflow Rules (Full Reference)
 
 Full text of the long AGENTS.md sections, moved here so they load only when needed. `AGENTS.md` keeps the binding summary; this file is the detail. Read the section you need, not the whole file.
 

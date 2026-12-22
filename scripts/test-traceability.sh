@@ -7,7 +7,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GATE="$REPO_ROOT/.agents/skills/case-d/scripts/check-traceability.sh"
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/racflow-trace.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/racrail-trace.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 ERRORS=0
 

@@ -1,4 +1,4 @@
-name: racflow
+name: racrail
 arch: all
 platform: linux
 version: 2.1.0
@@ -10,17 +10,17 @@ description: |
   Zero-touch Trust-Pyramid AI coding workflow CLI, 84 portable skills,
   universal agent rules, and 3-tier verification toolkit.
   Runs externally with zero tracked or untracked files in target repositories.
-homepage: https://github.com/radhofan/racflow
+homepage: https://github.com/radhofan/racrail
 license: MIT
 depends:
   - bash
   - python3
   - git
 contents:
-  - src: dist/stage/usr/bin/racflow
-    dst: /usr/bin/racflow
+  - src: dist/stage/usr/bin/racrail
+    dst: /usr/bin/racrail
     file_info:
       mode: 0755
-  - src: dist/stage/usr/share/racflow
-    dst: /usr/share/racflow
+  - src: dist/stage/usr/share/racrail
+    dst: /usr/share/racrail
     type: tree

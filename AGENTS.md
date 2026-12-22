@@ -6,14 +6,14 @@ Rules for any AI agent (Claude, Gemini, Codex, Cursor, Antigravity, etc.) workin
 
 ## What The Project Is
 
-`racflow` is Radhofan's Trust-Pyramid AI coding workflow template. It combines Radhofan's repo conventions (`AGENTS.md`, Split-Mode `MARKDOWN_RULES.md`, `README.md`, repo-local skills, strict read-only git boundaries, Conventional Commits v1.0.0, deprecated UI snapshots) with Lauren Tan's (`@poteto`) inverted Trust Pyramid, `pstack`, `how`, and `brainmaxxing`; Matt Pocock's AI Hero main flow and complete skill library (`mattpocock/skills`); Vaibhav's three-stage fresh-context review workflow and Superpowers/Ponytail discipline (`vaibhav-space/my-ai-coding-workflow`, `obra/superpowers`); Chris Titus Tech's portable layout and validation scripts (`ChrisTitusTech/titstack`); Cloudflare's `security-audit`; and a 3-tier verification stack (SAST/SCA/Secrets, PBT, Dynamic/DAST, Lightweight Formal, Diff-Scoped Mutation). Read `README.md` first.
+`racrail` is Radhofan's Trust-Pyramid AI coding workflow template. It combines Radhofan's repo conventions (`AGENTS.md`, Split-Mode `MARKDOWN_RULES.md`, `README.md`, repo-local skills, strict read-only git boundaries, Conventional Commits v1.0.0, deprecated UI snapshots) with Lauren Tan's (`@poteto`) inverted Trust Pyramid, `pstack`, `how`, and `brainmaxxing`; Matt Pocock's AI Hero main flow and complete skill library (`mattpocock/skills`); Vaibhav's three-stage fresh-context review workflow and Superpowers/Ponytail discipline (`vaibhav-space/my-ai-coding-workflow`, `obra/superpowers`); Chris Titus Tech's portable layout and validation scripts (`ChrisTitusTech/titstack`); Cloudflare's `security-audit`; and a 3-tier verification stack (SAST/SCA/Secrets, PBT, Dynamic/DAST, Lightweight Formal, Diff-Scoped Mutation). Read `README.md` first.
 
 ## Structure (non-negotiable)
 
 The layout is in `README.md`. Follow it; do not invent new top-level folders.
 
 - Root holds only `README.md`, `AGENTS.md`, `MARKDOWN_RULES.md`, the thin `CLAUDE.md` pointer, and `Makefile` (plus hidden `.agents/`, `.claude/`, `.claude-plugin/`). Every other MD file belongs in `docs/` (or inside `rules/`, `template/`, `presets/`, `prompts/`, or `.agents/skills/`).
-- `bin/racflow`, `rules/workflow-defaults.md`, and `packaging/` (`PKGBUILD`, `nfpm.yaml`, `build-packages.sh`) provide the zero-touch Linux package and CLI so all capabilities run externally with 0 files inside target repositories.
+- `bin/racrail`, `rules/workflow-defaults.md`, and `packaging/` (`PKGBUILD`, `nfpm.yaml`, `build-packages.sh`) provide the zero-touch Linux package and CLI so all capabilities run externally with 0 files inside target repositories.
 - `docs/assets/` holds custom light/dark SVG/PNG graphics rendered in `README.md` (no Mermaid diagrams).
 - `template/` holds the clean starter files stamped into new project repositories by `scripts/init-project.sh`.
 - `.agents/skills/` is the canonical repo-local skill library (84 skills; only `skill-router`, `humanizer`, and `context7` are model-invoked, the rest load on demand through the router; caveman voice is on by default via `template/AGENTS.md`). `.claude/skills` is a relative symlink to `../.agents/skills`. `.agents/plugin/` and `.claude-plugin/` expose the repo as a zero-touch plugin for Claude Code and Antigravity. Never install skills into a global agent directory unless the user explicitly runs `scripts/install-remote.sh` or asks.
@@ -31,8 +31,8 @@ Read only the documents needed for the task. Do not assume files under `docs/` a
 - `docs/WORKFLOW.md` for the unified Trust-Pyramid engineering flow (lifecycle routing, Matt Pocock's flow, Poteto playbooks, three-stage review, and context hygiene).
 - `docs/SKILLS.md` for the full 84-skill catalog, invocation rules, and skill authoring guidelines.
 - `docs/SECURITY.md` for the 3-tier verification & security stack (Semgrep, CodeQL, OSV-Scanner, Gitleaks, PBT, Schemathesis/Playwright/Nuclei, Quint/CrossHair/Z3, Mutation testing).
-- `docs/TUTORIAL.md` for the step-by-step global Linux install, repo usage, and `racflow mode` (`remote-first` / `racflow-first`) tutorial.
-- `docs/REMOTE_USAGE.md` for global Linux package layout, `racflow attach` / `racflow detach`, and CLI reference.
+- `docs/TUTORIAL.md` for the step-by-step global Linux install, repo usage, and `racrail mode` (`remote-first` / `racrail-first`) tutorial.
+- `docs/REMOTE_USAGE.md` for global Linux package layout, `racrail attach` / `racrail detach`, and CLI reference.
 - `docs/README_GUIDE.md` for how to build 30k-star Landing Page `README.md` files with custom graphics.
 - `docs/ENFORCEMENT.md` for optional tool deny rules, hooks, and read-only git enforcement.
 - `docs/THIRD_PARTY_NOTICES.md` for upstream licenses and attributions.

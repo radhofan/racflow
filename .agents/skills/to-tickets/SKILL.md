@@ -104,9 +104,9 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 
 In either form, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 
-## racflow Case D Override
+## racrail Case D Override
 
-When slicing `<docs>/features/<slug>/TASKS.md` in a racflow repo, follow `<docs>/features/_template/TASKS.md`:
+When slicing `<docs>/features/<slug>/TASKS.md` in a racrail repo, follow `<docs>/features/_template/TASKS.md`:
 
 - If any `SPEC.md` `Verification Surface` row says `No (T0)`, create `T0` first to build that harness before feature tickets.
 - Fill the `## Ticket Graph` table with `Ticket | Status | Blocked By | Owned Files (disjoint) | Shared Touchpoints | Covers | Required Proof` (`automated` or `runtime`).

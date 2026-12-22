@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stamps racflow into a target project directory, OR mounts a
+# Stamps racrail into a target project directory, OR mounts a
 # coworker-safe --stealth overlay hidden in .git/info/exclude (zero git status noise).
 # Never runs git commands. Never touches global agent directories.
 set -euo pipefail
@@ -203,7 +203,7 @@ import pathlib, re, sys
 p = pathlib.Path(sys.argv[1])
 text = p.read_text(encoding="utf-8")
 updated = re.sub(
-    r"\n?# BEGIN (?:racflow|radhofan-ai-coding-workflow) stealth.*?# END (?:racflow|radhofan-ai-coding-workflow) stealth\n?",
+    r"\n?# BEGIN (?:racrail|racflow|radhofan-ai-coding-workflow) stealth.*?# END (?:racrail|racflow|radhofan-ai-coding-workflow) stealth\n?",
     "\n",
     text,
     flags=re.S,
@@ -276,16 +276,16 @@ import pathlib, re, sys
 p = pathlib.Path(sys.argv[1])
 text = p.read_text(encoding="utf-8") if p.exists() else ""
 block = (
-    "# BEGIN racflow stealth\n"
+    "# BEGIN racrail stealth\n"
     ".agents/\n"
     ".claude/\n"
     ".codegraph/\n"
     "CLAUDE.local.md\n"
-    "# END racflow stealth\n"
+    "# END racrail stealth\n"
 )
-if re.search(r"# BEGIN (?:racflow|radhofan-ai-coding-workflow) stealth", text):
+if re.search(r"# BEGIN (?:racrail|racflow|radhofan-ai-coding-workflow) stealth", text):
     updated = re.sub(
-        r"# BEGIN (?:racflow|radhofan-ai-coding-workflow) stealth.*?# END (?:racflow|radhofan-ai-coding-workflow) stealth\n?",
+        r"# BEGIN (?:racrail|racflow|radhofan-ai-coding-workflow) stealth.*?# END (?:racrail|racflow|radhofan-ai-coding-workflow) stealth\n?",
         block,
         text,
         flags=re.S,
@@ -552,7 +552,7 @@ if "@AGENTS.md" not in t and old in t:
 PY
 fi
 
-# 3b. On upgrade, hide every other racflow-managed skill from the always-on catalog in place
+# 3b. On upgrade, hide every other racrail-managed skill from the always-on catalog in place
 # (adds disable-model-invocation: true without overwriting local customizations).
 if [[ "$UPGRADE_DEFAULTS" -eq 1 && "$BUNDLE" != "none" && "$DRY_RUN" -ne 1 ]]; then
   python3 - "$REPO_ROOT/.agents/skills" "$TARGET/.agents/skills" <<'PY'

@@ -74,9 +74,9 @@ Any further notes about the feature.
 
 </spec-template>
 
-## racflow Case D Override
+## racrail Case D Override
 
-When writing `<docs>/features/<slug>/SPEC.md` in a racflow repo, follow `<docs>/features/_template/SPEC.md`:
+When writing `<docs>/features/<slug>/SPEC.md` in a racrail repo, follow `<docs>/features/_template/SPEC.md`:
 
 - Read `<docs>/features/<slug>/ORIGIN.md` first.
 - Include `## Requirement Coverage` covering every `R` ID from `ORIGIN.md` (`In Scope`, or `Deferred`/`Dropped` only with `Approved: <date> "<user quote>"`).

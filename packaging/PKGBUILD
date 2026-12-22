@@ -1,10 +1,10 @@
 # Maintainer: Radhofan
-pkgname=racflow
+pkgname=racrail
 pkgver=2.1.0
 pkgrel=1
 pkgdesc="Zero-touch Trust-Pyramid AI coding workflow CLI, skills, rules, and 3-tier verification toolkit"
 arch=('any')
-url="https://github.com/radhofan/racflow"
+url="https://github.com/radhofan/racrail"
 license=('MIT')
 depends=('bash' 'python' 'git')
 optdepends=(

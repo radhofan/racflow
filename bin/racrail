@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# racflow - Zero-touch AI coding workflow CLI (Linux package & repo checkout)
+# racrail - Zero-touch AI coding workflow CLI (Linux package & repo checkout)
 # Runs all workflow capabilities externally with 0 tracked or untracked files in target repos.
 set -euo pipefail
 
-RACFLOW_VERSION="2.1.0"
+RACRAIL_VERSION="2.1.0"
 
 resolve_home() {
-  if [[ -n "${RACFLOW_HOME:-}" && -d "${RACFLOW_HOME}" ]]; then
-    printf '%s\n' "$RACFLOW_HOME"
+  local legacy_home="${RACFLOW_HOME:-}"
+  if [[ -n "${RACRAIL_HOME:-}" && -d "${RACRAIL_HOME}" ]]; then
+    printf '%s\n' "$RACRAIL_HOME"
     return 0
   fi
 
@@ -15,14 +16,14 @@ resolve_home() {
   script_path="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")"
   script_dir="$(cd "$(dirname "$script_path")" && pwd)"
 
-  # 1. Installed package layout: <prefix>/bin/racflow -> <prefix>/share/racflow
-  candidate="$(cd "$script_dir/.." && pwd)/share/racflow"
+  # 1. Installed package layout: <prefix>/bin/racrail -> <prefix>/share/racrail
+  candidate="$(cd "$script_dir/.." && pwd)/share/racrail"
   if [[ -d "$candidate/skills" ]]; then
     printf '%s\n' "$candidate"
     return 0
   fi
 
-  # 2. Repo checkout layout: <repo>/bin/racflow -> <repo>
+  # 2. Repo checkout layout: <repo>/bin/racrail -> <repo>
   candidate="$(cd "$script_dir/.." && pwd)"
   if [[ -d "$candidate/.agents/skills" ]]; then
     printf '%s\n' "$candidate"
@@ -30,56 +31,67 @@ resolve_home() {
   fi
 
   # 3. Standard FHS / XDG fallbacks
-  for candidate in "/usr/share/racflow" "/usr/local/share/racflow" "${XDG_DATA_HOME:-$HOME/.local/share}/racflow"; do
+  for candidate in "/usr/share/racrail" "/usr/local/share/racrail" "${XDG_DATA_HOME:-$HOME/.local/share}/racrail"; do
     if [[ -d "$candidate/skills" ]]; then
       printf '%s\n' "$candidate"
       return 0
     fi
   done
 
-  echo "error: could not locate racflow data directory (set RACFLOW_HOME or reinstall package)" >&2
+  if [[ -n "$legacy_home" && -d "$legacy_home" ]]; then
+    printf '%s\n' "$legacy_home"
+    return 0
+  fi
+
+  echo "error: could not locate racrail data directory (set RACRAIL_HOME or reinstall package)" >&2
   exit 1
 }
 
-RACFLOW_HOME="$(resolve_home)"
-export RACFLOW_HOME
+RACRAIL_HOME="$(resolve_home)"
+export RACRAIL_HOME
 
-# Resolve layout differences between installed package (/usr/share/racflow) and repo checkout
-if [[ -d "$RACFLOW_HOME/skills" ]]; then
-  SKILLS_DIR="$RACFLOW_HOME/skills"
-  PLUGIN_DIR="$RACFLOW_HOME/plugin"
+# Resolve layout differences between installed package (/usr/share/racrail) and repo checkout
+if [[ -d "$RACRAIL_HOME/skills" ]]; then
+  SKILLS_DIR="$RACRAIL_HOME/skills"
+  PLUGIN_DIR="$RACRAIL_HOME/plugin"
 else
-  SKILLS_DIR="$RACFLOW_HOME/.agents/skills"
-  PLUGIN_DIR="$RACFLOW_HOME/.agents/plugin"
+  SKILLS_DIR="$RACRAIL_HOME/.agents/skills"
+  PLUGIN_DIR="$RACRAIL_HOME/.agents/plugin"
 fi
 
-RULES_FILE="$RACFLOW_HOME/rules/workflow-defaults.md"
-PRESETS_DIR="$RACFLOW_HOME/presets"
-PROMPTS_DIR="$RACFLOW_HOME/prompts"
-ENFORCEMENT_DIR="$RACFLOW_HOME/enforcement"
-TEMPLATE_DIR="$RACFLOW_HOME/template"
-SCRIPTS_DIR="$RACFLOW_HOME/scripts"
+RULES_FILE="$RACRAIL_HOME/rules/workflow-defaults.md"
+PRESETS_DIR="$RACRAIL_HOME/presets"
+PROMPTS_DIR="$RACRAIL_HOME/prompts"
+ENFORCEMENT_DIR="$RACRAIL_HOME/enforcement"
+TEMPLATE_DIR="$RACRAIL_HOME/template"
+SCRIPTS_DIR="$RACRAIL_HOME/scripts"
 
 XDG_STATE="${XDG_STATE_HOME:-$HOME/.local/state}"
 XDG_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
-WORKSPACES_ROOT="$XDG_STATE/racflow/workspaces"
-CONFIG_DIR="$XDG_CONFIG/racflow"
+WORKSPACES_ROOT="$XDG_STATE/racrail/workspaces"
+CONFIG_DIR="$XDG_CONFIG/racrail"
+if [[ ! -e "$WORKSPACES_ROOT" && -d "$XDG_STATE/racflow/workspaces" ]]; then
+  WORKSPACES_ROOT="$XDG_STATE/racflow/workspaces"
+fi
+if [[ ! -e "$CONFIG_DIR" && -d "$XDG_CONFIG/racflow" ]]; then
+  CONFIG_DIR="$XDG_CONFIG/racflow"
+fi
 
 usage() {
   cat <<EOF
-racflow $RACFLOW_VERSION — Zero-touch Trust-Pyramid AI coding workflow CLI
+racrail $RACRAIL_VERSION — Zero-touch Trust-Pyramid AI coding workflow CLI
 
-Usage: racflow <command> [options]
+Usage: racrail <command> [options]
 
 User Commands:
-  attach        Attach racflow to current repo (zero git noise via .git/info/exclude)
-  detach        Detach racflow cleanly from current repo (0 leftover files)
+  attach        Attach racrail to current repo (zero git noise via .git/info/exclude)
+  detach        Detach racrail cleanly from current repo (0 leftover files)
   status        Show attach/detach state, active mode, and workspace (--all lists all)
-  mode          Get or set style precedence mode: remote-first (default) or racflow-first
+  mode          Get or set style precedence mode: remote-first (default) or racrail-first
   preset        Bind or inspect stack presets per repo without touching target AGENTS.md
-  claude        Launch Claude Code with racflow mounted externally (0 files in target repo)
+  claude        Launch Claude Code with racrail mounted externally (0 files in target repo)
   doctor        Verify package installation, harnesses, and verification tools
-  version       Print racflow version
+  version       Print racrail version
 
 Agent-Automated Commands (agents run these automatically; you do not need to run them manually):
   workspace     Manage external XDG per-repo workspaces (features/, specs, plans, tickets)
@@ -88,7 +100,7 @@ Agent-Automated Commands (agents run these automatically; you do not need to run
   check         Run Case D traceability gate against an external or repo feature folder
   prompt        Print path or content of packaged review/planning prompts
 
-Run 'racflow <command> --help' for command options.
+Run 'racrail <command> --help' for command options.
 EOF
 }
 
@@ -118,26 +130,26 @@ repo_workspace_dir() {
 write_attached_local_md() {
   local root="$1" mode="$2" preset="$3" ws="$4"
   local target="$root/CLAUDE.local.md"
-  if [[ -f "$target" ]] && ! grep -q "<!-- racflow-attached -->" "$target"; then
+  if [[ -f "$target" ]] && ! grep -Eq '<!-- (racrail|racflow)-attached -->' "$target"; then
     return 1
   fi
   local mode_note preset_line=""
   if [[ "$mode" == "remote-first" ]]; then
-    mode_note="The current repository's existing codebase style, architecture, naming, formatting, linter/typechecker configs, folder layout, and docs ALWAYS take precedence over racflow conventions. Match the repo's style; never impose racflow's repo layout or markdown conventions onto this codebase."
+    mode_note="The current repository's existing codebase style, architecture, naming, formatting, linter/typechecker configs, folder layout, and docs ALWAYS take precedence over racrail conventions. Match the repo's style; never impose racrail's repo layout or markdown conventions onto this codebase."
   else
-    mode_note="Full racflow conventions (docs layout, MARKDOWN_RULES.md, deprecated/ snapshots, Trust Pyramid defaults) apply unless explicitly overridden by the user."
+    mode_note="Full racrail conventions (docs layout, MARKDOWN_RULES.md, deprecated/ snapshots, Trust Pyramid defaults) apply unless explicitly overridden by the user."
   fi
   if [[ -n "$preset" && -f "$PRESETS_DIR/$preset.md" ]]; then
     preset_line="- Stack preset: \`$PRESETS_DIR/$preset.md\`"
   fi
   cat > "$target" <<EOF
-<!-- racflow-attached -->
-# Local Racflow Attachment (Private — Hidden via .git/info/exclude)
+<!-- racrail-attached -->
+# Local Racrail Attachment (Private — Hidden via .git/info/exclude)
 
-- **ACTIVE RACFLOW MODE:** \`$mode\` — $mode_note
+- **ACTIVE RACRAIL MODE:** \`$mode\` — $mode_note
 - Universal workflow defaults: \`$RULES_FILE\`
 - External Case D workspace (0 files in this repo): \`$ws\`
-- Automation: run \`racflow workspace init <slug>\`, \`racflow scan .\`, \`racflow check <slug>\`, and \`racflow index\` automatically yourself when needed — never ask the user to run them manually.
+- Automation: run \`racrail workspace init <slug>\`, \`racrail scan .\`, \`racrail check <slug>\`, and \`racrail index\` automatically yourself when needed — never ask the user to run them manually.
 ${preset_line}
 EOF
   return 0
@@ -156,13 +168,13 @@ p = pathlib.Path(sys.argv[1])
 entries = [e for e in sys.argv[2:] if e]
 text = p.read_text(encoding="utf-8")
 if not entries:
-    cleaned = re.sub(r"\n?# BEGIN racflow-exclude\n.*?# END racflow-exclude\n?", "\n", text, flags=re.S)
+    cleaned = re.sub(r"\n?# BEGIN (racrail|racflow)-exclude\n.*?# END \1-exclude\n?", "\n", text, flags=re.S)
     p.write_text(cleaned.lstrip("\n"), encoding="utf-8")
 else:
     uniq = list(dict.fromkeys(entries))
-    block = "# BEGIN racflow-exclude\n" + "\n".join(uniq) + "\n# END racflow-exclude\n"
-    if "# BEGIN racflow-exclude" in text:
-        updated = re.sub(r"# BEGIN racflow-exclude\n.*?# END racflow-exclude\n?", block, text, flags=re.S)
+    block = "# BEGIN racrail-exclude\n" + "\n".join(uniq) + "\n# END racrail-exclude\n"
+    if re.search(r"# BEGIN (racrail|racflow)-exclude", text):
+        updated = re.sub(r"# BEGIN (racrail|racflow)-exclude\n.*?# END \1-exclude\n?", block, text, flags=re.S)
     else:
         sep = "" if (not text or text.endswith("\n")) else "\n"
         updated = text + sep + block
@@ -180,13 +192,13 @@ cmd_attach() {
       --dry-run) dry_run=1; shift ;;
       -h|--help)
         cat <<'EOF'
-Usage: racflow attach [options] [repo-dir]
+Usage: racrail attach [options] [repo-dir]
 
-Attaches racflow to a single repository without bleeding into other repos and
+Attaches racrail to a single repository without bleeding into other repos and
 with ZERO git status noise (all injected paths are hidden in .git/info/exclude).
 
 Options:
-  --mode <mode>     remote-first (default) or racflow-first
+  --mode <mode>     remote-first (default) or racrail-first
   --preset <name>   Bind stack preset (flutter-mvvm, nextjs-shadcn, python-kedro-ml, react-vite-ts)
   --skip-codegraph  Skip CodeGraph init/sync
   --dry-run         Preview actions without modifying files
@@ -198,12 +210,15 @@ EOF
     esac
   done
 
-  if [[ -n "$mode_arg" && "$mode_arg" != "remote-first" && "$mode_arg" != "racflow-first" ]]; then
-    echo "error: --mode must be 'remote-first' or 'racflow-first'" >&2
+  if [[ "$mode_arg" == "racflow-first" ]]; then
+    mode_arg="racrail-first"
+  fi
+  if [[ -n "$mode_arg" && "$mode_arg" != "remote-first" && "$mode_arg" != "racrail-first" ]]; then
+    echo "error: --mode must be 'remote-first' or 'racrail-first'" >&2
     exit 2
   fi
   if [[ -n "$preset_arg" && ! -f "$PRESETS_DIR/$preset_arg.md" ]]; then
-    echo "error: unknown preset '$preset_arg'. Run 'racflow preset list'." >&2
+    echo "error: unknown preset '$preset_arg'. Run 'racrail preset list'." >&2
     exit 2
   fi
 
@@ -293,13 +308,13 @@ cmd_detach() {
       --dry-run) dry_run=1; shift ;;
       -h|--help)
         cat <<'EOF'
-Usage: racflow detach [options] [repo-dir]
+Usage: racrail detach [options] [repo-dir]
 
-Cleanly detaches racflow from a repository, removing all injected symlinks,
+Cleanly detaches racrail from a repository, removing all injected symlinks,
 managed CLAUDE.local.md, and the .git/info/exclude block (0 leftover files).
 
 Options:
-  --purge     Also delete the repo's external XDG workspace (~/.local/state/racflow/workspaces/...)
+  --purge     Also delete the repo's external XDG workspace (~/.local/state/racrail/workspaces/...)
   --dry-run   Preview actions without modifying files
   -h, --help  Show this help message
 EOF
@@ -328,19 +343,21 @@ EOF
   # Always check standard managed targets as fallback
   paths+=(".agents/skills" ".claude/skills" "CLAUDE.local.md")
 
-  local seen=" "
+  local seen=" " skills_target legacy_skills
+  skills_target="$SKILLS_DIR"
+  legacy_skills="${skills_target//\/racrail\//\/racflow\/}"
   for rel in "${paths[@]}"; do
     [[ "$seen" == *"|$rel|"* ]] && continue
     seen="${seen}|$rel|"
     local full="$root/$rel"
     if [[ "$rel" == "CLAUDE.local.md" ]]; then
-      if [[ -f "$full" ]] && grep -q "<!-- racflow-attached -->" "$full"; then
+      if [[ -f "$full" ]] && grep -Eq '<!-- (racrail|racflow)-attached -->' "$full"; then
         rm -f "$full"
       fi
     elif [[ -L "$full" ]]; then
       local ltarget
       ltarget="$(readlink "$full")"
-      if [[ "$ltarget" == "$SKILLS_DIR" || "$ltarget" == "$SKILLS_DIR/"* || "$ltarget" == "../.agents/skills" ]]; then
+      if [[ "$ltarget" == "$SKILLS_DIR" || "$ltarget" == "$SKILLS_DIR/"* || "$ltarget" == "$legacy_skills" || "$ltarget" == "$legacy_skills/"* || "$ltarget" == "../.agents/skills" ]]; then
         rm -f "$full"
       fi
     fi
@@ -376,7 +393,7 @@ cmd_status() {
       --all|-a) show_all=1; shift ;;
       -h|--help)
         cat <<'EOF'
-Usage: racflow status [--all] [repo-dir]
+Usage: racrail status [--all] [repo-dir]
 
 Shows whether the repository is attached or detached, its active precedence
 mode, bound preset, and external workspace path.
@@ -448,10 +465,10 @@ cmd_install() {
       --dry-run) dry_run=1; shift ;;
       -h|--help)
         cat <<'EOF'
-Usage: racflow install [options]
-       racflow uninstall [options]
+Usage: racrail install [options]
+       racrail uninstall [options]
 
-Registers racflow at user scope so every skill, rule, and guardrail works on any
+Registers racrail at user scope so every skill, rule, and guardrail works on any
 repository with ZERO files added inside the target repository.
 
 Options:
@@ -517,7 +534,7 @@ PY
     fi
   fi
 
-  # 2. Claude Code launcher (~/.local/bin/claude-rw -> racflow claude)
+  # 2. Claude Code launcher (~/.local/bin/claude-rw -> racrail claude)
   if [[ "$do_claude" -eq 1 ]]; then
     local launcher="$HOME/.local/bin/claude-rw"
     if [[ "$uninstall" -eq 1 ]]; then
@@ -529,14 +546,14 @@ PY
       fi
     else
       if [[ "$dry_run" -eq 1 ]]; then
-        echo "dry-run  write executable launcher $launcher -> racflow claude"
+        echo "dry-run  write executable launcher $launcher -> racrail claude"
       else
         mkdir -p "$(dirname "$launcher")"
         cat > "$launcher" <<EOF
 #!/usr/bin/env bash
-# Launches Claude Code with racflow mounted externally (0 files in target repo).
+# Launches Claude Code with racrail mounted externally (0 files in target repo).
 set -euo pipefail
-export RACFLOW_HOME="$RACFLOW_HOME"
+export RACRAIL_HOME="$RACRAIL_HOME"
 exec "$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")" claude "\$@"
 EOF
         chmod +x "$launcher"
@@ -565,7 +582,7 @@ EOF
           fi
         done
         if [[ "$dry_run" -eq 0 ]]; then
-          echo "removed    $removed racflow skill symlink(s) from $global_skills"
+          echo "removed    $removed racrail skill symlink(s) from $global_skills"
         fi
       fi
     else
@@ -606,8 +623,8 @@ cmd_doctor() {
     [[ -d "$d" ]] && skill_count=$((skill_count + 1))
   done
 
-  printf 'racflow %s\n' "$RACFLOW_VERSION"
-  printf '  RACFLOW_HOME:    %s\n' "$RACFLOW_HOME"
+  printf 'racrail %s\n' "$RACRAIL_VERSION"
+  printf '  RACRAIL_HOME:    %s\n' "$RACRAIL_HOME"
   printf '  Skills:          %d (%s)\n' "$skill_count" "$SKILLS_DIR"
   printf '  Plugin:          %s\n' "$PLUGIN_DIR"
   printf '  Rules:           %s\n' "$RULES_FILE"
@@ -635,9 +652,9 @@ cmd_workspace() {
   case "$sub" in
     -h|--help)
       cat <<'EOF'
-Usage: racflow workspace [path|init <slug>|list] [repo-dir]
+Usage: racrail workspace [path|init <slug>|list] [repo-dir]
 
-Manages external XDG workspaces (~/.local/state/racflow/workspaces/<repo-id>/)
+Manages external XDG workspaces (~/.local/state/racrail/workspaces/<repo-id>/)
 so Case D specs, plans, tickets, and personal notes never pollute target repos.
 
 Subcommands:
@@ -655,7 +672,7 @@ EOF
       shift
       local slug="${1:-}"
       if [[ -z "$slug" ]]; then
-        echo "error: feature slug is required (e.g. racflow workspace init auth-refresh)" >&2
+        echo "error: feature slug is required (e.g. racrail workspace init auth-refresh)" >&2
         exit 2
       fi
       local ws target_dir
@@ -676,7 +693,7 @@ EOF
       fi
       ;;
     *)
-      # Treat single arg as repo-dir for `racflow workspace /path/to/repo`
+      # Treat single arg as repo-dir for `racrail workspace /path/to/repo`
       if [[ -d "$sub" ]]; then
         repo_workspace_dir "$sub"
       else
@@ -701,7 +718,9 @@ for path_str in sys.argv[1:]:
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
             mode = data.get("mode")
-            if mode in ("remote-first", "racflow-first"):
+            if mode == "racflow-first":
+                mode = "racrail-first"
+            if mode in ("remote-first", "racrail-first"):
                 print(mode)
                 sys.exit(0)
         except Exception:
@@ -718,25 +737,30 @@ cmd_mode() {
       --repo|-r) scope="repo"; shift ;;
       -h|--help)
         cat <<'EOF'
-Usage: racflow mode [remote-first|racflow-first|get|clear] [--global] [repo-dir]
+Usage: racrail mode [remote-first|racrail-first|get|clear] [--global] [repo-dir]
 
-Controls whether the current repository's codebase style precedes racflow defaults.
+Controls whether the current repository's codebase style precedes racrail defaults.
 
 Modes:
   remote-first    (DEFAULT) Current repo's code style, conventions, formatting,
-                  folder layout, and docs always precede racflow.
-  racflow-first   Full racflow conventions take precedence (for personal repos).
+                  folder layout, and docs always precede racrail.
+  racrail-first   Full racrail conventions take precedence (for personal repos).
 
 Examples:
-  racflow mode                        # Show active mode for current repo
-  racflow mode remote-first           # Repo style always wins (current repo)
-  racflow mode racflow-first          # Racflow conventions win (current repo)
-  racflow mode remote-first --global  # Set global default across all repos
-  racflow mode clear                  # Remove per-repo override (use global/default)
+  racrail mode                        # Show active mode for current repo
+  racrail mode remote-first           # Repo style always wins (current repo)
+  racrail mode racrail-first          # Racrail conventions win (current repo)
+  racrail mode remote-first --global  # Set global default across all repos
+  racrail mode clear                  # Remove per-repo override (use global/default)
 EOF
         return 0
         ;;
-      remote-first|racflow-first)
+      racflow-first)
+        action="set"
+        value="racrail-first"
+        shift
+        ;;
+      remote-first|racrail-first)
         action="set"
         value="$1"
         shift
@@ -795,7 +819,7 @@ PY
     local root ws preset=""
     root="$(resolve_repo_root "$target")"
     ws="$(repo_workspace_dir "$root")"
-    if [[ -f "$root/CLAUDE.local.md" ]] && grep -q "<!-- racflow-attached -->" "$root/CLAUDE.local.md"; then
+    if [[ -f "$root/CLAUDE.local.md" ]] && grep -Eq '<!-- (racrail|racflow)-attached -->' "$root/CLAUDE.local.md"; then
       preset="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("preset",""))' "$cfg_file" 2>/dev/null || true)"
       write_attached_local_md "$root" "$value" "$preset" "$ws" || true
     fi
@@ -808,7 +832,7 @@ cmd_preset() {
   case "$sub" in
     -h|--help)
       cat <<'EOF'
-Usage: racflow preset <list|get|set <name>|clear|show [name]> [repo-dir]
+Usage: racrail preset <list|get|set <name>|clear|show [name]> [repo-dir]
 
 Binds a stack preset to a repository in its external XDG workspace without
 modifying the repository's AGENTS.md.
@@ -825,7 +849,7 @@ EOF
       shift
       local name="${1:-}"
       if [[ -z "$name" || ! -f "$PRESETS_DIR/$name.md" ]]; then
-        echo "error: unknown preset '$name'. Run 'racflow preset list'." >&2
+        echo "error: unknown preset '$name'. Run 'racrail preset list'." >&2
         exit 2
       fi
       local ws profile
@@ -898,13 +922,13 @@ cmd_index() {
       --skip-codegraph) skip_codegraph=1; shift ;;
       -h|--help)
         cat <<'EOF'
-Usage: racflow index [options] [repo-dir]
+Usage: racrail index [options] [repo-dir]
 
 Initializes or syncs local CodeGraph (.codegraph/) and hides it in
 .git/info/exclude so git status and .gitignore stay completely clean.
 
 Options:
-  --unindex         Remove racflow's .git/info/exclude block
+  --unindex         Remove racrail's .git/info/exclude block
   --skip-codegraph  Update .git/info/exclude without running codegraph
   -h, --help        Show this help message
 EOF
@@ -924,10 +948,10 @@ EOF
 import pathlib, re, sys
 p = pathlib.Path(sys.argv[1])
 text = p.read_text(encoding="utf-8")
-cleaned = re.sub(r"\n?# BEGIN racflow-exclude\n.*?# END racflow-exclude\n?", "\n", text, flags=re.S)
+cleaned = re.sub(r"\n?# BEGIN (racrail|racflow)-exclude\n.*?# END \1-exclude\n?", "\n", text, flags=re.S)
 p.write_text(cleaned.lstrip("\n"), encoding="utf-8")
 PY
-      echo "removed racflow exclude block from $exclude_file"
+      echo "removed racrail exclude block from $exclude_file"
     fi
     return 0
   fi
@@ -939,9 +963,9 @@ PY
 import pathlib, re, sys
 p = pathlib.Path(sys.argv[1])
 text = p.read_text(encoding="utf-8")
-block = "# BEGIN racflow-exclude\n.codegraph/\n# END racflow-exclude\n"
-if "# BEGIN racflow-exclude" in text:
-    updated = re.sub(r"# BEGIN racflow-exclude\n.*?# END racflow-exclude\n?", block, text, flags=re.S)
+block = "# BEGIN racrail-exclude\n.codegraph/\n# END racrail-exclude\n"
+if re.search(r"# BEGIN (racrail|racflow)-exclude", text):
+    updated = re.sub(r"# BEGIN (racrail|racflow)-exclude\n.*?# END \1-exclude\n?", block, text, flags=re.S)
 else:
     sep = "" if (not text or text.endswith("\n")) else "\n"
     updated = text + sep + block
@@ -975,7 +999,7 @@ cmd_scan() {
 cmd_check() {
   if [[ $# -lt 1 || "$1" == "-h" || "$1" == "--help" ]]; then
     cat <<'EOF'
-Usage: racflow check <slug-or-dir> [--stage spec|tasks|audit]
+Usage: racrail check <slug-or-dir> [--stage spec|tasks|audit]
 
 Runs the Case D traceability gate. Resolves <slug> automatically in:
   1. Direct directory path
@@ -1018,8 +1042,11 @@ cmd_claude() {
     case "$1" in
       --mode)
         mode_override="${2:-}"
-        if [[ "$mode_override" != "remote-first" && "$mode_override" != "racflow-first" ]]; then
-          echo "error: --mode must be 'remote-first' or 'racflow-first'" >&2
+        if [[ "$mode_override" == "racflow-first" ]]; then
+          mode_override="racrail-first"
+        fi
+        if [[ "$mode_override" != "remote-first" && "$mode_override" != "racrail-first" ]]; then
+          echo "error: --mode must be 'remote-first' or 'racrail-first'" >&2
           exit 2
         fi
         shift 2
@@ -1039,14 +1066,14 @@ cmd_claude() {
   ws="$(repo_workspace_dir ".")"
   mkdir -p "$ws"
   active_mode="${mode_override:-$(resolve_mode ".")}"
-  export RACFLOW_WORKSPACE="$ws"
-  export RACFLOW_MODE="$active_mode"
+  export RACRAIL_WORKSPACE="$ws"
+  export RACRAIL_MODE="$active_mode"
   export CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1
 
   if [[ "$active_mode" == "remote-first" ]]; then
-    mode_prompt="ACTIVE RACFLOW MODE: remote-first. The current repository's existing codebase style, architecture, naming, formatting, linter/typechecker configs, folder layout, and docs ALWAYS take precedence over racflow conventions. Match the repo's style; never impose racflow's repo layout or markdown conventions onto this codebase."
+    mode_prompt="ACTIVE RACRAIL MODE: remote-first. The current repository's existing codebase style, architecture, naming, formatting, linter/typechecker configs, folder layout, and docs ALWAYS take precedence over racrail conventions. Match the repo's style; never impose racrail's repo layout or markdown conventions onto this codebase."
   else
-    mode_prompt="ACTIVE RACFLOW MODE: racflow-first. Full racflow conventions (docs layout, MARKDOWN_RULES.md, deprecated/ snapshots, Trust Pyramid defaults) apply unless explicitly overridden by the user."
+    mode_prompt="ACTIVE RACRAIL MODE: racrail-first. Full racrail conventions (docs layout, MARKDOWN_RULES.md, deprecated/ snapshots, Trust Pyramid defaults) apply unless explicitly overridden by the user."
   fi
 
   exec claude \
@@ -1063,7 +1090,7 @@ cmd_prompt() {
       --cat) cat_mode=1; shift ;;
       -h|--help)
         cat <<'EOF'
-Usage: racflow prompt [--cat] <planning|critical-plan-review|production-readiness-review|plan-template>
+Usage: racrail prompt [--cat] <planning|critical-plan-review|production-readiness-review|plan-template>
 EOF
         return 0
         ;;
@@ -1128,7 +1155,7 @@ case "$cmd" in
   claude) cmd_claude "$@" ;;
   prompt) cmd_prompt "$@" ;;
   init) cmd_init "$@" ;;
-  version|--version|-v) printf 'racflow %s\n' "$RACFLOW_VERSION" ;;
+  version|--version|-v) printf 'racrail %s\n' "$RACRAIL_VERSION" ;;
   -h|--help|help) usage ;;
   *) echo "error: unknown command: $cmd" >&2; usage >&2; exit 2 ;;
 esac
