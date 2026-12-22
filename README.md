@@ -18,6 +18,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
+  <a href="docs/CONTRIBUTING.md">Contributing</a> &nbsp;·&nbsp;
   <a href="#the-trust-pyramid">Trust Pyramid</a> &nbsp;·&nbsp;
   <a href="#idea-to-ship-workflow">Workflow</a> &nbsp;·&nbsp;
   <a href="#whats-inside-the-box">What's Inside</a> &nbsp;·&nbsp;
@@ -164,6 +165,8 @@ Verified against repository history and active implementation — full ledger in
 | [docs/ENFORCEMENT.md](docs/ENFORCEMENT.md) | Optional mechanical guardrails (Claude Code hooks, Codex rules, pre-commit hook) |
 | [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) | Upstream MIT / Apache-2.0 licenses and attributions |
 
+- [GitHub Issues](https://github.com/radhofan/racrail/issues) for bugs, usage questions, and feature requests.
+
 ---
 
 <details>
@@ -217,3 +220,7 @@ Validate repository integrity, skill frontmatter, SVG XML, plugin JSON, Split-Mo
 | **Alexey Grigorev (`How to Write a Good README`)** | four-question clarity foundation upgraded to Landing Page Mode |
 
 </details>
+
+## Contributing
+
+Read the [contributing guide](docs/CONTRIBUTING.md) to claim an issue, verify your changes, and open a pull request.
